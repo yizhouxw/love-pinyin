@@ -26,3 +26,34 @@ test('POEM-02 选篇、播放、遮文及返回', async ({ page, appUrl }) => {
   await page.getByRole('button', { name: '返回首页' }).click();
   await expect(page.locator('#entry-poetry')).toBeFocused();
 });
+
+test('POEM-04 wide couplets and narrow verse lines fit the reading area', async ({
+  page,
+  appUrl,
+}) => {
+  await page.goto(appUrl);
+  await page
+    .getByRole('button', { name: /访客体验/ })
+    .first()
+    .click();
+  await page.locator('#entry-poetry').click();
+  const lines = page.locator('.poetry-lines p');
+  for (const width of [1124, 768, 320]) {
+    await page.setViewportSize({ width, height: 768 });
+    for (const id of ['1', '2', '4']) {
+      await page.getByRole('combobox').selectOption(id);
+      const first = (await lines.first().boundingBox())!;
+      const second = (await lines.nth(1).boundingBox())!;
+      if (width >= 768) {
+        expect(second.y).toBe(first.y);
+        const last = (await lines.last().boundingBox())!;
+        expect(last.y + last.height).toBeLessThan(768);
+      } else {
+        expect(second.y).toBeGreaterThan(first.y);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        width,
+      );
+    }
+  }
+});

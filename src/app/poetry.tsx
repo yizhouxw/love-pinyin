@@ -31,54 +31,60 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   const poem = poems.find((item) => item.id === id)!;
   return (
     <main className="home-page poetry" id="page-poetry" tabIndex={-1}>
-      <button className="quiet" onClick={onBack}>
-        返回首页
-      </button>
-      <h1>古诗词积累</h1>
-      <label>
-        选择篇目
-        <select
-          value={id}
-          onChange={(event) => {
-            select(Number(event.target.value));
-            hide(false);
-            setFailed(false);
-          }}
-        >
-          {poems.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.title} · {item.author}
-            </option>
-          ))}
-        </select>
-      </label>
-      <article>
-        <h2 aria-label={poem.title}>
-          <AnnotatedText text={poem.title} pinyin={poem.titlePinyin} />
-        </h2>
-        <p>{poem.author}</p>
-        <audio
-          ref={player}
-          key={id}
-          onError={() => setFailed(true)}
-          controls
-          preload="none"
-          aria-label={poem.title + '朗读'}
-          src={'./poetry/' + id + '.wav'}
-        />
-        {failed && (
-          <button
-            onClick={() => {
+      <header className="poetry-toolbar">
+        <button className="quiet" onClick={onBack}>
+          返回首页
+        </button>
+        <h1>古诗词积累</h1>
+        <label>
+          选择篇目
+          <select
+            value={id}
+            onChange={(event) => {
+              select(Number(event.target.value));
+              hide(false);
               setFailed(false);
-              player.current?.load();
             }}
           >
-            朗读加载失败，重新载入
+            {poems.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title} · {item.author}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+      <article>
+        <div className="poetry-byline">
+          <h2 aria-label={poem.title}>
+            <AnnotatedText text={poem.title} pinyin={poem.titlePinyin} />
+          </h2>
+          <p>{poem.author}</p>
+        </div>
+        <div className="poetry-controls">
+          <audio
+            ref={player}
+            key={id}
+            onError={() => setFailed(true)}
+            controls
+            preload="none"
+            aria-label={poem.title + '朗读'}
+            src={'./poetry/' + id + '.wav'}
+          />
+          {failed && (
+            <button
+              onClick={() => {
+                setFailed(false);
+                player.current?.load();
+              }}
+            >
+              朗读加载失败，重新载入
+            </button>
+          )}
+          <button aria-pressed={hidden} onClick={() => hide(!hidden)}>
+            {hidden ? '显示原文' : '遮住原文背诵'}
           </button>
-        )}
-        <button aria-pressed={hidden} onClick={() => hide(!hidden)}>
-          {hidden ? '显示原文' : '遮住原文背诵'}
-        </button>
+        </div>
         {!hidden && (
           <div className="poetry-lines">
             {poem.lines.map(({ text, pinyin }) => (

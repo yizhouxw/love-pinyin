@@ -1,27 +1,70 @@
+.poetry-toolbar,
+.poetry-byline,
+.poetry-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.poetry-toolbar,
 .poetry article {
-  max-width: 42rem;
-  margin: 1.2rem auto;
-  padding: clamp(0.8rem, 3vw, 2rem);
+  max-width: 52rem;
+  margin-inline: auto;
+}
+.poetry-toolbar {
+  justify-content: flex-start;
+}
+.poetry-toolbar h1 {
+  font-size: 1.45rem;
+  margin: 0;
+}
+.poetry-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+  max-width: 100%;
+}
+.poetry select {
+  font: inherit;
+  min-width: 0;
+  padding: 0.5rem;
+}
+.poetry article {
+  margin-block: 0.75rem;
+  padding: 1rem clamp(0.5rem, 2vw, 1.5rem);
   border-radius: 1rem;
   background: #fffaf1;
   text-align: center;
   color: #273a33;
 }
-.poetry article h2 {
-  font-family: Georgia, serif;
-  font-size: 2rem;
+.poetry-byline h2 {
+  font:
+    bold 2rem Georgia,
+    serif;
+  margin: 0;
+}
+.poetry-byline p {
+  margin: 0;
+}
+.poetry-controls {
+  margin-top: 0.625rem;
 }
 .poetry audio {
-  display: block;
-  width: min(100%, 24rem);
-  margin: 1rem auto;
+  width: min(100%, 20rem);
 }
 .poetry-lines {
-  font-family: Georgia, serif;
-  font-size: clamp(1.15rem, 4.8vw, 2rem);
+  display: grid;
+  justify-content: center;
+  gap: 0.65rem 1rem;
+  margin-top: 1rem;
+  font:
+    clamp(1.25rem, 4.8vw, 2rem) / 1.3 Georgia,
+    serif;
 }
 .poetry-lines p {
-  margin: 0.9em 0;
+  margin: 0;
 }
 .poetry-lines ruby {
   padding-inline: 0.06em;
@@ -31,8 +74,20 @@
   color: #526452;
   font-size: 0.48em;
 }
-.poetry select {
-  font: inherit;
-  max-width: 100%;
-  padding: 0.5rem;
+@media (min-width: 48rem) {
+  .poetry-lines {
+    grid-template-columns: repeat(2, max-content);
+  }
+  .poetry-lines p:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 34rem) {
+  .poetry-toolbar label {
+    width: 100%;
+    margin: 0;
+  }
+  .poetry-toolbar select {
+    flex: 1;
+  }
 }
