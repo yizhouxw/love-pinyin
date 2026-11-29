@@ -7,10 +7,12 @@ function AnnotatedText({ text, pinyin }: { text: string; pinyin: string[] }) {
     <>
       {Array.from(text).map((ch, index) =>
         pinyin[index] ? (
-          <ruby key={index}>
-            {ch}
-            <rt>{pinyin[index]}</rt>
-          </ruby>
+          <span className="poetry-cell" key={index}>
+            <ruby>
+              {ch}
+              <rt>{pinyin[index]}</rt>
+            </ruby>
+          </span>
         ) : (
           ch
         ),

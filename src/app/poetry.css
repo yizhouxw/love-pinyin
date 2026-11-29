@@ -66,17 +66,23 @@
 .poetry-lines p {
   margin: 0;
 }
-.poetry-lines ruby {
-  padding-inline: 0.06em;
+.poetry-lines .poetry-cell {
+  display: inline-block;
+  width: 1.68em;
+  text-align: center;
+  vertical-align: baseline;
 }
 .poetry-lines rt {
+  line-height: 1.2;
+  white-space: nowrap;
   font-family: system-ui, sans-serif;
   color: #526452;
-  font-size: 0.48em;
+  font-size: 0.44em;
 }
 @media (min-width: 48rem) {
   .poetry-lines {
     grid-template-columns: repeat(2, max-content);
+    font-size: clamp(1.45rem, 3.4vw, 2rem);
   }
   .poetry-lines p:last-child:nth-child(odd) {
     grid-column: 1 / -1;

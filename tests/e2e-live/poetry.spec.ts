@@ -40,8 +40,26 @@ test('POEM-04 wide couplets and narrow verse lines fit the reading area', async 
   const lines = page.locator('.poetry-lines p');
   for (const width of [1124, 768, 320]) {
     await page.setViewportSize({ width, height: 768 });
-    for (const id of ['1', '2', '4']) {
+    for (const id of await page
+      .getByRole('combobox')
+      .locator('option')
+      .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))) {
       await page.getByRole('combobox').selectOption(id);
+      const characters = lines.first().locator('.poetry-cell');
+      const widths = await characters.evaluateAll((nodes) =>
+        nodes.map((node) => node.getBoundingClientRect().width),
+      );
+      expect(new Set(widths).size).toBe(1);
+      const annotationsFit = await lines
+        .locator('rt')
+        .evaluateAll((nodes) =>
+          nodes.every(
+            (node) =>
+              node.getBoundingClientRect().width <=
+              node.closest('.poetry-cell')!.getBoundingClientRect().width,
+          ),
+        );
+      expect(annotationsFit).toBe(true);
       const first = (await lines.first().boundingBox())!;
       const second = (await lines.nth(1).boundingBox())!;
       if (width >= 768) {
