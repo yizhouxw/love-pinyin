@@ -97,3 +97,16 @@
     flex: 1;
   }
 }
+
+.poetry-categories {
+  display: flex;
+  gap: 0.25rem;
+}
+.poetry-categories button[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
+.poetry-location {
+  margin: 0.5rem 0;
+  color: #526452;
+}

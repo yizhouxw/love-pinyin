@@ -22,7 +22,7 @@ function AnnotatedText({ text, pinyin }: { text: string; pinyin: string[] }) {
 }
 
 export function Poetry({ onBack }: { onBack: () => void }) {
-  const [id, select] = useState(poems[0]!.id);
+  const [id, select] = useState(() => poems.find((item) => item.category === '课内')!.id);
   const [hidden, hide] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLAudioElement>(null);
@@ -31,6 +31,11 @@ export function Poetry({ onBack }: { onBack: () => void }) {
     return () => audio?.pause();
   }, [id]);
   const poem = poems.find((item) => item.id === id)!;
+  function openPoem(nextId: number) {
+    select(nextId);
+    hide(false);
+    setFailed(false);
+  }
   return (
     <main className="home-page poetry" id="page-poetry" tabIndex={-1}>
       <header className="poetry-toolbar">
@@ -38,21 +43,30 @@ export function Poetry({ onBack }: { onBack: () => void }) {
           返回首页
         </button>
         <h1>古诗词积累</h1>
+        <div className="poetry-categories" role="group" aria-label="篇目分类">
+          {['课内', '课外'].map((category) => (
+            <button
+              key={category}
+              aria-pressed={poem.category === category}
+              onClick={() => {
+                if (poem.category !== category)
+                  openPoem(poems.find((item) => item.category === category)!.id);
+              }}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
         <label>
           选择篇目
-          <select
-            value={id}
-            onChange={(event) => {
-              select(Number(event.target.value));
-              hide(false);
-              setFailed(false);
-            }}
-          >
-            {poems.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title} · {item.author}
-              </option>
-            ))}
+          <select value={id} onChange={(event) => openPoem(Number(event.target.value))}>
+            {poems
+              .filter((item) => item.category === poem.category)
+              .map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.title} · {item.author}
+                </option>
+              ))}
           </select>
         </label>
       </header>
@@ -63,6 +77,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
           </h2>
           <p>{poem.author}</p>
         </div>
+        {poem.textbookLocation && <p className="poetry-location">{poem.textbookLocation}</p>}
         <div className="poetry-controls">
           <audio
             ref={player}

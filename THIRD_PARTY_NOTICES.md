@@ -97,4 +97,4 @@ Android 使用固定 sherpa-onnx 2.0.1（Apache-2.0）及其内含 ONNX Runtime�
 
 ## 古诗词积累
 
-古诗正文取自公版作品，首期选篇和注音参照家庭提供的《一年级上课外古诗积累.pdf》。原 PDF 单独保留。public/poetry 下的朗读由本机 Qwen3-TTS Serena 合成，模型来源、版本与许可见 content/voice-build.json。
+古诗正文取自公版作品，课内选篇依据人教社 2024 年审定一年级上册语文教材，课外选篇和注音参照家庭提供的《一年级上课外古诗积累.pdf》。原 PDF 单独保留。public/poetry 下的朗读由本机 Qwen3-TTS Serena 合成，模型来源、版本与许可见 content/voice-build.json。
