@@ -646,7 +646,7 @@ footer {
 
 .practice-entries {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.65rem;
 }
 
@@ -686,7 +686,16 @@ footer {
 
 @media (max-width: 679px) {
   .practice-entries {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .practice-entries > button {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+
+  .practice-entries > button > span:last-child {
+    display: none;
   }
 
   .home-page {

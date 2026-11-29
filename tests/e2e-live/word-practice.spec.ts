@@ -224,6 +224,7 @@ test('WORD-07/08/09: touch course units, selected pictures and home entry order'
   await expect(page.locator('.practice-entries strong')).toHaveText([
     '天天练拼音',
     '词语天天练',
+    '古诗词积累',
     '拼音游戏乐园',
   ]);
   for (const width of [320, 375, 820, 1280]) {
@@ -233,6 +234,7 @@ test('WORD-07/08/09: touch course units, selected pictures and home entry order'
       '课堂学习',
       '进入天天练拼音',
       '进入词语天天练 →',
+      '进入古诗词积累',
       '进入游戏乐园',
     ]) {
       const button = page.getByRole('button', { name: entry, exact: true });

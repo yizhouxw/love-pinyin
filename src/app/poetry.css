@@ -1,0 +1,38 @@
+.poetry article {
+  max-width: 42rem;
+  margin: 1.2rem auto;
+  padding: clamp(0.8rem, 3vw, 2rem);
+  border-radius: 1rem;
+  background: #fffaf1;
+  text-align: center;
+  color: #273a33;
+}
+.poetry article h2 {
+  font-family: Georgia, serif;
+  font-size: 2rem;
+}
+.poetry audio {
+  display: block;
+  width: min(100%, 24rem);
+  margin: 1rem auto;
+}
+.poetry-lines {
+  font-family: Georgia, serif;
+  font-size: clamp(1.15rem, 4.8vw, 2rem);
+}
+.poetry-lines p {
+  margin: 0.9em 0;
+}
+.poetry-lines ruby {
+  padding-inline: 0.06em;
+}
+.poetry-lines rt {
+  font-family: system-ui, sans-serif;
+  color: #526452;
+  font-size: 0.48em;
+}
+.poetry select {
+  font: inherit;
+  max-width: 100%;
+  padding: 0.5rem;
+}

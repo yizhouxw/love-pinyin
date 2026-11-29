@@ -94,3 +94,7 @@ iOS 使用 [MLX Audio Swift 0.1.8](https://github.com/Blaizzy/mlx-audio-swift/tr
 ## Android 本地识别
 
 Android 使用固定 sherpa-onnx 2.0.1（Apache-2.0）及其内含 ONNX Runtime（MIT）。Qwen3-ASR 0.6B ONNX int8（Apache-2.0）由家长主动下载，不随安装包分发。固定来源、修订和摘要见 `content/android-asr.json`，许可证见 `resources/licenses/Android-ASR.txt`，同一许可文本随 Android APK 分发。ONNX 文件是从 Qwen 权重转换和量化的派生版本，应用未重新训练。
+
+## 古诗词积累
+
+古诗正文取自公版作品，首期选篇和注音参照家庭提供的《一年级上课外古诗积累.pdf》。原 PDF 单独保留。public/poetry 下的朗读由本机 Qwen3-TTS Serena 合成，模型来源、版本与许可见 content/voice-build.json。

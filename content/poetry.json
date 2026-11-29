@@ -1,0 +1,278 @@
+[
+  {
+    "id": 1,
+    "title": "长歌行",
+    "author": "汉乐府",
+    "lines": [
+      {
+        "text": "青青园中葵，",
+        "pinyin": ["qīng", "qīng", "yuán", "zhōng", "kuí"]
+      },
+      {
+        "text": "朝露待日晞。",
+        "pinyin": ["zhāo", "lù", "dài", "rì", "xī"]
+      },
+      {
+        "text": "阳春布德泽，",
+        "pinyin": ["yáng", "chūn", "bù", "dé", "zé"]
+      },
+      {
+        "text": "万物生光辉。",
+        "pinyin": ["wàn", "wù", "shēng", "guāng", "huī"]
+      },
+      {
+        "text": "常恐秋节至，",
+        "pinyin": ["cháng", "kǒng", "qiū", "jié", "zhì"]
+      },
+      {
+        "text": "焜黄华叶衰。",
+        "pinyin": ["kūn", "huáng", "huā", "yè", "shuāi"]
+      },
+      {
+        "text": "百川东到海，",
+        "pinyin": ["bǎi", "chuān", "dōng", "dào", "hǎi"]
+      },
+      {
+        "text": "何时复西归。",
+        "pinyin": ["hé", "shí", "fù", "xī", "guī"]
+      },
+      {
+        "text": "少壮不努力，",
+        "pinyin": ["shào", "zhuàng", "bù", "nǔ", "lì"]
+      },
+      {
+        "text": "老大徒伤悲。",
+        "pinyin": ["lǎo", "dà", "tú", "shāng", "bēi"]
+      }
+    ],
+    "titlePinyin": ["cháng", "gē", "xíng"]
+  },
+  {
+    "id": 2,
+    "title": "凉州词",
+    "author": "唐 · 王之涣",
+    "lines": [
+      {
+        "text": "黄河远上白云间，",
+        "pinyin": ["huáng", "hé", "yuǎn", "shàng", "bái", "yún", "jiān"]
+      },
+      {
+        "text": "一片孤城万仞山。",
+        "pinyin": ["yí", "piàn", "gū", "chéng", "wàn", "rèn", "shān"]
+      },
+      {
+        "text": "羌笛何须怨杨柳，",
+        "pinyin": ["qiāng", "dí", "hé", "xū", "yuàn", "yáng", "liǔ"]
+      },
+      {
+        "text": "春风不度玉门关。",
+        "pinyin": ["chūn", "fēng", "bù", "dù", "yù", "mén", "guān"]
+      }
+    ],
+    "titlePinyin": ["liáng", "zhōu", "cí"]
+  },
+  {
+    "id": 3,
+    "title": "春晓",
+    "author": "唐 · 孟浩然",
+    "lines": [
+      {
+        "text": "春眠不觉晓，",
+        "pinyin": ["chūn", "mián", "bù", "jué", "xiǎo"]
+      },
+      {
+        "text": "处处闻啼鸟。",
+        "pinyin": ["chù", "chù", "wén", "tí", "niǎo"]
+      },
+      {
+        "text": "夜来风雨声，",
+        "pinyin": ["yè", "lái", "fēng", "yǔ", "shēng"]
+      },
+      {
+        "text": "花落知多少。",
+        "pinyin": ["huā", "luò", "zhī", "duō", "shǎo"]
+      }
+    ],
+    "titlePinyin": ["chūn", "xiǎo"]
+  },
+  {
+    "id": 4,
+    "title": "敕勒歌",
+    "author": "北朝民歌",
+    "lines": [
+      {
+        "text": "敕勒川，",
+        "pinyin": ["chì", "lè", "chuān"]
+      },
+      {
+        "text": "阴山下。",
+        "pinyin": ["yīn", "shān", "xià"]
+      },
+      {
+        "text": "天似穹庐，",
+        "pinyin": ["tiān", "sì", "qióng", "lú"]
+      },
+      {
+        "text": "笼盖四野。",
+        "pinyin": ["lǒng", "gài", "sì", "yě"]
+      },
+      {
+        "text": "天苍苍，",
+        "pinyin": ["tiān", "cāng", "cāng"]
+      },
+      {
+        "text": "野茫茫。",
+        "pinyin": ["yě", "máng", "máng"]
+      },
+      {
+        "text": "风吹草低见牛羊。",
+        "pinyin": ["fēng", "chuī", "cǎo", "dī", "xiàn", "niú", "yáng"]
+      }
+    ],
+    "titlePinyin": ["chì", "lè", "gē"]
+  },
+  {
+    "id": 5,
+    "title": "回乡偶书",
+    "author": "唐 · 贺知章",
+    "lines": [
+      {
+        "text": "少小离家老大回，",
+        "pinyin": ["shào", "xiǎo", "lí", "jiā", "lǎo", "dà", "huí"]
+      },
+      {
+        "text": "乡音无改鬓毛衰。",
+        "pinyin": ["xiāng", "yīn", "wú", "gǎi", "bìn", "máo", "shuāi"]
+      },
+      {
+        "text": "儿童相见不相识，",
+        "pinyin": ["ér", "tóng", "xiāng", "jiàn", "bù", "xiāng", "shí"]
+      },
+      {
+        "text": "笑问客从何处来。",
+        "pinyin": ["xiào", "wèn", "kè", "cóng", "hé", "chù", "lái"]
+      }
+    ],
+    "titlePinyin": ["huí", "xiāng", "ǒu", "shū"]
+  },
+  {
+    "id": 6,
+    "title": "咏柳",
+    "author": "唐 · 贺知章",
+    "lines": [
+      {
+        "text": "碧玉妆成一树高，",
+        "pinyin": ["bì", "yù", "zhuāng", "chéng", "yí", "shù", "gāo"]
+      },
+      {
+        "text": "万条垂下绿丝绦。",
+        "pinyin": ["wàn", "tiáo", "chuí", "xià", "lǜ", "sī", "tāo"]
+      },
+      {
+        "text": "不知细叶谁裁出，",
+        "pinyin": ["bù", "zhī", "xì", "yè", "shuí", "cái", "chū"]
+      },
+      {
+        "text": "二月春风似剪刀。",
+        "pinyin": ["èr", "yuè", "chūn", "fēng", "sì", "jiǎn", "dāo"]
+      }
+    ],
+    "titlePinyin": ["yǒng", "liǔ"]
+  },
+  {
+    "id": 7,
+    "title": "出塞",
+    "author": "唐 · 王昌龄",
+    "lines": [
+      {
+        "text": "秦时明月汉时关，",
+        "pinyin": ["qín", "shí", "míng", "yuè", "hàn", "shí", "guān"]
+      },
+      {
+        "text": "万里长征人未还。",
+        "pinyin": ["wàn", "lǐ", "cháng", "zhēng", "rén", "wèi", "huán"]
+      },
+      {
+        "text": "但使龙城飞将在，",
+        "pinyin": ["dàn", "shǐ", "lóng", "chéng", "fēi", "jiàng", "zài"]
+      },
+      {
+        "text": "不教胡马度阴山。",
+        "pinyin": ["bù", "jiào", "hú", "mǎ", "dù", "yīn", "shān"]
+      }
+    ],
+    "titlePinyin": ["chū", "sài"]
+  },
+  {
+    "id": 8,
+    "title": "芙蓉楼送辛渐",
+    "author": "唐 · 王昌龄",
+    "lines": [
+      {
+        "text": "寒雨连江夜入吴，",
+        "pinyin": ["hán", "yǔ", "lián", "jiāng", "yè", "rù", "wú"]
+      },
+      {
+        "text": "平明送客楚山孤。",
+        "pinyin": ["píng", "míng", "sòng", "kè", "chǔ", "shān", "gū"]
+      },
+      {
+        "text": "洛阳亲友如相问，",
+        "pinyin": ["luò", "yáng", "qīn", "yǒu", "rú", "xiāng", "wèn"]
+      },
+      {
+        "text": "一片冰心在玉壶。",
+        "pinyin": ["yí", "piàn", "bīng", "xīn", "zài", "yù", "hú"]
+      }
+    ],
+    "titlePinyin": ["fú", "róng", "lóu", "sòng", "xīn", "jiàn"]
+  },
+  {
+    "id": 9,
+    "title": "登鹳雀楼",
+    "author": "唐 · 王之涣",
+    "lines": [
+      {
+        "text": "白日依山尽，",
+        "pinyin": ["bái", "rì", "yī", "shān", "jìn"]
+      },
+      {
+        "text": "黄河入海流。",
+        "pinyin": ["huáng", "hé", "rù", "hǎi", "liú"]
+      },
+      {
+        "text": "欲穷千里目，",
+        "pinyin": ["yù", "qióng", "qiān", "lǐ", "mù"]
+      },
+      {
+        "text": "更上一层楼。",
+        "pinyin": ["gèng", "shàng", "yì", "céng", "lóu"]
+      }
+    ],
+    "titlePinyin": ["dēng", "guàn", "què", "lóu"]
+  },
+  {
+    "id": 10,
+    "title": "凉州词",
+    "author": "唐 · 王翰",
+    "lines": [
+      {
+        "text": "葡萄美酒夜光杯，",
+        "pinyin": ["pú", "táo", "měi", "jiǔ", "yè", "guāng", "bēi"]
+      },
+      {
+        "text": "欲饮琵琶马上催。",
+        "pinyin": ["yù", "yǐn", "pí", "pá", "mǎ", "shàng", "cuī"]
+      },
+      {
+        "text": "醉卧沙场君莫笑，",
+        "pinyin": ["zuì", "wò", "shā", "chǎng", "jūn", "mò", "xiào"]
+      },
+      {
+        "text": "古来征战几人回。",
+        "pinyin": ["gǔ", "lái", "zhēng", "zhàn", "jǐ", "rén", "huí"]
+      }
+    ],
+    "titlePinyin": ["liáng", "zhōu", "cí"]
+  }
+]

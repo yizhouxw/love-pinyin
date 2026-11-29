@@ -40,6 +40,7 @@ import {
 } from '../platform/pending-answer';
 import type { PracticePacks, PracticeSource } from '../domain/practice-packs';
 import { MaterialInfo, MaterialSettings } from './material-settings';
+import { Poetry } from './poetry';
 import { WordPractice } from './word-practice';
 import { DailyReadingPage } from './daily-reading';
 import { gameCatalog } from '../domain/games';
@@ -299,13 +300,7 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
   const mastery = progress?.mastery ?? [];
   const masteryById = new Map(mastery.map((item) => [item.knowledgeId, item]));
   const active = session;
-  const destination = wordsOpen
-    ? 'word-practice'
-    : dailyOpen
-      ? 'daily-reading'
-      : gamesOpen
-        ? 'games'
-        : '';
+  const destination = section.route === 'home' ? '' : section.route;
   const showDestination = Boolean(boot && curriculum && progress && !active && !parentOpen);
   const previousDestination = useRef('');
   useEffect(() => {
@@ -1143,6 +1138,8 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
       </main>
     );
 
+  if (section.route === 'poetry') return <Poetry onBack={section.close} />;
+
   if (wordsOpen && activePractice)
     return (
       <main className="home-page" id="page-word-practice" tabIndex={-1} aria-label="词语天天练">
@@ -1429,6 +1426,21 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
                   <span>
                     <strong>词语天天练</strong>
                     <small>拼读、听写、背诵</small>
+                  </span>
+                  <span aria-hidden="true">›</span>
+                </button>
+                <button
+                  id="entry-poetry"
+                  aria-label="进入古诗词积累"
+                  onClick={() => {
+                    stopVoice();
+                    section.open('poetry');
+                  }}
+                >
+                  <span aria-hidden="true">📜</span>
+                  <span>
+                    <strong>古诗词积累</strong>
+                    <small>听古诗，读一读，背一背</small>
                   </span>
                   <span aria-hidden="true">›</span>
                 </button>
