@@ -1,3 +1,4 @@
+import { HomeButton } from './home-button';
 import { QuickSettings, CloseQuickSettings, ContextHelp } from './quick-settings';
 import { PinyinShop } from './pinyin-shop';
 import { shopRules } from '../domain/pinyin-shop';
@@ -141,15 +142,13 @@ export function GameZone({
   return (
     <section className="game-zone" aria-label="拼音游戏乐园">
       <header className="game-zone-heading">
+        <HomeButton onClick={onBack} />
         <div>
           <span className="eyebrow">听一听 · 玩一玩</span>
           <h1>拼音游戏乐园</h1>
           <p>选一款喜欢的游戏，听清拼音就出发。</p>
         </div>
         <nav className="game-zone-nav" aria-label="乐园导航">
-          <button className="quiet" onClick={onBack}>
-            ← 回到学习
-          </button>
           <ContextHelp label="游戏帮助">
             <VoiceButton id="ui-game_welcome" voice={voice} label="听游戏怎么玩" text="听介绍" />
             <h3>时长与难度推荐说明</h3>

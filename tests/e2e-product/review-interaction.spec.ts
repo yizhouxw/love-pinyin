@@ -17,7 +17,7 @@ test('in-app return consumes the history entry; a direct link returns to home', 
   await home.click();
   const games = page.getByRole('main', { name: '拼音游戏乐园' });
   await expect(games).toBeVisible();
-  await games.getByRole('button', { name: /回到学习/ }).click();
+  await games.getByRole('button', { name: /返回首页/ }).click();
   await expect(home).toBeFocused();
   await page.goForward();
   await expect(games).toBeVisible();
@@ -25,7 +25,7 @@ test('in-app return consumes the history entry; a direct link returns to home', 
   await direct.goto(appUrl + '#daily-reading');
   const daily = direct.getByRole('main', { name: '天天练拼音', exact: true });
   await expect(daily).toBeVisible();
-  await daily.getByRole('button', { name: /返回小岛/ }).click();
+  await daily.getByRole('button', { name: /返回首页/ }).click();
   await expect(direct.getByRole('button', { name: '进入游戏乐园' })).toBeVisible();
   expect(new URL(direct.url()).hash).toBe('');
 });

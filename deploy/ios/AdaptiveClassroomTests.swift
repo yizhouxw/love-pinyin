@@ -68,8 +68,8 @@ final class AdaptiveClassroomTests: XCTestCase {
         addScreenshot("学习首页")
 
         for (label, back) in [
-            ("进入天天练拼音", "返回小岛"), ("进入词语天天练", "返回首页"),
-            ("进入游戏乐园", "回到学习"),
+            ("进入天天练拼音", "返回首页"), ("进入词语天天练", "返回首页"),
+            ("进入游戏乐园", "返回首页"),
         ] {
             let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
             entry.tap()
@@ -167,7 +167,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         }
         addScreenshot("iPhone-device-model-installed")
 
-        let back = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "返回学习")).firstMatch
+        let back = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "返回首页")).firstMatch
         if !back.isHittable { app.swipeDown(velocity: .fast) }
         for _ in 0..<4 where !back.isHittable { app.swipeDown(velocity: .fast) }
         XCTAssertTrue(back.isHittable, app.debugDescription)

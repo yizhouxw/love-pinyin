@@ -103,7 +103,7 @@ test('DAILY-11: complete sentences default to connected reading; character mode 
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.screenshot({ path: test.info().outputPath('sentence-modes-320.png'), fullPage: true });
-  await page.getByRole('button', { name: /返回小岛/ }).click();
+  await page.getByRole('button', { name: /返回首页/ }).click();
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
   await selectDailyMaterial(page, 14);
   await page.getByRole('button', { name: /^读句子/ }).click();

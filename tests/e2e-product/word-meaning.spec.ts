@@ -71,7 +71,7 @@ test('WORD-01: all 84 real picture cards speak, decode and leave no practice eve
       .toBe(true);
     await expect(card.getByRole('button', { name: '听图片说明', exact: true })).toBeVisible();
     await card.screenshot({ path: test.info().outputPath(`${id}.png`) });
-    await page.getByRole('button', { name: '返回学习路线' }).click();
+    await page.getByRole('button', { name: '返回首页' }).click();
   }
   const ids = [
     'picture-intro',
@@ -110,7 +110,7 @@ test('WORD-01: all 84 real picture cards speak, decode and leave no practice eve
   );
   for (const b of await page.locator('.word-cards button').all())
     expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(48);
-  await page.getByRole('button', { name: '返回学习路线' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   const state = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lp.guest.v1')!).state);
   expect(state.attempts).toHaveLength(0);
   expect(state.sessions).toHaveLength(0);
@@ -146,7 +146,7 @@ test('WORD-01: picture choices and contextual blending rotate, retry audio and p
     );
     await page.getByRole('button', { name: '保存', exact: true }).click();
     await saved;
-    await page.getByRole('button', { name: '返回学习', exact: true }).click();
+    await page.getByRole('button', { name: '返回首页', exact: true }).click();
     let audioFailed = false;
     if (number === 3) await page.route('**/illustrations/v1-rice.svg*', (r) => r.abort('failed'));
     if (number === 3)
@@ -225,7 +225,7 @@ test('WORD-01: picture choices and contextual blending rotate, retry audio and p
       const finished = page.waitForResponse((r) =>
         r.url().endsWith(`/sessions/${session.id}/finish`),
       );
-      await page.getByRole('button', { name: '回到小岛' }).click();
+      await page.getByRole('button', { name: '返回首页' }).click();
       if ((await (await finished).json()).breakRequired)
         await page.getByRole('button', { name: '休息好了，继续学习' }).click();
     }

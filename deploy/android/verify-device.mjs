@@ -69,7 +69,7 @@ async function home() {
   await expect(
     page
       .getByRole('button', {
-        name: /保存并退出游戏|返回首页|返回小岛|回到学习|返回学习|家长管理|退出练习/,
+        name: /保存并退出游戏|返回首页|家长管理|退出练习/,
       })
       .first(),
   ).toBeVisible({ timeout: 20000 });
@@ -78,7 +78,7 @@ async function home() {
     await exitGame.click();
     await expect(page.locator('.scene-nav')).toHaveCount(0);
   }
-  const back = page.getByRole('button', { name: /返回首页|返回小岛|回到学习|返回学习/ }).first();
+  const back = page.getByRole('button', { name: /返回首页/ }).first();
   if (await back.isVisible()) await back.click();
   else if (await page.getByRole('button', { name: '退出练习', exact: true }).isVisible())
     await page.getByRole('button', { name: '退出练习', exact: true }).click();

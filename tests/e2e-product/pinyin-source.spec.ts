@@ -56,7 +56,7 @@ test('SOURCE-01: actual selected audio decodes, plays and completes a local list
   await page.getByRole('button', { name: 'a 停止播放', exact: true }).click();
   await page.getByRole('button', { name: 'a 播放标准音', exact: true }).press('Enter');
   await expect(page.getByRole('button', { name: 'a 停止播放', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: '返回学习路线' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   expect(answers).toEqual([]);
   const started = page.waitForResponse(
     (r) => r.url().endsWith('/sessions') && r.request().method() === 'POST',
@@ -102,7 +102,7 @@ test('SOURCE-01: actual selected audio decodes, plays and completes a local list
     await page.getByRole('button', { name: '继续 →', exact: true }).click();
   }
   await expect(page.getByLabel('本次练习小结')).toContainText('独立答对：6 题');
-  await page.getByRole('button', { name: '回到小岛' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await page.getByRole('button', { name: '家长管理' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await openSection(page, '音频状态');

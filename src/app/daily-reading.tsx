@@ -1,3 +1,4 @@
+import { HomeButton } from './home-button';
 import { readDailyProgress, saveDailyProgress } from '../platform/daily-progress';
 import { useReadingFollow } from './use-reading-follow';
 import { PracticeCoursePicker } from './practice-course-picker';
@@ -182,9 +183,7 @@ export function DailyReadingPage({
   return (
     <section className="daily-page" aria-label="天天练拼音">
       <div className="context-title-row">
-        <button className="quiet" onClick={onBack}>
-          ← 返回小岛
-        </button>
+        <HomeButton onClick={onBack} />
         <div className="page-context-tools">
           <ContextHelp label="跟读帮助">
             <VoiceButton id="daily-ui-intro" voice={helpVoice} label="听每日跟读说明" />

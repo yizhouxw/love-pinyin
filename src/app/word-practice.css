@@ -20,7 +20,7 @@
 }
 .word-header {
   display: grid;
-  grid-template-columns: 86px 1fr 86px;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
@@ -515,9 +515,6 @@
   border-color: #729b79;
 }
 @media (max-width: 600px) {
-  .word-header {
-    grid-template-columns: 68px 1fr 68px;
-  }
   .word-header h1 {
     font-size: 1.25rem;
   }

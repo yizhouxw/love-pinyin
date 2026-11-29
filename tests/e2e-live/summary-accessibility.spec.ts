@@ -22,7 +22,7 @@ test('SUMMARY-01A: summary controls remain large and usable with narrow enlarged
   expect((await sound).headers()['content-type']).toMatch(/^audio\//);
   await page.getByRole('button', { name: '停止听小结', exact: true }).press('Enter');
   await expect(page.getByRole('button', { name: '听小结', exact: true })).toBeVisible();
-  const back = page.getByRole('button', { name: '回到小岛', exact: true });
+  const back = page.getByRole('button', { name: '返回首页', exact: true });
   const normalSize = await back.boundingBox();
   expect(normalSize!.height).toBeGreaterThanOrEqual(48);
   expect(normalSize!.width).toBeGreaterThanOrEqual(48);
@@ -61,7 +61,7 @@ test('SUMMARY-01B: real server failure on finish is visible and retry credits on
 }) => {
   await finishSixTasks(page, appUrl);
   const before = await (await page.request.get(`${appUrl}/api/v1/profiles/export`)).json();
-  const back = page.getByRole('button', { name: '回到小岛', exact: true });
+  const back = page.getByRole('button', { name: '返回首页', exact: true });
   await serverControl.stop();
   await back.press('Enter');
   await expect(page.locator('.error-notice[role=alert]')).toContainText('本次操作尚未确认');

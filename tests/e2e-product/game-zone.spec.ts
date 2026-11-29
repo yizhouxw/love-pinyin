@@ -37,7 +37,7 @@ test('GAME-01/03: spoken game, first-answer evidence, corrections, skips and fro
   await parent(page);
   await page.getByRole('combobox').selectOption('lesson-03');
   await page.getByRole('button', { name: '保存', exact: true }).click();
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await page.getByRole('button', { name: '进入游戏乐园' }).click();
   await expect(page.getByLabel('游戏时长约定')).toContainText('每次最多 15 分钟');
   await expect(page.getByLabel('游戏时长约定')).toContainText('每天最多 60 分钟');
@@ -90,7 +90,7 @@ test('GAME-01/03: spoken game, first-answer evidence, corrections, skips and fro
   const exported = await (await page.request.get(`${appUrl}/api/v1/profiles/export`)).json();
   expect(exported.attempts).toHaveLength(1);
   expect(exported.attempts[0].first_try_correct).toBe(0);
-  await page.getByRole('button', { name: '回到学习' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await parent(page);
   await openSection(page, '游戏时长与学习效果');
   await expect(page.getByLabel('游戏学习效果')).toContainText('1 次作答');
@@ -111,7 +111,7 @@ test('GAME-02: real parent settings, expiry, reload, offline pause and server re
   await page.getByLabel('每天游戏最多分钟').fill('2');
   await page.getByRole('button', { name: '保存游戏时长' }).click();
   await expect(page.getByRole('status').filter({ hasText: '游戏时长已保存' })).toBeVisible();
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await page.getByRole('button', { name: '进入游戏乐园' }).click();
   await page.getByRole('button', { name: '开始节奏鼓岛' }).click();
   await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click();

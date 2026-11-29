@@ -125,7 +125,7 @@ test('DAILY-03: microphone refusal stays separate from learning marks and permit
   await expect(page.getByLabel('第1份本节内容').getByRole('button').first()).toContainText(
     '家长：再练',
   );
-  await page.getByRole('button', { name: '返回小岛' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await expect(page.getByRole('button', { name: '进入天天练拼音' })).toBeVisible();
 });
 
@@ -320,7 +320,7 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await page.getByRole('checkbox', { name: '自动朗读题目', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: '自动朗读题目', exact: true })).not.toBeChecked();
   await expect(page.getByRole('checkbox', { name: '自动朗读题目', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   const shortcut = page.getByRole('checkbox', { name: '语音引导', exact: true });
   await expect(shortcut).not.toBeChecked();
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
@@ -356,7 +356,7 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
     path: `private/shared-guidance-${test.info().project.name}.png`,
     fullPage: true,
   });
-  await page.getByRole('button', { name: '返回小岛' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await expect(shortcut).not.toBeChecked();
   await page.reload();
   await expect(shortcut).not.toBeChecked();
@@ -366,7 +366,7 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await page.getByRole('checkbox', { name: '自动朗读题目', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: '自动朗读题目', exact: true })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: '自动朗读题目', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await expect(shortcut).toBeChecked();
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
   await expect(shortcut).toBeChecked();

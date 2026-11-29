@@ -105,7 +105,7 @@ test('SHOP-04/06: eight shelves, 96 unique pictures/prices, global guidance, key
   await expect(page.getByText('结算总金额', { exact: true })).toBeVisible();
   await expect(page.locator('.shop-total strong')).toHaveText('¥0.00');
   await page.getByRole('button', { name: '休息，回游戏乐园', exact: false }).click();
-  await page.getByRole('button', { name: '回到学习', exact: false }).click();
+  await page.getByRole('button', { name: '返回首页', exact: false }).click();
   await expect(page.getByRole('checkbox', { name: '语音引导', exact: true })).not.toBeChecked();
 });
 

@@ -177,7 +177,7 @@ test('SOAK-01: sustained real learning releases media and records playback laten
       await page.getByRole('combobox').selectOption(lesson.id);
       await page.getByRole('button', { name: '保存', exact: true }).click();
       await expect(page.getByRole('button', { name: '保存', exact: true })).toBeEnabled();
-      await page.getByRole('button', { name: '返回学习', exact: true }).click();
+      await page.getByRole('button', { name: '返回首页', exact: true }).click();
       const rest = page.getByRole('button', { name: '休息好了，继续学习', exact: true });
       if (await rest.isVisible()) await rest.click();
       const begun = page.waitForResponse(
@@ -251,7 +251,7 @@ test('SOAK-01: sustained real learning releases media and records playback laten
         }
       }
       await expect(page.getByLabel('本次练习小结')).toBeVisible();
-      await page.getByRole('button', { name: '回到小岛', exact: true }).click();
+      await page.getByRole('button', { name: '返回首页', exact: true }).click();
       // Finish refresh can replace a briefly rendered home with the two-round rest page.
       await expect(
         page

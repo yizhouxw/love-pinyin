@@ -80,7 +80,7 @@ test('TONE-01: course rotation reaches all twelve recorded tones with spoken fee
       await page.getByRole('button', { name: '继续 →', exact: true }).click();
     }
     await expect(page.getByLabel('本次练习小结')).toBeVisible();
-    await page.getByRole('button', { name: '回到小岛' }).click();
+    await page.getByRole('button', { name: '返回首页' }).click();
   }
   const expected = curriculum.exercises.filter((q) => q.type === 'tone-choice' && q.audioRef);
   expect(seen.sort()).toEqual(expected.map((q) => q.id).sort());
@@ -123,7 +123,7 @@ test('TONE-01: course rotation reaches all twelve recorded tones with spoken fee
       repeatedChecked = true;
       break;
     }
-    if (!repeatedChecked) await page.getByRole('button', { name: '回到小岛' }).click();
+    if (!repeatedChecked) await page.getByRole('button', { name: '返回首页' }).click();
   }
   expect(repeatedChecked).toBe(true);
   await page.reload();

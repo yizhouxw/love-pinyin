@@ -1,3 +1,4 @@
+import { HomeButton } from './home-button';
 import { ContextHelp } from './quick-settings';
 import { CoursePronunciationPractice } from './pronunciation-practice';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -91,16 +92,12 @@ export function LessonDetail({
     return (
       <section className="lesson-detail" role="status">
         <h2>请选择一课</h2>
-        <button className="quiet" onClick={onBack}>
-          返回学习路线
-        </button>
+        <HomeButton onClick={onBack} />
       </section>
     );
   return (
     <section className="lesson-detail">
-      <button className="quiet lesson-back" onClick={onBack}>
-        ← 返回学习路线
-      </button>
+      <HomeButton onClick={onBack} className="quiet lesson-back" />
       <p className="eyebrow">第 {lesson.order} 课 · 课程知识卡</p>
       <h2 ref={activityAnchor} id={`lesson-heading-${lesson.id}`} tabIndex={-1}>
         {lesson.title}

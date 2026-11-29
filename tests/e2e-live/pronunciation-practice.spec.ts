@@ -77,7 +77,7 @@ test('MATCH-16: course demonstration and local-only replay are separate', async 
     .click();
   await expect(replay).toHaveCount(0);
   await expect(record).toBeHidden();
-  await page.getByRole('button', { name: '返回学习路线' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await expect(page.getByRole('button', { name: '开始今天的练习' })).toBeEnabled();
   expect(uploads).toEqual([]);
 });

@@ -57,7 +57,7 @@ for (const { knowledgeId, symbol, slice } of [
     }
     await expect(page.getByRole('heading', { name: '今天的探索完成啦！' })).toBeVisible();
     await expect(page.getByLabel('本次练习小结')).toContainText('独立答对：2 题');
-    await page.getByRole('button', { name: '回到小岛', exact: true }).click();
+    await page.getByRole('button', { name: '返回首页', exact: true }).click();
     await expect(page.getByRole('button', { name: '开始今天的练习' })).toBeVisible();
     const saved = await page.request.get(`${appUrl}/api/v1/profiles/export`);
     expect(saved.ok()).toBe(true);

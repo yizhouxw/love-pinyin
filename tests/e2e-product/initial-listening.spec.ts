@@ -42,7 +42,7 @@ test('BANK-04: real course rotation reaches b, q and sh syllable listening with 
     );
     await page.getByRole('button', { name: '保存', exact: true }).click();
     expect((await saved).ok()).toBe(true);
-    await page.getByRole('button', { name: '返回学习', exact: true }).click();
+    await page.getByRole('button', { name: '返回首页', exact: true }).click();
     const lessonQuestions = curriculum.exercises.filter(
       (q) => q.lessonId === knowledge.lessonId && q.type !== 'read-aloud',
     );
@@ -108,7 +108,7 @@ test('BANK-04: real course rotation reaches b, q and sh syllable listening with 
         });
         pendingProgress = page.waitForRequest((r) => r.url().endsWith('/profiles/progress'));
       }
-      await page.getByRole('button', { name: '回到小岛' }).click();
+      await page.getByRole('button', { name: '返回首页' }).click();
       const result = await (await finished).json();
       if (inspectPendingRefresh) {
         try {
@@ -123,7 +123,7 @@ test('BANK-04: real course rotation reaches b, q and sh syllable listening with 
         }
         await expect(page.getByRole('combobox')).toBeEnabled();
         await page.unroute('**/api/v1/profiles/progress');
-        await page.getByRole('button', { name: '返回学习', exact: true }).click();
+        await page.getByRole('button', { name: '返回首页', exact: true }).click();
         checkedPendingRefresh = true;
       }
       if (result.breakRequired) {

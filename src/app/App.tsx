@@ -1,3 +1,4 @@
+import { HomeButton } from './home-button';
 import { ContextHelp } from './quick-settings';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import playback from '../../content/playback.json';
@@ -1182,6 +1183,14 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
   return (
     <main className="home-page">
       <header className="topbar">
+        {parentOpen && (
+          <HomeButton
+            onClick={() => {
+              setParentOpen(false);
+              setLessonViewId(null);
+            }}
+          />
+        )}
         <div className="brand">
           <img className="brand-mark" src="/logo.svg" alt="" />
           <span>爱拼音</span>
@@ -1189,15 +1198,14 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
         {(!lessonViewId || parentOpen) && (
           <GuidanceSwitch enabled={guidanceEnabled} onChange={changeGuidance} label="语音" />
         )}
-        {boot.isLocalHost && (
+        {boot.isLocalHost && !parentOpen && (
           <button
             className="parent-button"
             onClick={() => {
-              if (parentOpen) setParentOpen(false);
-              else setParentGateOpen(true);
+              setParentGateOpen(true);
             }}
           >
-            {parentOpen ? '返回学习' : '家长管理'}
+            家长管理
           </button>
         )}
       </header>

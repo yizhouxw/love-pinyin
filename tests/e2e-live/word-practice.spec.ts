@@ -451,7 +451,7 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
   await panel.getByText('音频来源与许可', { exact: true }).click();
   await expect(panel.getByText('CC-BY-SA-3.0', { exact: true })).toBeVisible();
   await panel.screenshot({ path: info.outputPath('material-settings.png') });
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await page.getByRole('button', { name: '进入词语天天练 →' }).click();
 
   await expect(page.getByRole('button', { name: '连读本课' })).toBeInViewport();

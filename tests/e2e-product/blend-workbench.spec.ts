@@ -100,7 +100,7 @@ test('BLEND-01: real spoken preview, undo, reload, failed confirmation and singl
   await expect(page.locator('.play-nav strong')).toHaveText('第 2 / 2 关');
   await expect(page.getByLabel('当前拼读预览')).toHaveCount(0);
   await page.getByRole('button', { name: '先跳过这题' }).click();
-  await page.getByRole('button', { name: '回到小岛', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await expect(page.getByRole('button', { name: '开始今天的练习' })).toBeVisible();
   const exported = await page.request.get(`${appUrl}/api/v1/profiles/export`);
   expect(exported.ok()).toBe(true);

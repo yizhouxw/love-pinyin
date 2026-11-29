@@ -49,7 +49,7 @@ test('BANK-05: final contrasts cover isolated vowels, spelling and nasal endings
     );
     await page.getByRole('button', { name: '保存', exact: true }).click();
     expect((await saved).ok()).toBe(true);
-    await page.getByRole('button', { name: '返回学习', exact: true }).click();
+    await page.getByRole('button', { name: '返回首页', exact: true }).click();
     const lessonQuestions = curriculum.exercises.filter(
       (q) => q.lessonId === knowledge.lessonId && q.type !== 'read-aloud',
     );
@@ -106,7 +106,7 @@ test('BANK-05: final contrasts cover isolated vowels, spelling and nasal endings
         (r) =>
           r.url().endsWith(`/sessions/${session.id}/finish`) && r.request().method() === 'POST',
       );
-      await page.getByRole('button', { name: '回到小岛' }).click();
+      await page.getByRole('button', { name: '返回首页' }).click();
       const result = await (await finished).json();
       if (result.breakRequired) {
         breaks += 1;

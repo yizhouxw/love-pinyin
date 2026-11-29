@@ -125,7 +125,7 @@ test('READ-01: real consecutive audio observes the gap and stopping cancels the 
   await page.waitForTimeout(1250);
   expect((await events()).filter((e) => e.type === 'start')).toHaveLength(2);
   await expect(reader.locator('.daily-highlight')).toHaveCount(0);
-  await page.getByRole('button', { name: '返回小岛', exact: false }).click();
+  await page.getByRole('button', { name: '返回首页', exact: false }).click();
   await page.getByRole('button', { name: '家长管理' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await parentSound(page);
@@ -167,7 +167,7 @@ test('READ-05: real word syllables share one compact clip and word waits include
   await page.getByLabel('连播间隔（秒）').fill('3');
   await page.getByRole('button', { name: '保存间隔' }).click();
   await expect(page.getByText('当前间隔：3.0秒')).toBeVisible();
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
   if (await page.getByRole('button', { name: '换练习', exact: true }).isVisible())
     await page.getByRole('button', { name: '换练习', exact: true }).click();
@@ -480,7 +480,7 @@ test('READ-06: a real learning device remembers its own gap without parent write
     await expect(
       learning.getByLabel('当前跟读内容').locator('.daily-gap-trigger'),
     ).toHaveAccessibleName('间隔设置，基础间隔0.4秒');
-    await learning.getByRole('button', { name: '返回小岛', exact: false }).click();
+    await learning.getByRole('button', { name: '返回首页', exact: false }).click();
     await learning.reload();
     await learning.getByRole('button', { name: '进入天天练拼音' }).click();
     await openSection(learning, '播放设置');

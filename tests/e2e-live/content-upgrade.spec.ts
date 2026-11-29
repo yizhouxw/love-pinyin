@@ -96,7 +96,7 @@ test('DATA-01: legacy content backup restores through parent UI and continues le
   const restored = JSON.parse(await exported.inputValue());
   expect(restored.attempts).toEqual(original.attempts);
   expect(restored.sessions).toEqual(original.sessions);
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await page.getByRole('button', { name: '开始今天的练习' }).click();
   await expect(page.locator('.play-nav strong')).toHaveText('第 1 / 6 关');
   await expect(page.locator('.game-option').first()).toBeEnabled({ timeout: 15000 });

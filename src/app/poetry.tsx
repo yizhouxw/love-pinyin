@@ -1,3 +1,4 @@
+import { HomeButton } from './home-button';
 import { useEffect, useRef, useState } from 'react';
 import poems from '../../content/poetry.json';
 import './poetry.css';
@@ -39,9 +40,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   return (
     <main className="home-page poetry" id="page-poetry" tabIndex={-1}>
       <header className="poetry-toolbar">
-        <button className="quiet" onClick={onBack}>
-          返回首页
-        </button>
+        <HomeButton onClick={onBack} />
         <h1>古诗词积累</h1>
         <div className="poetry-categories" role="group" aria-label="篇目分类">
           {['课内', '课外'].map((category) => (

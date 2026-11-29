@@ -1,3 +1,4 @@
+import { HomeButton } from './home-button';
 import { QuickSettings, CloseQuickSettings, SettingsGlyph, ContextHelp } from './quick-settings';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
@@ -219,16 +220,12 @@ export function WordPractice({
   return (
     <section className="word-practice">
       <header className="word-header">
-        <button
-          className="quiet"
-          aria-label="返回首页"
+        <HomeButton
           onClick={() => {
             voice.stop();
             onBack();
           }}
-        >
-          ←<span>首页</span>
-        </button>
+        />
         <h1>词语天天练</h1>
         <ContextHelp label="玩法与提示">
           <p>{wordPractice.ui[mode]}</p>

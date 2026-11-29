@@ -48,14 +48,14 @@ test('HOME-01/02: compact home, independent settings, keyboard, saved choices an
   await summary.focus();
   await page.keyboard.press('Space');
   await expect(page.getByLabel('森林跑酷难度')).not.toBeVisible();
-  await page.getByRole('button', { name: '回到学习' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await page.getByRole('button', { name: '进入游戏乐园' }).click();
   await openGameSettings(page, '森林跑酷');
   await expect(page.getByLabel('森林跑酷难度')).toHaveValue('challenge');
   await expect(page.getByLabel('森林跑酷速度')).toHaveValue('fast');
   await expect(page.getByLabel('森林跑酷每关题量')).toHaveValue('3');
   await page.getByLabel('森林跑酷关卡').selectOption('runner-02');
-  await page.getByRole('button', { name: '回到学习' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await page.getByRole('button', { name: '进入游戏乐园' }).click();
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });

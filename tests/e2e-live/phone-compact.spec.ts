@@ -52,7 +52,7 @@ test('PHONE-02: daily reading and dictation controls stay with their material', 
   await checkFirstScreen(page, reading);
   await page.setViewportSize({ width: 667, height: 375 });
   await checkFirstScreen(page, reading);
-  await page.getByRole('button', { name: '返回小岛' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await page.getByRole('button', { name: '进入词语天天练' }).click();
   await page.getByRole('button', { name: /^选择课程/ }).click();
   await page

@@ -89,7 +89,7 @@ test('VOICE-05: actual narration and course audio decode, replay and separate fr
   await expect
     .poll(() => courseAudio.evaluate((element) => (element as HTMLAudioElement).currentTime))
     .toBeGreaterThan(position);
-  await page.getByRole('button', { name: '返回学习路线' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
 
   voiceRequests.length = 0;
   await page.getByRole('button', { name: '开始今天的练习' }).click();
@@ -271,7 +271,7 @@ test('BANK-01: the former two-question nasal lesson completes six spoken tasks',
   );
   await page.getByRole('button', { name: '保存', exact: true }).click();
   expect((await saved).ok()).toBe(true);
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await expect(
     page.getByRole('heading', { name: '第 13 课 · an en in un ün', exact: true }),
   ).toBeVisible();
@@ -306,7 +306,7 @@ test('BANK-01: the former two-question nasal lesson completes six spoken tasks',
   }
   await expect(page.getByRole('heading', { name: '今天的探索完成啦！' })).toBeVisible();
   await expect(page.getByLabel('本次练习小结')).toContainText('独立答对：6 题');
-  await page.getByRole('button', { name: '回到小岛' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   const backup = await page.evaluate(async () => {
     const response = await fetch('/api/v1/profiles/export');
     if (!response.ok) throw new Error('family export unavailable');

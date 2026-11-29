@@ -62,7 +62,7 @@ test('DAILY-06: simulated page visibility clears preparation and returning prepa
   expect(await playedReading(page, 'daily-audio')).toHaveLength(1);
   await reader.getByRole('button', { name: 'ā', exact: true }).click();
   await expect.poll(() => playedReading(page, 'daily-audio')).toHaveLength(2);
-  await page.getByRole('button', { name: '返回小岛' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   await expect(page.getByLabel('声音准备')).toHaveCount(0);
 });
 

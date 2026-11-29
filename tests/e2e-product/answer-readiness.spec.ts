@@ -24,7 +24,7 @@ for (const guidance of [false, true]) {
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption('lesson-09');
     await page.getByRole('button', { name: '保存', exact: true }).click();
-    await page.getByRole('button', { name: '返回学习', exact: true }).click();
+    await page.getByRole('button', { name: '返回首页', exact: true }).click();
     await page.getByRole('checkbox', { name: '语音引导', exact: true }).setChecked(guidance);
     const created = page.waitForResponse(
       (response) => response.url().endsWith('/sessions') && response.request().method() === 'POST',

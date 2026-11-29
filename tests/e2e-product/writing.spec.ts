@@ -99,7 +99,7 @@ test('WRITE-01: actual handwriting voice, stroke controls, audio exclusivity and
   await page
     .locator('.writing-stage')
     .screenshot({ path: test.info().outputPath('writing-e.png') });
-  await page.getByRole('button', { name: '返回学习路线' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   const state = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lp.guest.v1')!).state);
   expect(state.attempts).toHaveLength(0);
   expect(state.sessions).toHaveLength(0);
@@ -126,7 +126,7 @@ test('WRITE-01: graphical grid questions are reached and stored through real les
     );
     await page.getByRole('button', { name: '保存', exact: true }).click();
     await saved;
-    await page.getByRole('button', { name: '返回学习', exact: true }).click();
+    await page.getByRole('button', { name: '返回首页', exact: true }).click();
     const wanted = curriculum.exercises.find(
       (q) => q.lessonId === lessonId && q.options.some((o) => 'writing' in o),
     )!;
@@ -153,7 +153,7 @@ test('WRITE-01: graphical grid questions are reached and stored through real les
       const finished = page.waitForResponse((r) =>
         r.url().endsWith(`/sessions/${session.id}/finish`),
       );
-      await page.getByRole('button', { name: '回到小岛' }).click();
+      await page.getByRole('button', { name: '返回首页' }).click();
       if ((await (await finished).json()).breakRequired)
         await page.getByRole('button', { name: '休息好了，继续学习' }).click();
     }
@@ -203,7 +203,7 @@ test('WRITE-01: all authored course targets render in order, including single-st
     await page.getByRole('button', { name: '看第一笔' }).click();
     await expect(page.locator('.writing-stage .active')).toHaveCount(1);
     expect(await documentTop(paper)).toBe(paperTop);
-    await page.getByRole('button', { name: '返回学习路线' }).click();
+    await page.getByRole('button', { name: '返回首页' }).click();
   }
   const state = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lp.guest.v1')!).state);
   expect(state.attempts).toHaveLength(0);
@@ -283,7 +283,7 @@ test('WRITE-02: all marked targets, real tone narration, dot rules and keyboard 
     await expect(page.getByRole('group', { name: '选择书写目标' }).getByRole('button')).toHaveCount(
       allTargets.filter((t) => !t.tone).length,
     );
-    await page.getByRole('button', { name: '返回学习路线' }).click();
+    await page.getByRole('button', { name: '返回首页' }).click();
   }
   // Decode every new file through the actual server and browser, independently of fast target changes.
   await page.evaluate(async (ids) => {
@@ -321,7 +321,7 @@ test('WRITE-02: all marked targets, real tone narration, dot rules and keyboard 
   );
   for (const button of await page.locator('.writing-workshop button:visible').all())
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(48);
-  await page.getByRole('button', { name: '返回学习路线' }).click();
+  await page.getByRole('button', { name: '返回首页' }).click();
   const state = await page.evaluate(() => JSON.parse(sessionStorage.getItem('lp.guest.v1')!).state);
   expect(state.attempts).toHaveLength(0);
   expect(state.sessions).toHaveLength(0);

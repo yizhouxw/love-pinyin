@@ -32,13 +32,13 @@ test('UX-01/02/04/08/09: main learning actions remain easy to reach on desktop a
   await page.screenshot({ path: test.info().outputPath('writing-320.png'), fullPage: true });
   await page.getByRole('button', { name: '练一练', exact: true }).click();
   await expect(page.getByRole('button', { name: '开始本课练习', exact: false })).toBeInViewport();
-  await page.getByRole('button', { name: '返回学习路线', exact: false }).click();
+  await page.getByRole('button', { name: '返回首页', exact: false }).click();
   await openSection(page, '查看全部课程');
   await page.locator('[data-lesson-id="lesson-14"]').click();
   await expect(page.locator('#lesson-heading-lesson-14')).toBeFocused();
   expect(await page.evaluate(() => scrollY)).toBeLessThan(5);
   await expect(page.getByRole('button', { name: '写一写', exact: true })).toBeInViewport();
-  await page.getByRole('button', { name: '返回学习路线', exact: false }).click();
+  await page.getByRole('button', { name: '返回首页', exact: false }).click();
   await expect(page.locator('[data-lesson-id="lesson-14"]')).toBeFocused();
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
   await page.locator('.daily-sections button').first().click();
@@ -87,7 +87,7 @@ test('UX-06: a required standard sample follows the optional prompt automaticall
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByRole('combobox').selectOption('lesson-09');
   await page.getByRole('button', { name: '保存', exact: true }).click();
-  await page.getByRole('button', { name: '返回学习', exact: true }).click();
+  await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await page.getByRole('button', { name: '开始今天的练习' }).click();
   await expect(page.locator('.game-option').first()).toBeEnabled({ timeout: 25000 });
   events.push(

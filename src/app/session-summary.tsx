@@ -56,7 +56,7 @@ export function SessionSummary({
           {pending > 0 && <li>待校时，不计成绩：{pending} 题</li>}
         </ul>
         <button className="next-button" disabled={busy} onClick={onFinish}>
-          {session.gameId ? '回到游戏乐园' : '回到小岛'}
+          {session.gameId ? '回到游戏乐园' : '返回首页'}
         </button>
       </section>
       <Notice error={error} onReconnect={onReconnect} />
