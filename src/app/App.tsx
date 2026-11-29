@@ -154,6 +154,26 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
   const activePracticeSource =
     preferredSource === 'household' && practicePacks?.household ? 'household' : 'original';
   const activePractice = practicePacks?.[activePracticeSource];
+  const activeDaily = useMemo(() => {
+    const daily = activePractice?.daily;
+    const family = practicePacks?.household?.daily;
+    if (!daily || !family || activePracticeSource === 'household') return daily;
+    return {
+      ...daily,
+      days: daily.days.map((day) => {
+        const supplement = family.days.find((source) => source.id === day.id);
+        return {
+          ...day,
+          sections: [
+            ...day.sections,
+            ...(supplement?.sections.filter(
+              (section) => section.kind === 'words' || section.kind === 'sentences',
+            ) ?? []),
+          ],
+        };
+      }),
+    };
+  }, [activePractice, activePracticeSource, practicePacks]);
   async function changePracticeSource(source: PracticeSource) {
     if (source === activePracticeSource) return;
     if (isNativeApp()) {
@@ -1148,7 +1168,7 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
         <DailyReadingPage
           key={activePracticeSource}
           contentId={activePracticeSource}
-          offline={activePractice?.daily}
+          offline={activeDaily}
           spellingSyllables={practicePacks.spellingSyllables ?? []}
           gapSeconds={gapSeconds}
           onGapChange={changePlaybackGap}

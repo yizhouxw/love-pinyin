@@ -19,7 +19,15 @@ for (const material of ['original', 'household'] as const) {
       await page.getByRole('button', { name: `开始第 ${day + 1} 份跟读` }).click();
       const sections =
         material === 'original'
-          ? original.daily[day]!
+          ? [
+              ...original.daily[day]!,
+              ...(day >= 12
+                ? [original.dailyWordBuilding.targets[day === 12 ? 'day-13' : 'day-14']]
+                : []),
+              ...household.days[day]!.sections.filter(
+                (entry) => entry.kind === 'words' || entry.kind === 'sentences',
+              ).map((entry) => entry.items),
+            ]
           : household.days[day]!.sections.map((section) => section.items);
       for (let section = 0; section < sections.length; section++) {
         const list = page.getByLabel(`第${day + 1}份本节内容`);
@@ -44,3 +52,38 @@ for (const material of ['original', 'household'] as const) {
     }
   });
 }
+
+test('DAILY-19: default family installation reads the annotated words and mixed sentence', async ({
+  page,
+  appUrl,
+}) => {
+  await pairForHouseholdMaterial(page, appUrl);
+  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await selectDailyMaterial(page, 14);
+  await page.getByRole('button', { name: /^读词语/ }).click();
+  const list = page.getByLabel('第14份本节内容');
+  const words = list.getByRole('button');
+  for (const [index, text] of ['火车', '车上', '水车', '冰雪', '冰水', '自行车'].entries())
+    await expect(words.nth(18 + index).locator('.phonetic-hanzi')).toHaveText([...text]);
+  await page
+    .getByRole('navigation', { name: '本份小节' })
+    .getByRole('button', { name: /读句子/ })
+    .click();
+  await list.getByRole('button').last().click();
+  const target = page.locator('.daily-target');
+  await expect(target).toHaveAccessibleName('tā shì zhōng guó rén，wǒ yě shì zhōng guó rén。');
+  await expect(target.locator('.phonetic-hanzi')).toHaveText([
+    '他',
+    '是',
+    '中',
+    '国',
+    '人，',
+    '我',
+    '也',
+    '是',
+    '中',
+    '国',
+    '人。',
+  ]);
+  await expect(target.locator('.daily-highlight')).not.toHaveCount(0, { timeout: 15000 });
+});

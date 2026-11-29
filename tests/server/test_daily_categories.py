@@ -60,3 +60,16 @@ def test_comparisons_and_spelling_cannot_be_labelled_as_words():
     del hanzi["day-14-s7-i1"]
     with pytest.raises(ValueError, match="character coverage"):
         validate_categories(data, navigation, hanzi)
+
+
+def test_running_water_keeps_both_source_characters_and_sounds():
+    data, _, hanzi = catalogues()
+    word = next(
+        item
+        for section in data["days"][10]["sections"]
+        for item in section["items"]
+        if item["id"] == "day-11-s6-i2"
+    )
+    assert hanzi[word["id"]] == "流水"
+    assert word["syllables"] == ["liú", "shuǐ"]
+    assert word["audioIds"] == ["daily-liu2", "daily-shui3"]

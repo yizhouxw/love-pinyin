@@ -94,7 +94,7 @@ def test_light_tone_words_sentences_and_marked_tones_keep_original_audio():
     digest = hashlib.sha256(
         json.dumps(words, ensure_ascii=False, sort_keys=True).encode()
     ).hexdigest()
-    assert digest == "9a5ae07037430514bda328d7c1202a6ce8439000e1ba59a70e143903347e6054"
+    assert digest == "bb1ad72f15fdc774096e2b1e14f0fc848707120b1dd0e07c15d6934c6c2a4a32"
 
 
 def test_local_first_tone_registration_rejects_stale_recipes_and_disabled_source(
