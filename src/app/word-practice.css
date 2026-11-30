@@ -1010,3 +1010,7 @@
   min-height: 0;
   padding-bottom: max(18px, env(safe-area-inset-bottom));
 }
+
+.word-course-trigger[data-pointer-return]:focus-visible {
+  outline: none;
+}

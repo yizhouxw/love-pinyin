@@ -203,7 +203,7 @@ export function DailyReadingPage({
           <div>
             <p className="eyebrow">学校练习 · 每天读一点</p>
             <h1>天天练拼音</h1>
-            <p>先听一遍，再自己读。每一步都可以慢慢来。</p>
+            <p>点小节开始，也可以从第一节读起。</p>
           </div>
           <QuickSettings className="practice-settings">
             <summary aria-label="播放设置">
@@ -289,7 +289,6 @@ export function DailyReadingPage({
                     <button
                       key={value.id}
                       className="quiet"
-                      aria-pressed={sectionId === value.id}
                       onClick={() => chooseSection(value.id)}
                     >
                       <strong>{value.title}</strong>
@@ -300,15 +299,13 @@ export function DailyReadingPage({
                   );
                 })}
               </nav>
-              <div className="daily-preview">
-                <p>选择上面一个小节，点“开始跟读”。</p>
+              <div className="daily-start">
                 <button onClick={() => setSectionId(day.sections[0]?.id ?? null)}>
                   开始第 {day.number} 份跟读
                 </button>
               </div>
               <div className="reading-preparation" aria-label="声音准备">
                 <p aria-live="polite">
-                  本份声音：{preparation.ready} / {preparation.total} 已准备好。
                   {preparation.total === 0
                     ? '正在准备声音清单…'
                     : preparation.ready === preparation.total
@@ -952,7 +949,7 @@ function ReadingSession({
             <button className="quiet" disabled={index === 0} onClick={() => select(index - 1)}>
               ← 上一条
             </button>
-            <button onClick={() => next(true)}>
+            <button className="quiet" onClick={() => next(true)}>
               读过了，{index + 1 === section.items.length ? '完成本节' : '下一条 →'}
             </button>
             <button className="quiet" onClick={() => next(false)}>
@@ -1157,7 +1154,7 @@ function ReadingSession({
         {groups.map((group) => (
           <div className="daily-nav-group" key={group.itemIds[0]}>
             <p className="daily-nav-heading">
-              {group.family} · 第{' '}
+              {section.kind !== 'phonics' && group.family + ' · '}第{' '}
               {section.items.findIndex((value) => value.id === group.itemIds[0]) + 1}–
               {section.items.findIndex((value) => value.id === group.itemIds.at(-1)) + 1} 条
             </p>

@@ -49,6 +49,8 @@ export function PracticeCoursePicker({
       <button
         className="word-course-trigger"
         ref={trigger}
+        onBlur={(event) => delete event.currentTarget.dataset.pointerReturn}
+        onKeyDown={(event) => delete event.currentTarget.dataset.pointerReturn}
         aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -66,6 +68,12 @@ export function PracticeCoursePicker({
         ref={dialog}
         className="word-course-dialog"
         aria-labelledby={titleId}
+        onPointerDownCapture={() => {
+          if (trigger.current) trigger.current.dataset.pointerReturn = 'true';
+        }}
+        onKeyDownCapture={() => {
+          if (trigger.current) delete trigger.current.dataset.pointerReturn;
+        }}
         onCancel={(event) => {
           event.preventDefault();
           close();

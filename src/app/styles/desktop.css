@@ -74,8 +74,8 @@
       margin-block: 6px;
     }
 
-    .daily-preview {
-      padding: 10px 16px;
+    .daily-page .daily-course-bar {
+      width: min(100%, 38rem);
     }
 
     .daily-page:has(.daily-workspace) {
@@ -114,6 +114,7 @@
     }
 
     .daily-section-tabs button {
+      flex-grow: 1;
       gap: 0;
       padding: 4px 10px;
     }

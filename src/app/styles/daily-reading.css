@@ -26,8 +26,8 @@
   line-height: 1.7;
 }
 .daily-sections {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.6rem;
   margin: 1.2rem 0;
 }
@@ -35,6 +35,9 @@
   display: grid;
   gap: 0.4rem;
   text-align: left;
+}
+.daily-sections strong {
+  text-wrap: balance;
 }
 .daily-sections small {
   font-weight: normal;
@@ -52,8 +55,7 @@
   gap: 1.3rem;
   align-items: start;
 }
-.daily-reader,
-.daily-preview {
+.daily-reader {
   border: 1px solid #d4e3d9;
   background: #fffdf8;
   border-radius: 24px;
@@ -169,8 +171,7 @@
 }
 
 .daily-reader .daily-actions > button:first-child,
-.daily-reader .daily-next > button:nth-child(2),
-.daily-preview > button {
+.daily-start > button {
   background: #326c59;
   color: white;
   border: 1px solid #326c59;
@@ -448,19 +449,18 @@
     display: none;
   }
   .daily-page .daily-sections {
-    gap: 4px;
-    margin-block: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin-block: 8px;
   }
   .daily-page .daily-sections button {
     gap: 0;
     padding: 4px 8px;
-    min-height: 44px;
+    min-height: 48px;
+    align-content: space-between;
   }
-  .daily-page .daily-preview {
-    padding: 4px 8px;
-  }
-  .daily-preview > p {
-    display: none;
+  .daily-start > button {
+    width: 100%;
   }
   .daily-page .daily-section-navigation {
     gap: 4px;
