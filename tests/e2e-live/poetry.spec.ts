@@ -123,3 +123,31 @@ test('POEM-09 家庭重新打开后恢复最后确认的篇目', async ({ page, 
   await reopened.locator('#entry-poetry').click();
   await expect(reopened.getByRole('heading', { name: '江南' })).toBeVisible();
 });
+
+test('POEM-10/11 整首跟读、逐句点读及主动解读', async ({ page, appUrl }) => {
+  const clips: string[] = [];
+  page.on('request', (request) => {
+    if (/\/poetry\/11-/.test(request.url())) clips.push(request.url());
+  });
+  await page.goto(appUrl);
+  await page
+    .getByRole('button', { name: /访客体验/ })
+    .first()
+    .click();
+  await page.locator('#entry-poetry').click();
+  const audio = page.locator('audio');
+  await audio.evaluate(async (a: HTMLAudioElement) => {
+    await a.play();
+    a.currentTime = 8.9;
+  });
+  const rows = page.locator('.poetry-lines p');
+  await expect(rows.nth(2)).toHaveClass(/poetry-active/);
+  await rows.nth(0).locator('.poetry-verse').click();
+  await expect(rows.first()).toHaveClass(/poetry-active/);
+  await expect(page.locator('.poetry-active')).toHaveCount(0);
+  expect(clips.some((url) => url.endsWith('-meaning.wav'))).toBe(false);
+  await rows.nth(1).locator('.poetry-meaning').click();
+  await expect(rows.nth(1).locator('.poetry-note')).toContainText('脖子');
+  await expect(rows.nth(1)).toHaveClass(/poetry-active/);
+  expect(clips.some((url) => url.endsWith('11-2-meaning.wav'))).toBe(true);
+});

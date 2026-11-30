@@ -108,3 +108,46 @@
     padding-block: 4px;
   }
 }
+
+.poetry-lines p {
+  border-radius: 0.65rem;
+}
+.poetry-lines .poetry-active {
+  background: #dfefcf;
+  box-shadow: inset 3px 0 #417047;
+}
+.poetry-lines .poetry-verse {
+  display: block;
+  margin: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.poetry-lines .poetry-meaning {
+  display: block;
+  min-height: 24px;
+  padding: 1px 0.65rem;
+  margin: 0 auto;
+  font-size: 0.82rem;
+  color: #345842;
+}
+.poetry-note {
+  display: block;
+  width: 0;
+  min-width: 100%;
+  font-size: 1rem;
+  padding-block: 0.4rem;
+}
+@media (min-width: 48rem) {
+  .poetry-lines:has(> :nth-child(9)) p {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+  }
+  .poetry-lines .poetry-note {
+    grid-column: 1 / -1;
+  }
+}

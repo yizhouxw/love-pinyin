@@ -34,13 +34,51 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   const [hidden, hide] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLAudioElement>(null);
+  const clip = useRef<HTMLAudioElement | null>(null);
+  const [active, setActive] = useState(-1);
+  const [note, setNote] = useState(-1);
+  const [clipError, setClipError] = useState(false);
+
+  function stopClip() {
+    clip.current?.pause();
+    clip.current = null;
+    setActive(-1);
+  }
+
+  function playLine(index: number, explain: boolean) {
+    player.current?.pause();
+    stopClip();
+    setNote(explain ? index : -1);
+    setClipError(false);
+    const audio = new Audio(`./poetry/${id}-${index + 1}${explain ? '-meaning' : ''}.wav`);
+    clip.current = audio;
+    audio.onplaying = () => {
+      if (clip.current === audio) setActive(index);
+    };
+    audio.onended = () => {
+      if (clip.current === audio) stopClip();
+    };
+    void audio.play().catch(() => {
+      if (clip.current === audio) {
+        stopClip();
+        setClipError(true);
+      }
+    });
+  }
   useEffect(() => {
     const audio = player.current;
-    return () => audio?.pause();
+    return () => {
+      audio?.pause();
+      clip.current?.pause();
+      clip.current = null;
+    };
   }, [id]);
   const poem = poems.find((item) => item.id === id)!;
   const [category, setCategory] = useState(poem.category);
   function openPoem(nextId: number) {
+    stopClip();
+    setNote(-1);
+    setClipError(false);
     rememberPoem(nextId);
     select(nextId);
     hide(false);
@@ -113,6 +151,20 @@ export function Poetry({ onBack }: { onBack: () => void }) {
             ref={player}
             key={id}
             onError={() => setFailed(true)}
+            onPlay={() => {
+              stopClip();
+              setNote(-1);
+              setClipError(false);
+            }}
+            onTimeUpdate={({ currentTarget: audio }) => {
+              if (!audio.paused && !clip.current) {
+                const next = poem.lines.findIndex((line) => line.start > audio.currentTime);
+                setActive(next === -1 ? poem.lines.length - 1 : next - 1);
+              }
+            }}
+            onPause={() => {
+              if (!clip.current) setActive(-1);
+            }}
             controls
             preload="none"
             aria-label={poem.title + '朗读'}
@@ -128,14 +180,37 @@ export function Poetry({ onBack }: { onBack: () => void }) {
               朗读加载失败，重新载入
             </button>
           )}
-          <button aria-pressed={hidden} onClick={() => hide(!hidden)}>
+          <button
+            aria-pressed={hidden}
+            onClick={() => {
+              stopClip();
+              setNote(-1);
+              hide(!hidden);
+            }}
+          >
             {hidden ? '显示原文' : '遮住原文背诵'}
           </button>
         </div>
+        {clipError && <p role="status">播放失败，请再点一次。</p>}
         <div className="poetry-lines" style={{ visibility: hidden ? 'hidden' : 'visible' }}>
-          {poem.lines.map(({ text, pinyin }) => (
-            <p key={text}>
-              <AnnotatedText text={text} pinyin={pinyin} />
+          {poem.lines.map(({ text, pinyin, explanation }, index) => (
+            <p key={text} className={active === index ? 'poetry-active' : undefined}>
+              <button
+                type="button"
+                className="poetry-verse"
+                aria-label={'朗读：' + text}
+                onClick={() => playLine(index, false)}
+              >
+                <AnnotatedText text={text} pinyin={pinyin} />
+              </button>
+              <button
+                className="poetry-meaning"
+                aria-label={'听解读：' + text}
+                onClick={() => playLine(index, true)}
+              >
+                听解读
+              </button>
+              {note === index && <span className="poetry-note">{explanation}</span>}
             </p>
           ))}
         </div>
