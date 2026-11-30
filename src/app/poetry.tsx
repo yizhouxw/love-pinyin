@@ -1,3 +1,4 @@
+import { readPoemId, rememberPoem } from '../platform/poetry-preference';
 import { PracticeCoursePicker } from './practice-course-picker';
 import { HomeButton } from './home-button';
 import { useEffect, useRef, useState } from 'react';
@@ -24,7 +25,12 @@ function AnnotatedText({ text, pinyin }: { text: string; pinyin: string[] }) {
 }
 
 export function Poetry({ onBack }: { onBack: () => void }) {
-  const [id, select] = useState(() => poems.find((item) => item.category === '课内')!.id);
+  const [id, select] = useState(() => {
+    const lastId = readPoemId();
+    return (
+      poems.find((item) => item.id === lastId) ?? poems.find((item) => item.category === '课内')!
+    ).id;
+  });
   const [hidden, hide] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLAudioElement>(null);
@@ -35,6 +41,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   const poem = poems.find((item) => item.id === id)!;
   const [category, setCategory] = useState(poem.category);
   function openPoem(nextId: number) {
+    rememberPoem(nextId);
     select(nextId);
     hide(false);
     setFailed(false);

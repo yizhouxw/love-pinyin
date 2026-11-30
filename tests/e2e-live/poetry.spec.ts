@@ -44,6 +44,10 @@ test('POEM-02 选篇、播放、遮文及返回', async ({ page, appUrl }) => {
     .toBeGreaterThan(0);
   await page.getByRole('button', { name: '返回首页' }).click();
   await expect(page.locator('#entry-poetry')).toBeFocused();
+  await page.locator('#entry-poetry').click();
+  await expect(catalog).toHaveAccessibleName(/凉州词.*王翰/);
+  await page.reload();
+  await expect(catalog).toHaveAccessibleName(/凉州词.*王翰/);
 });
 
 for (const category of ['课内', '课外'])
@@ -99,3 +103,23 @@ for (const category of ['课内', '课外'])
       }
     }
   });
+
+test('POEM-09 家庭重新打开后恢复最后确认的篇目', async ({ page, context, appUrl }) => {
+  await page.goto(appUrl);
+  await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
+  const code = (await page.locator('.pair-code').innerText()).match(/[A-Z2-9]{8}/)![0];
+  await page.getByLabel('家长配对码').fill(code);
+  await page.getByRole('button', { name: '连接家庭' }).click();
+  await page.locator('#entry-poetry').click();
+  const catalog = page.getByRole('button', { name: /^选择篇目，当前/ });
+  await catalog.click();
+  await page.locator('.poetry-option button').filter({ hasText: '江南' }).click();
+  await catalog.click();
+  await page.getByRole('button', { name: '课外', exact: true }).click();
+  await page.keyboard.press('Escape');
+  await page.close();
+  const reopened = await context.newPage();
+  await reopened.goto(appUrl);
+  await reopened.locator('#entry-poetry').click();
+  await expect(reopened.getByRole('heading', { name: '江南' })).toBeVisible();
+});
