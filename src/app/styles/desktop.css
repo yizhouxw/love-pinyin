@@ -1,0 +1,75 @@
+@media (min-width: 1080px) and (hover: hover) and (pointer: fine) {
+  :root:not([data-ios-app]) {
+    font-size: clamp(112.5%, 1.4vw, 137.5%);
+
+    .home-page {
+      width: min(100% - clamp(32px, 4vw - 12px, 72px), 1560px);
+    }
+
+    .word-practice {
+      max-width: 68rem;
+    }
+
+    .word-header {
+      grid-template-columns: minmax(6rem, auto) 1fr minmax(6rem, auto);
+    }
+
+    .learning-welcome h1 {
+      font-size: 2.4rem;
+    }
+
+    .practice-entries > button {
+      min-height: 4rem;
+    }
+
+    .practice-entries > button span:first-child {
+      font-size: 1.65rem;
+    }
+
+    .play-page {
+      max-width: 58rem;
+    }
+
+    .session-size-note,
+    .question-card {
+      max-width: 52rem;
+    }
+
+    .question-card h1 {
+      max-width: 30ch;
+      font-size: 2.4rem;
+    }
+
+    .options {
+      max-width: 42rem;
+      grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    }
+
+    .option {
+      font-size: 1.4rem;
+    }
+
+    .tone-contour {
+      width: 2.6rem;
+      height: 2.6rem;
+    }
+
+    .four-line-card {
+      font-size: 2.6rem;
+    }
+
+    .word-question-picture .word-picture {
+      width: min(100%, 17rem);
+    }
+
+    .writing-diagram {
+      max-height: clamp(280px, 37vh, 420px);
+    }
+  }
+}
+
+@media (min-width: 1280px) and (hover: hover) and (pointer: fine) {
+  :root:not([data-ios-app]) .practice-entries {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
