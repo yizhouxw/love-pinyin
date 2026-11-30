@@ -141,10 +141,9 @@ export function GameZone({
     );
   return (
     <section className="game-zone" aria-label="拼音游戏乐园">
-      <header className="game-zone-heading">
+      <header className="game-zone-heading learning-header">
         <HomeButton onClick={onBack} />
         <div>
-          <span className="eyebrow">听一听 · 玩一玩</span>
           <h1>拼音游戏乐园</h1>
           <p>选一款喜欢的游戏，听清拼音就出发。</p>
         </div>

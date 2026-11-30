@@ -180,10 +180,60 @@ export function DailyReadingPage({
       audioPlayer.releaseReading();
     };
   }, [day, data]);
+  const coursePicker = data && day && (
+    <nav className="word-course-bar daily-course-bar" aria-label="选择每日练习" ref={courseBar}>
+      <button
+        aria-label="上一份"
+        disabled={dayIndex <= 0}
+        onClick={() => selectDay(data.days[dayIndex - 1]!.id)}
+      >
+        ‹
+      </button>
+      <PracticeCoursePicker
+        label={section ? '换练习' : `选择练习，当前第 ${day.number} 份`}
+        title="选择练习"
+        closeLabel="关闭选择练习"
+        instruction="选一份，再选要读的小节。"
+        subtitle={`第 ${day.number} 份`}
+        selected={day.title}
+        onOpenChange={setChoosingDay}
+      >
+        {(close) => (
+          <div className="word-course-list">
+            <div className="word-course-options">
+              {data.days.map((value) => (
+                <div className="word-course-option daily-course-option" key={value.id}>
+                  <button
+                    aria-label={`第 ${value.number} 份`}
+                    aria-current={value.id === dayId ? 'true' : undefined}
+                    onClick={() => {
+                      selectDay(value.id);
+                      close();
+                    }}
+                  >
+                    <span>第 {value.number} 份</span>
+                    <strong>{value.title}</strong>
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </PracticeCoursePicker>
+      <button
+        aria-label="下一份"
+        disabled={dayIndex === data.days.length - 1}
+        onClick={() => selectDay(data.days[dayIndex + 1]!.id)}
+      >
+        ›
+      </button>
+    </nav>
+  );
   return (
     <section className="daily-page" aria-label="天天练拼音">
-      <div className="context-title-row">
+      <header className="learning-header daily-header">
         <HomeButton onClick={onBack} />
+        {coursePicker}
         <div className="page-context-tools">
           <ContextHelp label="跟读帮助">
             <VoiceButton id="daily-ui-intro" voice={helpVoice} label="听每日跟读说明" />
@@ -197,7 +247,7 @@ export function DailyReadingPage({
             </details>
           </ContextHelp>
         </div>
-      </div>
+      </header>
       {!section && (
         <div className="daily-heading">
           <div>
@@ -229,57 +279,6 @@ export function DailyReadingPage({
       {!data && !error && <p role="status">正在读取每日练习…</p>}
       {data && day && (
         <>
-          <nav
-            className="word-course-bar daily-course-bar"
-            aria-label="选择每日练习"
-            ref={courseBar}
-          >
-            <button
-              aria-label="上一份"
-              disabled={dayIndex <= 0}
-              onClick={() => selectDay(data.days[dayIndex - 1]!.id)}
-            >
-              ‹
-            </button>
-            <PracticeCoursePicker
-              label={section ? '换练习' : `选择练习，当前第 ${day.number} 份`}
-              title="选择练习"
-              closeLabel="关闭选择练习"
-              instruction="选一份，再选要读的小节。"
-              subtitle={`第 ${day.number} 份`}
-              selected={day.title}
-              onOpenChange={setChoosingDay}
-            >
-              {(close) => (
-                <div className="word-course-list">
-                  <div className="word-course-options">
-                    {data.days.map((value) => (
-                      <div className="word-course-option daily-course-option" key={value.id}>
-                        <button
-                          aria-label={`第 ${value.number} 份`}
-                          aria-current={value.id === dayId ? 'true' : undefined}
-                          onClick={() => {
-                            selectDay(value.id);
-                            close();
-                          }}
-                        >
-                          <span>第 {value.number} 份</span>
-                          <strong>{value.title}</strong>
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </PracticeCoursePicker>
-            <button
-              aria-label="下一份"
-              disabled={dayIndex === data.days.length - 1}
-              onClick={() => selectDay(data.days[dayIndex + 1]!.id)}
-            >
-              ›
-            </button>
-          </nav>
           {!section && (
             <>
               <nav className="daily-sections" aria-label="选择练习小节">
@@ -805,7 +804,13 @@ function ReadingSession({
   }
   const summary = sectionSummary(section, marks);
   return (
-    <div className="daily-workspace" data-section-kind={section.kind}>
+    <div
+      className="daily-workspace"
+      data-section-kind={section.kind}
+      data-short-directory={
+        (groups.length === 1 && groups[0]?.compact && section.items.length <= 4) || undefined
+      }
+    >
       <section className="daily-reader" aria-label="当前跟读内容">
         <div className="daily-reading-content">
           <div className="daily-reader-top">

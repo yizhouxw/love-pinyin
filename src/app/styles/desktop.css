@@ -80,25 +80,8 @@
 
     .daily-page:has(.daily-workspace) {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
-      align-items: center;
-      gap: 6px 16px;
-    }
-
-    .daily-page:has(.daily-workspace) > * {
-      grid-column: 1 / -1;
-      min-width: 0;
-    }
-
-    .daily-page:has(.daily-workspace) > .context-title-row {
-      grid-column: 1;
-      margin: 0;
-      gap: 8px;
-    }
-
-    .daily-page:has(.daily-workspace) > .daily-course-bar {
-      grid-column: 2;
-      margin: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
     }
 
     .daily-section-navigation,
@@ -119,7 +102,7 @@
       padding: 4px 10px;
     }
 
-    .daily-workspace {
+    .daily-workspace:not([data-short-directory]) {
       grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
       gap: 12px;
     }
@@ -275,17 +258,15 @@
       padding: 10px 16px;
     }
 
-    .lesson-detail > :is(.lesson-back, .eyebrow, h2, .lesson-activities) {
+    .lesson-detail > .lesson-header {
+      grid-column: 1;
+    }
+
+    .lesson-detail > .lesson-activities {
+      grid-area: 1 / 2;
+      align-self: center;
+      justify-self: stretch;
       margin: 0;
-    }
-
-    .lesson-back {
-      justify-self: start;
-    }
-
-    .lesson-detail > .eyebrow,
-    .lesson-activities {
-      justify-self: end;
     }
 
     .lesson-detail
@@ -302,7 +283,7 @@
 
     .lesson-detail > .word-cards {
       grid-column: 2;
-      grid-row: 3 / span 2;
+      grid-row: 2 / span 2;
     }
 
     .word-cards .word-card {
@@ -324,7 +305,7 @@
     }
 
     .writing-workshop {
-      grid-row: 3 / span 2;
+      grid-row: 2 / span 2;
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 4px 10px;

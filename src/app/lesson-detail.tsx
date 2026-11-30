@@ -97,11 +97,15 @@ export function LessonDetail({
     );
   return (
     <section className="lesson-detail">
-      <HomeButton onClick={onBack} className="quiet lesson-back" />
-      <p className="eyebrow">第 {lesson.order} 课 · 课程知识卡</p>
-      <h2 ref={activityAnchor} id={`lesson-heading-${lesson.id}`} tabIndex={-1}>
-        {lesson.title}
-      </h2>
+      <header className="learning-header lesson-header">
+        <HomeButton onClick={onBack} className="quiet lesson-back" />
+        <div>
+          <p className="eyebrow">第 {lesson.order} 课 · 课程知识卡</p>
+          <h2 ref={activityAnchor} id={`lesson-heading-${lesson.id}`} tabIndex={-1}>
+            {lesson.title}
+          </h2>
+        </div>
+      </header>
       <div className="lesson-activities" role="group" aria-label="选择本课活动">
         {(
           [

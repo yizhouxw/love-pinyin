@@ -157,7 +157,7 @@
 
   [data-ios-app] .word-course-dialog .word-course-list {
     max-height: none;
-    overflow: visible;
+    overflow-y: auto;
   }
 }
 

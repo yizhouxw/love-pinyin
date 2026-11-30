@@ -3,6 +3,81 @@ import UIKit
 
 final class AdaptiveClassroomTests: XCTestCase {
     @MainActor
+    func testHouseholdWholeSyllableDirectory() throws {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        let parent = app.buttons["家长管理"]
+        XCTAssertTrue(parent.waitForExistence(timeout: 25))
+        parent.tap()
+        app.buttons["我是家长，继续"].tap()
+        let advanced = labeled("高级设置", in: app)
+        reveal(advanced, in: app)
+        advanced.tap()
+        let source = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND value CONTAINS %@", "学习素材", "新版素材")).firstMatch
+        XCTAssertTrue(source.waitForExistence(timeout: 5), app.debugDescription)
+        reveal(source, in: app)
+        source.tap()
+        labeled("旧版家庭素材", in: app).tap()
+        let entry = app.buttons["进入天天练拼音"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 15), app.debugDescription)
+        entry.tap()
+        labeled("选择练习，当前", in: app).tap()
+        let day = app.buttons["第 14 份"]
+        reveal(day, in: app)
+        day.tap()
+        let section = labeled("读整体认读并组词", in: app)
+        reveal(section, in: app)
+        section.tap()
+        let help = labeled("跟读帮助", in: app)
+        XCTAssertTrue(help.waitForExistence(timeout: 8))
+        XCTAssertGreaterThan(help.frame.midX, app.frame.midX)
+        addScreenshot("第14份第4节竖屏")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        waitForRotation(app, landscape: true)
+        XCTAssertTrue(app.buttons["yīng"].exists, app.debugDescription)
+        addScreenshot("第14份第4节横屏")
+    }
+
+    @MainActor
+    func testDailyReadingHelpAndRotation() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        let entry = app.buttons["进入天天练拼音"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 25))
+        entry.tap()
+        let start = labeled("开始第 1 份跟读", in: app)
+        reveal(start, in: app)
+        start.tap()
+        let help = labeled("跟读帮助", in: app)
+        XCTAssertTrue(help.waitForExistence(timeout: 10))
+        XCTAssertGreaterThan(help.frame.midX, app.frame.midX)
+        help.tap()
+        app.buttons["完成"].tap()
+        let play = labeled("🔊 开始跟读", in: app)
+        reveal(play, in: app)
+        play.tap()
+        XCTAssertTrue(labeled("■ 停止示范", in: app).waitForExistence(timeout: 5))
+        addScreenshot("天天练竖屏播放")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        waitForRotation(app, landscape: true)
+        let next = app.buttons["下一节"]
+        reveal(next, in: app)
+        next.tap()
+        XCTAssertTrue(app.buttons["上一节"].isEnabled)
+        addScreenshot("天天练横屏切节")
+        app.buttons["返回首页"].tap()
+        XCTAssertTrue(entry.waitForExistence(timeout: 10))
+    }
+
+    @MainActor
     func testPoetryCatalogSelectionAndCancel() {
         continueAfterFailure = false
         let app = XCUIApplication()
@@ -14,18 +89,19 @@ final class AdaptiveClassroomTests: XCTestCase {
         XCTAssertTrue(entry.waitForExistence(timeout: 25))
         reveal(entry, in: app)
         entry.tap()
-        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "选择篇目，当前")).firstMatch
+        let picker = labeled("选择篇目，当前", in: app)
         XCTAssertTrue(picker.waitForExistence(timeout: 10))
         picker.tap()
-        app.buttons["课外"].tap()
+        labeled("课外", in: app).tap()
         app.buttons["关闭选篇"].tap()
         picker.tap()
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "江南")).firstMatch.exists)
         XCUIDevice.shared.orientation = .landscapeLeft
+        waitForRotation(app, landscape: true)
         let poem = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "江南")).firstMatch
         reveal(poem, in: app)
         poem.tap()
-        XCTAssertTrue(picker.label.contains("江南"))
+        XCTAssertTrue(labeled("选择篇目，当前江南", in: app).waitForExistence(timeout: 10))
         addScreenshot("横屏选篇后阅读")
     }
 

@@ -1225,7 +1225,7 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
                 {parentOpen && (
                   <p className="eyebrow">{boot.guest ? '访客学习空间' : '家庭学习空间'}</p>
                 )}
-                <div className="context-title-row">
+                <div className="context-title-row learning-header">
                   <h1>{parentOpen ? '家长管理' : <>今天学拼音</>}</h1>
                   {!parentOpen && (
                     <ContextHelp label="学习帮助">

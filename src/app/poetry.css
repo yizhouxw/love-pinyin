@@ -22,10 +22,10 @@
 .poetry-toolbar .word-course-trigger {
   margin-inline-start: auto;
 }
-.poetry-tabs {
+.word-course-dialog .poetry-tabs {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.poetry-option {
+.word-course-dialog .poetry-option {
   grid-template-columns: minmax(0, 1fr);
 }
 .poetry-option button {
@@ -92,4 +92,19 @@
 .poetry-location {
   margin: 0.5rem 0;
   color: #526452;
+}
+
+@media (max-height: 500px) {
+  .poetry .word-course-dialog > header {
+    padding-block: 6px;
+  }
+
+  .poetry .word-course-dialog .poetry-tabs {
+    padding-bottom: 4px;
+  }
+
+  .poetry .word-course-dialog .poetry-option button {
+    min-height: 48px;
+    padding-block: 4px;
+  }
 }

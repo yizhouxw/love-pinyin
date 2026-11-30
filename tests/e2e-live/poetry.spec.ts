@@ -27,7 +27,7 @@ test('POEM-02 选篇、播放、遮文及返回', async ({ page, appUrl }) => {
   await expect(options).toHaveCount(10);
   await page.keyboard.press('Escape');
   await expect(catalog).toBeFocused();
-  await expect(page.locator('.poetry-lines')).toHaveCount(0);
+  await expect(page.locator('.poetry-lines')).toBeHidden();
   await catalog.click();
   await expect(options.filter({ hasText: '江南' })).toBeFocused();
   await page.getByRole('button', { name: '课外', exact: true }).click();

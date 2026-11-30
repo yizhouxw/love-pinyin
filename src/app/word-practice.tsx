@@ -219,7 +219,7 @@ export function WordPractice({
   );
   return (
     <section className="word-practice">
-      <header className="word-header">
+      <header className="word-header learning-header">
         <HomeButton
           onClick={() => {
             voice.stop();

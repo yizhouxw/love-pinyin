@@ -48,7 +48,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   }
   return (
     <main className="home-page poetry" id="page-poetry" tabIndex={-1}>
-      <header className="poetry-toolbar">
+      <header className="poetry-toolbar learning-header">
         <HomeButton onClick={onBack} />
         <h1>古诗词积累</h1>
         <PracticeCoursePicker
@@ -132,15 +132,13 @@ export function Poetry({ onBack }: { onBack: () => void }) {
             {hidden ? '显示原文' : '遮住原文背诵'}
           </button>
         </div>
-        {!hidden && (
-          <div className="poetry-lines">
-            {poem.lines.map(({ text, pinyin }) => (
-              <p key={text}>
-                <AnnotatedText text={text} pinyin={pinyin} />
-              </p>
-            ))}
-          </div>
-        )}
+        <div className="poetry-lines" style={{ visibility: hidden ? 'hidden' : 'visible' }}>
+          {poem.lines.map(({ text, pinyin }) => (
+            <p key={text}>
+              <AnnotatedText text={text} pinyin={pinyin} />
+            </p>
+          ))}
+        </div>
       </article>
     </main>
   );
