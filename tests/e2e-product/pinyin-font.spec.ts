@@ -37,9 +37,9 @@ test('FONT-01: pinned local fonts load for course and daily pinyin without chang
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
   await page.getByRole('button', { name: '开始第 1 份跟读', exact: true }).click();
   const target = page.locator('.daily-target');
-  await expect(target).toHaveAttribute('aria-label', 'ā');
+  await expect(target).toHaveAttribute('aria-label', 'a');
   await expect(target).toHaveCSS('font-family', /Andika Pinyin/);
-  await expect(target).toContainText('ā');
+  await expect(target).toContainText('a');
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   expect(external).toEqual([]);

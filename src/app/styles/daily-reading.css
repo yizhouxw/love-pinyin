@@ -12,10 +12,7 @@
 .daily-emblem {
   background: #e6ede1;
   color: #37644e;
-  font:
-    5rem 'Comic Sans MS',
-    'Chalkboard SE',
-    cursive;
+  font: 400 5rem var(--pinyin-font);
   border-radius: 35% 55% 45% 50%;
   width: 120px;
   height: 120px;

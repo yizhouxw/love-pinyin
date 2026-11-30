@@ -8,6 +8,11 @@ test('POEM-02 选篇、播放、遮文及返回', async ({ page, appUrl }) => {
     .first()
     .click();
   await page.locator('#entry-poetry').click();
+  for (const selector of ['.poetry-byline ruby', '.poetry-lines ruby']) {
+    const glyph = page.locator(selector).first();
+    await expect(glyph).toHaveCSS('font-family', /Andika Pinyin.*LXGW WenKai/);
+    await expect(glyph.locator('rt')).toHaveCSS('font-family', /Andika Pinyin.*LXGW WenKai/);
+  }
   const catalog = page.getByRole('combobox');
   await expect(catalog.locator('option')).toHaveCount(6);
   await expect(page.locator('article')).toContainText('语文园地一');
