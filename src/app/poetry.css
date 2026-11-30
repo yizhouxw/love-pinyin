@@ -19,17 +19,17 @@
   font-size: 1.45rem;
   margin: 0;
 }
-.poetry-toolbar label {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.poetry-toolbar .word-course-trigger {
   margin-inline-start: auto;
-  max-width: 100%;
 }
-.poetry select {
-  font: inherit;
-  min-width: 0;
-  padding: 0.5rem;
+.poetry-tabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.poetry-option {
+  grid-template-columns: minmax(0, 1fr);
+}
+.poetry-option button {
+  flex-wrap: wrap;
 }
 .poetry article {
   margin-block: 0.75rem;
@@ -88,24 +88,6 @@
   .poetry-lines p:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }
-}
-@media (max-width: 34rem) {
-  .poetry-toolbar label {
-    width: 100%;
-    margin: 0;
-  }
-  .poetry-toolbar select {
-    flex: 1;
-  }
-}
-
-.poetry-categories {
-  display: flex;
-  gap: 0.25rem;
-}
-.poetry-categories button[aria-pressed='true'] {
-  background: var(--green);
-  color: white;
 }
 .poetry-location {
   margin: 0.5rem 0;

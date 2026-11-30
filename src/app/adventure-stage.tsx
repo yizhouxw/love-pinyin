@@ -93,6 +93,9 @@ export function AdventureStage(p: Props) {
     const clear = () => held.current.clear();
     const down = (e: KeyboardEvent) => {
       if (
+        e.altKey ||
+        e.metaKey ||
+        e.ctrlKey ||
         document.querySelector('dialog[open]') ||
         (e.target instanceof Element &&
           e.target.closest('input,select,textarea,[contenteditable=true]'))
@@ -114,6 +117,12 @@ export function AdventureStage(p: Props) {
         return;
       }
       if (!c.running) return;
+      if (c.scene === 'boat' && !c.disabled && e.code.startsWith('Arrow')) {
+        const current = store.read();
+        const dx = Number(e.code === 'ArrowRight') - Number(e.code === 'ArrowLeft');
+        const dy = Number(e.code === 'ArrowDown') - Number(e.code === 'ArrowUp');
+        store.write(sail(current, { x: current.x + dx * 60, y: current.y + dy * 60 }));
+      }
       held.current.add(e.code);
       if (c.scene === 'space' && e.code === 'Space' && !c.disabled && !e.repeat)
         store.write(fireBeam(store.read()));

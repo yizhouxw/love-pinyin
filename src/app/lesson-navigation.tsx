@@ -38,12 +38,13 @@ export function LessonNavigation({
               : practiced
                 ? '练习中'
                 : '未开始';
+          const selected = lesson.id === (viewedLessonId ?? currentLesson?.id);
           return (
             <button
               key={lesson.id}
               data-lesson-id={lesson.id}
-              aria-current={lesson.id === viewedLessonId ? 'page' : undefined}
-              className={`lesson-tile ${lesson.id === (viewedLessonId ?? currentLesson?.id) ? 'selected' : ''} ${future ? 'locked' : ''}`}
+              aria-current={selected ? 'page' : undefined}
+              className={`lesson-tile ${selected ? 'selected' : ''} ${future ? 'locked' : ''}`}
               onClick={() => onSelect(lesson.id)}
             >
               <span className="tile-number">{String(lesson.order).padStart(2, '0')}</span>

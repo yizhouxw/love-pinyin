@@ -45,7 +45,8 @@
   padding: 4px;
   font-size: 1.4rem;
 }
-.word-course-bar .word-course-trigger {
+.word-course-bar .word-course-trigger,
+.poetry-toolbar .word-course-trigger {
   display: flex;
   flex-direction: column;
   text-align: left;
@@ -998,4 +999,14 @@
   .word-header > .quiet > [aria-hidden] {
     display: none;
   }
+}
+
+.word-course-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+}
+.word-course-dialog .word-course-list {
+  min-height: 0;
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
 }

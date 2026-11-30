@@ -3,6 +3,33 @@ import UIKit
 
 final class AdaptiveClassroomTests: XCTestCase {
     @MainActor
+    func testPoetryCatalogSelectionAndCancel() {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
+        XCUIDevice.shared.orientation = .portrait
+        defer { XCUIDevice.shared.orientation = .portrait }
+        app.launch()
+        let entry = app.buttons["进入古诗词积累"]
+        XCTAssertTrue(entry.waitForExistence(timeout: 25))
+        reveal(entry, in: app)
+        entry.tap()
+        let picker = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "选择篇目，当前")).firstMatch
+        XCTAssertTrue(picker.waitForExistence(timeout: 10))
+        picker.tap()
+        app.buttons["课外"].tap()
+        app.buttons["关闭选篇"].tap()
+        picker.tap()
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "江南")).firstMatch.exists)
+        XCUIDevice.shared.orientation = .landscapeLeft
+        let poem = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "江南")).firstMatch
+        reveal(poem, in: app)
+        poem.tap()
+        XCTAssertTrue(picker.label.contains("江南"))
+        addScreenshot("横屏选篇后阅读")
+    }
+
+    @MainActor
     func testLongPressOnHomeTextKeepsLearningControlsAvailable() {
         let app = XCUIApplication()
         app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString

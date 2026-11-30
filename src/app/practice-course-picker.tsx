@@ -4,6 +4,7 @@ export function PracticeCoursePicker({
   label,
   title,
   instruction,
+  closeLabel = '关闭选课',
   subtitle,
   selected,
   onOpenChange,
@@ -12,6 +13,7 @@ export function PracticeCoursePicker({
   label: string;
   title: string;
   instruction: string;
+  closeLabel?: string;
   subtitle: string;
   selected: string;
   onOpenChange?: (open: boolean) => void;
@@ -86,7 +88,7 @@ export function PracticeCoursePicker({
             <h2 id={titleId}>{title}</h2>
             <p>{instruction}</p>
           </div>
-          <button aria-label="关闭选课" onClick={close}>
+          <button aria-label={closeLabel} onClick={close}>
             ✕
           </button>
         </header>

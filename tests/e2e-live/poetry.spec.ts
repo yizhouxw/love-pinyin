@@ -1,3 +1,4 @@
+import poems from '../../content/poetry.json' with { type: 'json' };
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 
@@ -13,22 +14,27 @@ test('POEM-02 选篇、播放、遮文及返回', async ({ page, appUrl }) => {
     await expect(glyph).toHaveCSS('font-family', /Andika Pinyin.*LXGW WenKai/);
     await expect(glyph.locator('rt')).toHaveCSS('font-family', /Andika Pinyin.*LXGW WenKai/);
   }
-  const catalog = page.getByRole('combobox');
-  await expect(catalog.locator('option')).toHaveCount(6);
+  const catalog = page.getByRole('button', { name: /^选择篇目，当前/ });
+  const options = page.locator('.poetry-option button');
+  await catalog.click();
+  await expect(options).toHaveCount(6);
   await expect(page.locator('article')).toContainText('语文园地一');
-  await catalog.selectOption('14');
-  await expect(page.locator('article')).toContainText('第五单元 · 阅读第2课《江南》');
+  await options.filter({ hasText: '江南' }).click();
+  await expect(catalog).toBeFocused();
   await page.getByRole('button', { name: '遮住原文背诵' }).click();
+  await catalog.click();
   await page.getByRole('button', { name: '课外', exact: true }).click();
-  await expect(page.locator('.poetry-lines')).toBeVisible();
+  await expect(options).toHaveCount(10);
+  await page.keyboard.press('Escape');
+  await expect(catalog).toBeFocused();
+  await expect(page.locator('.poetry-lines')).toHaveCount(0);
+  await catalog.click();
+  await expect(options.filter({ hasText: '江南' })).toBeFocused();
+  await page.getByRole('button', { name: '课外', exact: true }).click();
+  await options.filter({ hasText: '王之涣' }).filter({ hasText: '凉州词' }).click();
   await expect(page.locator('.poetry-location')).toHaveCount(0);
-  await expect(catalog.locator('option')).toHaveCount(10);
-  await catalog.selectOption('2');
-  await expect(page.locator('article')).toContainText('王之涣');
-  await page.getByRole('button', { name: '遮住原文背诵' }).click();
-  await expect(page.locator('.poetry-lines ruby')).toHaveCount(0);
-  await catalog.selectOption('10');
-  await expect(page.locator('article')).toContainText('王翰');
+  await catalog.click();
+  await options.filter({ hasText: '王翰' }).click();
   await expect(page.locator('.poetry-lines ruby').first()).toContainText('葡');
   await page.locator('audio').evaluate(async (audio: HTMLAudioElement) => {
     await audio.play();
@@ -51,15 +57,18 @@ for (const category of ['课内', '课外'])
       .first()
       .click();
     await page.locator('#entry-poetry').click();
-    await page.getByRole('button', { name: category, exact: true }).click();
+
     const lines = page.locator('.poetry-lines p');
     for (const width of [1124, 768, 320]) {
       await page.setViewportSize({ width, height: 768 });
-      for (const id of await page
-        .getByRole('combobox')
-        .locator('option')
-        .evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))) {
-        await page.getByRole('combobox').selectOption(id);
+      for (const poem of poems.filter((item) => item.category === category)) {
+        await page.getByRole('button', { name: /^选择篇目，当前/ }).click();
+        await page.getByRole('button', { name: category, exact: true }).click();
+        await page
+          .locator('.poetry-option button')
+          .filter({ hasText: poem.title })
+          .filter({ hasText: poem.author })
+          .click();
         const characters = lines.first().locator('.poetry-cell');
         const widths = await characters.evaluateAll((nodes) =>
           nodes.map((node) => node.getBoundingClientRect().width),

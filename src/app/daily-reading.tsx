@@ -244,6 +244,7 @@ export function DailyReadingPage({
             <PracticeCoursePicker
               label={section ? '换练习' : `选择练习，当前第 ${day.number} 份`}
               title="选择练习"
+              closeLabel="关闭选择练习"
               instruction="选一份，再选要读的小节。"
               subtitle={`第 ${day.number} 份`}
               selected={day.title}

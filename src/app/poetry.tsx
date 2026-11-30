@@ -1,3 +1,4 @@
+import { PracticeCoursePicker } from './practice-course-picker';
 import { HomeButton } from './home-button';
 import { useEffect, useRef, useState } from 'react';
 import poems from '../../content/poetry.json';
@@ -32,6 +33,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
     return () => audio?.pause();
   }, [id]);
   const poem = poems.find((item) => item.id === id)!;
+  const [category, setCategory] = useState(poem.category);
   function openPoem(nextId: number) {
     select(nextId);
     hide(false);
@@ -42,32 +44,54 @@ export function Poetry({ onBack }: { onBack: () => void }) {
       <header className="poetry-toolbar">
         <HomeButton onClick={onBack} />
         <h1>古诗词积累</h1>
-        <div className="poetry-categories" role="group" aria-label="篇目分类">
-          {['课内', '课外'].map((category) => (
-            <button
-              key={category}
-              aria-pressed={poem.category === category}
-              onClick={() => {
-                if (poem.category !== category)
-                  openPoem(poems.find((item) => item.category === category)!.id);
-              }}
-            >
-              {category}
-            </button>
-          ))}
-        </div>
-        <label>
-          选择篇目
-          <select value={id} onChange={(event) => openPoem(Number(event.target.value))}>
-            {poems
-              .filter((item) => item.category === poem.category)
-              .map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.title} · {item.author}
-                </option>
-              ))}
-          </select>
-        </label>
+        <PracticeCoursePicker
+          label={`选择篇目，当前${poem.title} · ${poem.author}`}
+          title="选择篇目"
+          closeLabel="关闭选篇"
+          subtitle={poem.category + ' · 选择篇目'}
+          selected={poem.title}
+          instruction="先选课内或课外，再点诗题进入。"
+          onOpenChange={(open) => {
+            if (open) setCategory(poem.category);
+          }}
+        >
+          {(close) => (
+            <>
+              <nav className="word-unit-tabs poetry-tabs" aria-label="篇目分类">
+                {Array.from(new Set(poems.map((item) => item.category))).map((value) => (
+                  <button
+                    key={value}
+                    aria-pressed={category === value}
+                    onClick={() => setCategory(value)}
+                  >
+                    {value}
+                  </button>
+                ))}
+              </nav>
+              <div className="word-course-list">
+                <div className="word-course-options">
+                  {poems
+                    .filter((item) => item.category === category)
+                    .map((item) => (
+                      <div className="word-course-option poetry-option" key={item.id}>
+                        <button
+                          aria-current={item.id === id ? 'true' : undefined}
+                          onClick={() => {
+                            if (item.id !== id) openPoem(item.id);
+                            close();
+                          }}
+                        >
+                          <strong>{item.title}</strong>
+                          <span>{item.author}</span>
+                          {item.id === id && <small>当前篇</small>}
+                        </button>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </>
+          )}
+        </PracticeCoursePicker>
       </header>
       <article>
         <div className="poetry-byline">
