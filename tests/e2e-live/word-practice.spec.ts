@@ -426,7 +426,7 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
   });
   const advanced = panel.locator('.material-settings');
   const controls = panel.locator(
-    ':scope > h3, :scope > details > summary, :scope > button, .version-trigger',
+    '.parent-settings-group > h3, .parent-settings-group > details > summary, .parent-settings-group > button, .version-trigger',
   );
   const labels = await controls.allTextContents();
   const expectedOrder = [

@@ -1,13 +1,19 @@
 @media (min-width: 1080px) and (hover: hover) and (pointer: fine) {
   :root:not([data-ios-app]) {
-    font-size: clamp(112.5%, 1.4vw, 137.5%);
+    --desktop-reading-size: clamp(1.125rem, 1.4vw, 1.375rem);
+
+    body {
+      font-size: var(--desktop-reading-size);
+      line-height: 1.4;
+    }
 
     .home-page {
-      width: min(100% - clamp(32px, 4vw - 12px, 72px), 1560px);
+      width: min(100% - 32px, 1680px);
+      padding-block: 8px;
     }
 
     .word-practice {
-      max-width: 68rem;
+      max-width: 96rem;
     }
 
     .word-header {
@@ -60,6 +66,432 @@
 
     .word-question-picture .word-picture {
       width: min(100%, 17rem);
+    }
+
+    .daily-heading,
+    .daily-heading p,
+    .daily-sections {
+      margin-block: 6px;
+    }
+
+    .daily-preview {
+      padding: 10px 16px;
+    }
+
+    .daily-page:has(.daily-workspace) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 6px 16px;
+    }
+
+    .daily-page:has(.daily-workspace) > * {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+
+    .daily-page:has(.daily-workspace) > .context-title-row {
+      grid-column: 1;
+      margin: 0;
+      gap: 8px;
+    }
+
+    .daily-page:has(.daily-workspace) > .daily-course-bar {
+      grid-column: 2;
+      margin: 0;
+    }
+
+    .daily-section-navigation,
+    .daily-preparation-detail,
+    .daily-preparation-detail p {
+      margin-block: 0;
+    }
+
+    .daily-section-navigation .daily-section-arrow {
+      flex-basis: auto;
+      padding-inline: 10px;
+      white-space: nowrap;
+    }
+
+    .daily-section-tabs button {
+      gap: 0;
+      padding: 4px 10px;
+    }
+
+    .daily-workspace {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      gap: 12px;
+    }
+
+    .daily-workspace:is([data-section-kind='sentences'], :has(.daily-target-sentence)) {
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    }
+
+    .daily-reader {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 8px;
+      padding: 10px 16px;
+    }
+
+    .daily-reader > * {
+      grid-column: 1 / -1;
+    }
+
+    .daily-reader > :is(.daily-optional-recording, .daily-parent):not([open]) {
+      grid-column: auto;
+    }
+
+    .daily-reading-content > p,
+    .daily-source-kind {
+      margin-block: 4px;
+    }
+
+    .daily-target {
+      font-size: clamp(3rem, 5vw, 5rem);
+      padding-block: 6px;
+      line-height: 1.35;
+    }
+
+    .daily-target-sentence,
+    .daily-workspace[data-section-kind='sentences'] .daily-target {
+      font-size: clamp(1.55rem, min(2.35vw, 3.6vh), 2.5rem);
+      row-gap: 4px;
+    }
+
+    .daily-status-strip {
+      min-height: 48px;
+      padding: 6px 12px;
+      margin-block: 6px;
+      row-gap: 3px;
+    }
+
+    .daily-reader-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      justify-content: space-between;
+    }
+
+    .daily-reader-controls :is(.daily-actions, .daily-next) {
+      gap: 4px;
+      margin: 0;
+    }
+
+    .daily-reader-controls button,
+    .daily-word-examples > button {
+      padding: 5px 9px;
+      font-size: 1rem;
+    }
+
+    .daily-word-examples,
+    .daily-optional-recording,
+    .daily-parent {
+      margin-block: 4px;
+      padding: 4px 8px;
+    }
+
+    .daily-workspace > .daily-list {
+      padding: 0;
+      max-height: calc(100dvh - 236px);
+    }
+
+    .daily-list h3,
+    .daily-nav-heading {
+      margin: 0 0 4px;
+    }
+
+    .daily-nav-grid {
+      grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+      gap: 4px;
+    }
+
+    .daily-nav-group {
+      padding: 8px;
+      margin-bottom: 4px;
+    }
+
+    .daily-list button {
+      gap: 4px;
+      padding: 4px 6px;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    .daily-list button strong {
+      flex: 1 1 min-content;
+      min-width: min-content;
+    }
+
+    .game-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .game-card {
+      padding: 10px;
+      gap: 6px;
+    }
+
+    .home-page > footer,
+    .release-history {
+      padding-block: 0;
+      margin-block: 4px;
+    }
+
+    .home-page:has(.daily-workspace) {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    .home-page:has(.daily-workspace) > .daily-page {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+
+    .home-page:has(.daily-workspace) > .release-history {
+      grid-area: 1 / 2;
+      margin: 0;
+    }
+
+    .daily-preparation-detail {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      padding-right: 9rem;
+    }
+
+    .word-reading-layout {
+      height: clamp(300px, calc(100dvh - 335px), 720px);
+    }
+
+    .lesson-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: start;
+      column-gap: 12px;
+      row-gap: 6px;
+      padding: 10px 16px;
+    }
+
+    .lesson-detail > :is(.lesson-back, .eyebrow, h2, .lesson-activities) {
+      margin: 0;
+    }
+
+    .lesson-back {
+      justify-self: start;
+    }
+
+    .lesson-detail > .eyebrow,
+    .lesson-activities {
+      justify-self: end;
+    }
+
+    .lesson-detail
+      > :is(
+        .family-course-audio,
+        .word-cards,
+        .lesson-pronunciation,
+        .writing-workshop,
+        .lesson-knowledge
+      ) {
+      margin: 0;
+      padding: 8px 12px;
+    }
+
+    .lesson-detail > .word-cards {
+      grid-column: 2;
+      grid-row: 3 / span 2;
+    }
+
+    .word-cards .word-card {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .word-cards .word-picture {
+      width: min(100%, 12rem);
+    }
+
+    .lesson-pronunciation > h3,
+    .lesson-pronunciation nav {
+      margin-block: 4px;
+    }
+
+    .lesson-detail:has(.writing-workshop) {
+      grid-template-columns: minmax(0, 3fr) minmax(13rem, 1fr);
+    }
+
+    .writing-workshop {
+      grid-row: 3 / span 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      align-items: center;
+    }
+
+    .writing-workshop > * {
+      margin-block: 0;
+    }
+
+    .writing-workshop > .writing-stage {
+      grid-column: 1;
+      grid-row: 4 / span 3;
+    }
+
+    .writing-workshop > :is(.writing-controls, .writing-instruction, .writing-placement) {
+      gap: 4px;
+    }
+
+    .writing-workshop > .writing-controls,
+    .writing-workshop > .writing-paper {
+      grid-column: 1 / -1;
+    }
+
+    .writing-instruction,
+    .writing-paper {
+      padding: 6px 10px;
+    }
+
+    .writing-workshop p {
+      margin-block: 3px;
+    }
+
+    .writing-workshop .writing-stage .writing-diagram {
+      max-height: 22vh;
+    }
+
+    .exercise-page {
+      width: min(100% - 32px, 88rem);
+      max-width: none;
+    }
+
+    .exercise-page .question-card {
+      max-width: none;
+      padding: 12px;
+      min-height: 0;
+    }
+
+    .exercise-page .question-card:has(.question-intro) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+      align-items: center;
+      gap: 10px;
+    }
+
+    .writing-paper {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .word-cards :is(h3, .picture-navigation),
+    .family-course-audio :is(p, h3, details) {
+      margin-block: 4px;
+    }
+
+    .word-cards .word-card {
+      padding: 6px;
+    }
+
+    .lesson-detail > .lesson-knowledge {
+      padding-block: 0;
+    }
+
+    .parent-panel {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      column-gap: 16px;
+      padding: 12px;
+      margin: 0;
+    }
+
+    .parent-panel > * {
+      margin-block: 4px;
+    }
+
+    .parent-panel > :is(h2, .parent-overview) {
+      grid-column: 1 / -1;
+    }
+
+    .parent-panel .parent-overview {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 6px 12px;
+    }
+
+    .parent-overview p,
+    .parent-panel .parent-category {
+      margin-block: 4px;
+    }
+
+    .parent-settings-group {
+      display: block;
+      min-width: 0;
+    }
+
+    .parent-settings-group > :is(.parent-setting, .parent-section) {
+      padding: 4px 8px;
+      margin-block: 4px;
+    }
+
+    .parent-settings-group:has(details[open]) {
+      grid-column: 1 / -1;
+    }
+
+    .home-page .parent-welcome {
+      padding: 4px 0;
+    }
+
+    .parent-welcome > div {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .parent-welcome :is(h1, p) {
+      margin: 0;
+    }
+
+    .word-heading + .picture-navigation {
+      margin-block: 0;
+    }
+
+    .word-heading h3,
+    .family-course-audio h3 {
+      margin-block: 0;
+    }
+
+    .lesson-detail:has(.family-course-audio) .word-card figure {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 4px 10px;
+    }
+
+    .lesson-detail .word-heading,
+    .lesson-detail .family-course-audio {
+      gap: 6px;
+    }
+
+    .home-page:has(.lesson-detail) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 10px;
+    }
+
+    .home-page:has(.lesson-detail) > footer {
+      grid-area: 1 / 2;
+      margin: 0;
+    }
+
+    .lesson-workspace > .lesson-detail {
+      grid-column: 1 / -1;
     }
 
     .writing-diagram {

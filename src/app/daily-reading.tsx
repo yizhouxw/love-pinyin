@@ -807,7 +807,7 @@ function ReadingSession({
   }
   const summary = sectionSummary(section, marks);
   return (
-    <div className="daily-workspace">
+    <div className="daily-workspace" data-section-kind={section.kind}>
       <section className="daily-reader" aria-label="当前跟读内容">
         <div className="daily-reading-content">
           <div className="daily-reader-top">
