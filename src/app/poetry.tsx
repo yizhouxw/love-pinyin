@@ -36,7 +36,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   const player = useRef<HTMLAudioElement>(null);
   const clip = useRef<HTMLAudioElement | null>(null);
   const [active, setActive] = useState(-1);
-  const [note, setNote] = useState(-1);
+  const [showNotes, setShowNotes] = useState(false);
   const [clipError, setClipError] = useState(false);
 
   function stopClip() {
@@ -48,7 +48,6 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   function playLine(index: number, explain: boolean) {
     player.current?.pause();
     stopClip();
-    setNote(explain ? index : -1);
     setClipError(false);
     const audio = new Audio(`./poetry/${id}-${index + 1}${explain ? '-meaning' : ''}.wav`);
     clip.current = audio;
@@ -77,7 +76,6 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   const [category, setCategory] = useState(poem.category);
   function openPoem(nextId: number) {
     stopClip();
-    setNote(-1);
     setClipError(false);
     rememberPoem(nextId);
     select(nextId);
@@ -153,7 +151,6 @@ export function Poetry({ onBack }: { onBack: () => void }) {
             onError={() => setFailed(true)}
             onPlay={() => {
               stopClip();
-              setNote(-1);
               setClipError(false);
             }}
             onTimeUpdate={({ currentTarget: audio }) => {
@@ -184,11 +181,17 @@ export function Poetry({ onBack }: { onBack: () => void }) {
             aria-pressed={hidden}
             onClick={() => {
               stopClip();
-              setNote(-1);
               hide(!hidden);
             }}
           >
             {hidden ? '显示原文' : '遮住原文背诵'}
+          </button>
+          <button
+            aria-pressed={showNotes}
+            disabled={hidden}
+            onClick={() => setShowNotes(!showNotes)}
+          >
+            {showNotes ? '收起解读' : '显示解读'}
           </button>
         </div>
         {clipError && <p role="status">播放失败，请再点一次。</p>}
@@ -210,7 +213,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
               >
                 听解读
               </button>
-              {note === index && <span className="poetry-note">{explanation}</span>}
+              {showNotes && <span className="poetry-note">{explanation}</span>}
             </p>
           ))}
         </div>
