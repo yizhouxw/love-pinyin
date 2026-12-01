@@ -1,7 +1,7 @@
 import { readPoemId, rememberPoem } from '../platform/poetry-preference';
 import { PracticeCoursePicker } from './practice-course-picker';
 import { HomeButton } from './home-button';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import poems from '../../content/poetry.json';
 import './poetry.css';
 
@@ -73,6 +73,24 @@ export function Poetry({ onBack }: { onBack: () => void }) {
     };
   }, [id]);
   const poem = poems.find((item) => item.id === id)!;
+  const linesRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const lines = linesRef.current!;
+    const verses = Array.from(lines.querySelectorAll<HTMLButtonElement>('.poetry-verse'));
+    const meaning = lines.querySelector<HTMLButtonElement>('.poetry-meaning')!;
+    const measure = () => {
+      const longest = Math.max(...verses.map((verse) => verse.getBoundingClientRect().width));
+      const gap = parseFloat(getComputedStyle(lines).columnGap);
+      lines.toggleAttribute(
+        'data-side-controls',
+        longest + gap + meaning.getBoundingClientRect().width <= lines.clientWidth,
+      );
+    };
+    const observer = new ResizeObserver(measure);
+    for (const element of [lines, meaning, ...verses]) observer.observe(element);
+    measure();
+    return () => observer.disconnect();
+  }, [id]);
   const [category, setCategory] = useState(poem.category);
   function openPoem(nextId: number) {
     stopClip();
@@ -195,7 +213,11 @@ export function Poetry({ onBack }: { onBack: () => void }) {
           </button>
         </div>
         {clipError && <p role="status">播放失败，请再点一次。</p>}
-        <div className="poetry-lines" style={{ visibility: hidden ? 'hidden' : 'visible' }}>
+        <div
+          ref={linesRef}
+          className="poetry-lines"
+          style={{ visibility: hidden ? 'hidden' : 'visible' }}
+        >
           {poem.lines.map(({ text, pinyin, explanation }, index) => (
             <p key={text} className={active === index ? 'poetry-active' : undefined}>
               <button

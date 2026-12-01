@@ -164,3 +164,56 @@ test('POEM-10/11 整首跟读、逐句点读及主动解读', async ({ page, app
   await expect(page.locator('.poetry-note')).toHaveCount(0);
   expect(await last.boundingBox()).toEqual(compactBox);
 });
+
+test('POEM-13 竖屏按整首实际宽度排列解读按钮', async ({ page, appUrl }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(appUrl);
+  await page
+    .getByRole('button', { name: /访客体验/ })
+    .first()
+    .click();
+  await page.locator('#entry-poetry').click();
+  await page.evaluate(() => document.fonts.ready);
+  const rows = page.locator('.poetry-lines p');
+  async function expectLayout(side: boolean) {
+    await expect
+      .poll(() =>
+        rows.evaluateAll((nodes, beside) => {
+          const buttons = nodes.map((node) =>
+            node.querySelector('.poetry-meaning')!.getBoundingClientRect(),
+          );
+          return nodes.every((node, index) => {
+            const verse = node.querySelector('.poetry-verse')!.getBoundingClientRect();
+            const button = buttons[index]!;
+            return beside
+              ? button.left >= verse.right &&
+                  button.top < verse.bottom &&
+                  Math.abs(button.right - buttons[0]!.right) < 1
+              : button.top >= verse.bottom - 1;
+          });
+        }, side),
+      )
+      .toBe(true);
+  }
+  await expectLayout(true);
+  await rows.first().locator('.poetry-meaning').click();
+  await expect(rows.first()).toHaveClass(/poetry-active/);
+  await page.getByRole('button', { name: '显示解读' }).click();
+  await expect(rows.first().locator('.poetry-note')).toBeVisible();
+  await expectLayout(true);
+  await page.getByRole('button', { name: /选择篇目，当前/ }).click();
+  await page.getByRole('button', { name: '课外', exact: true }).click();
+  await page
+    .locator('.poetry-option button')
+    .filter({ hasText: '王之涣' })
+    .filter({ hasText: '凉州词' })
+    .click();
+  await page.setViewportSize({ width: 320, height: 700 });
+  await expectLayout(false);
+  await page.setViewportSize({ width: 414, height: 896 });
+  await expectLayout(true);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '24px';
+  });
+  await expectLayout(false);
+});

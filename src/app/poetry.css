@@ -151,3 +151,28 @@
     grid-column: 1 / -1;
   }
 }
+
+@media (max-width: 47.999rem) and (orientation: portrait) {
+  .poetry-lines {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0.5rem;
+    container-type: inline-size;
+  }
+  .poetry-lines .poetry-verse {
+    width: max-content;
+    max-width: 100cqi;
+  }
+  .poetry-lines .poetry-meaning {
+    min-height: 44px;
+    width: max-content;
+  }
+  .poetry-lines[data-side-controls] p {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: inherit;
+  }
+  .poetry-lines .poetry-note {
+    grid-column: 1 / -1;
+  }
+}
