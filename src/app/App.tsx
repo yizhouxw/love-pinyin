@@ -1356,7 +1356,15 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
                   curriculum?.knowledgeItems.filter((item) => item.lessonId === lessonViewId) ?? []
                 }
                 audioRequirements={(curriculum?.audioRequirements ?? []).map((asset) =>
-                  activePracticeSource === 'original' ? { ...asset, standardSource: null } : asset,
+                  activePractice?.audioPrefix
+                    ? {
+                        ...asset,
+                        standardSource: {
+                          title: 'audio-cmn · 王琛',
+                          exampleTone: asset.standardSource?.exampleTone ?? null,
+                        },
+                      }
+                    : asset,
                 )}
                 familyAudio={activePractice?.lessons[lessonViewId]}
                 illustrations={curriculum?.illustrations}

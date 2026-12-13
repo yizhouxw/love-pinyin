@@ -11,6 +11,7 @@ def test_material_choice_is_saved_and_media_remains_range_addressable(paired_cli
     monkeypatch.setattr(source_audio, "installed", lambda: True)
     initial = paired_client.get("/api/v1/practice-packs").json()
     assert initial["selected"] == "original"
+    assert initial["household"]["audioPrefix"] == initial["original"]["audioPrefix"] == "original-"
 
     endpoint = "/api/v1/household/material-source"
     csrf = {"X-LP-CSRF": paired_client.cookies["lp_csrf"]}

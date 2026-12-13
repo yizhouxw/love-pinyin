@@ -146,7 +146,9 @@ def validate_practice_audio(packs: dict, catalog: dict) -> None:
 def validate_public_materials(web: Path, catalog: dict, lesson_manifest: dict) -> None:
     """Catch leaked family text or source recordings before publishing resources."""
     legacy = {row["sha256"] for row in source_audio.catalog()["assets"]}
-    legacy.update(row["sha256"] for row in daily_reading.load()["assets"])
+    legacy.update(
+        row["sha256"] for row in daily_reading.load()["assets"] if not row.get("standardKey")
+    )
     legacy.update(
         row["sha256"]
         for row in lesson_manifest.values()

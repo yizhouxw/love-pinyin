@@ -34,10 +34,21 @@ it('reuses the practice sound when available and avoids a wrong-tone clip for ne
   expect(spellingPlan(['yǐ'], ['yi3'], ['daily-yi3'])).toEqual([
     { kind: 'daily-audio', id: 'daily-yi3', position: 0 },
   ]);
-  expect(spellingPlan(['zi'], ['zi1', 'zi4'])).toEqual([]);
-  expect(spellingPlan(['ba'], ['final-a1', 'final-a4'], ['daily-ba'])).toEqual([
-    { kind: 'daily-audio', id: 'daily-ba', position: 0 },
+  expect(spellingPlan(['zi'], ['zi1', 'zi4', 'zi5']).map((x) => x.id)).toEqual(['spelling-zi1']);
+  expect(spellingPlan(['se'], ['se1', 'se5']).map((x) => x.id)).toEqual(['spelling-se1']);
+  expect(spellingPlan(['zhuō', 'zi'], ['zhuo1', 'zi1', 'zi5']).map((x) => x.id)).toEqual([
+    'spelling-zhuo1',
+    'spelling-zi5',
   ]);
+  expect(spellingPlan(['zhuō', 'zi'], ['zhuo1', 'zi1']).map((x) => x.id)).toEqual([
+    'spelling-zhuo1',
+  ]);
+  expect(spellingPlan(['ba'], ['ba1', 'ba5'], ['daily-ba']).map((x) => x.id)).toEqual([
+    'spelling-ba1',
+  ]);
+  expect(
+    spellingPlan(['bà', 'ba'], ['final-a1', 'final-a4'], ['daily-ba4', 'daily-ba']).slice(-1),
+  ).toEqual([{ kind: 'daily-audio', id: 'daily-ba', position: 1 }]);
   expect(spellingPlan(['ba'], ['final-a1'], ['daily-ba1']).map(({ id }) => id)).toEqual([
     'audio-initial-b',
     'spelling-final-a1',
@@ -68,22 +79,5 @@ it('carries the target tone on the final of a three-part syllable and on a nasal
 it('falls back to the complete syllable when a pack lacks the matching final', () => {
   expect(spellingPlan(['bà'], ['ba4', 'final-a1'])).toEqual([
     { kind: 'daily-audio', id: 'spelling-ba4', position: 0 },
-  ]);
-});
-
-it('matches the final to the original recording for unmarked syllables', () => {
-  expect(
-    spellingPlan(
-      ['se', 'ze'],
-      ['final-e1', 'final-e2', 'final-e4'],
-      ['daily-se4', 'daily-ze2'],
-    ).map(({ id }) => id),
-  ).toEqual([
-    'audio-initial-s',
-    'spelling-final-e4',
-    'daily-se4',
-    'audio-initial-z',
-    'spelling-final-e2',
-    'daily-ze2',
   ]);
 });

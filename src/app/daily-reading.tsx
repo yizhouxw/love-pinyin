@@ -696,17 +696,12 @@ function ReadingSession({
     controller.current = active;
     try {
       if (section.kind !== 'sentences' && readingMode === 'spelling') {
-        const syllables = item.wordExample.examples.flatMap((example) =>
-          pinyinSyllables(example.pinyin),
+        const parts = item.wordExample.examples.flatMap((example) =>
+          spellingPlan(pinyinSyllables(example.pinyin), spellingSyllables),
         );
-        await playSpelling(
-          spellingPlan(syllables, spellingSyllables),
-          item.wordExample.id,
-          active.signal,
-          {
-            onState: setAudioStage,
-          },
-        );
+        await playSpelling(parts, item.wordExample.id, active.signal, {
+          onState: setAudioStage,
+        });
       } else {
         await playPrivate(item.wordExample.id, active.signal);
       }

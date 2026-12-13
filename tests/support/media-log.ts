@@ -1,5 +1,10 @@
 import type { Page } from '@playwright/test';
-export type MediaEvent = { source: string; type: 'start' | 'end'; time: number };
+export type MediaEvent = {
+  source: string;
+  sequence?: string[];
+  type: 'start' | 'end';
+  time: number;
+};
 declare global {
   interface Window {
     readingMediaEvents: MediaEvent[];
@@ -16,6 +21,7 @@ export async function observeReadingMedia(page: Page) {
       const call = (calls.get(this) ?? 0) + 1;
       calls.set(this, call);
       const source = this.getAttribute('data-learning-source') || this.src;
+      const sequence = JSON.parse(this.getAttribute('data-learning-sources') || 'null') ?? [source];
       if (source && !source.startsWith('blob:')) {
         for (const [event, type] of [
           ['playing', 'start'],
@@ -25,7 +31,7 @@ export async function observeReadingMedia(page: Page) {
             event,
             () => {
               if (calls.get(this) === call)
-                window.readingMediaEvents.push({ source, type, time: performance.now() });
+                window.readingMediaEvents.push({ source, sequence, type, time: performance.now() });
             },
             // Capture completion before the player advances the reused element to its next clip.
             { once: true, capture: true },

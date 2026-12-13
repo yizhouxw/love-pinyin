@@ -107,26 +107,29 @@ def recording_entry(
 def spelling_targets(standard_ids: set[str]) -> set[str]:
     original, _, _ = original_packs(standard_ids)
     words = original["words"]["lessons"]
-    readings = [item["pinyin"] for lesson in words for item in lesson["read"]]
+    readings = [(item["pinyin"], True) for lesson in words for item in lesson["read"]]
     readings.extend(
-        " ".join(item["syllables"])
-        for daily in (original["daily"], daily_reading.load())
+        (" ".join(item["syllables"]), section["kind"] == "words")
+        for daily in (original["daily"], json.loads(daily_reading.CONTENT.read_text()))
         for day in daily["days"]
         for section in day["sections"]
         if section["kind"] != "sentences"
         for item in section["items"]
     )
     readings.extend(
-        example["pinyin"]
+        (example["pinyin"], True)
         for entry in daily_reading.word_examples().values()
         for example in entry["examples"]
     )
     tones = {"\u0304": 1, "\u0301": 2, "\u030c": 3, "\u0300": 4}
     targets = set()
-    for reading in readings:
+    for reading, is_word in readings:
+        previous_marked = False
         for value in re.split(r"[\s'’·-]+", reading.lower()):
             decomposed = unicodedata.normalize("NFD", value)
-            tone = next((tones[mark] for mark in decomposed if mark in tones), 5)
+            marked = next((tones[mark] for mark in decomposed if mark in tones), None)
+            tone = marked or (5 if is_word and previous_marked else 1)
+            previous_marked = marked is not None
             plain = unicodedata.normalize(
                 "NFC", "".join(char for char in decomposed if char not in tones)
             ).replace("ü", "v")
@@ -168,10 +171,17 @@ def prepare(chen_repo: Path, output: Path) -> None:
             name = final_spellings[vowel[1]] + vowel[2] if vowel else spelling
 
         clips[asset_id] = recording_entry(chen_dir, output, name, crop)
+    curated = json.loads((OUTPUT / "manifest.json").read_text())
     spelling = {}
     for name in sorted(spelling_targets(set(clips)) | set(policy["retainedSpellingSyllables"])):
+        # All seven tone-5 files in this revision contain unrelated French
+        # conversation despite matching SWAC tags. Use only curated extracts.
+        if name.endswith("5"):
+            continue
         recorded_name = policy["spellingAliases"].get(name, name)
         if not (chen_dir / f"cmn-{recorded_name}.mp3").is_file():
+            continue
+        if curated["spelling"].get(name, {}).get("file", "").endswith(".wav"):
             continue
         spelling[name] = recording_entry(chen_dir, output, recorded_name)
     for final in curriculum["inventory"]["finals"]:
@@ -183,6 +193,22 @@ def prepare(chen_repo: Path, output: Path) -> None:
                 name, start, end = policy["ongToneCrops"][tone]
                 crop = (start, end)
             spelling[f"final-{key}{tone}"] = recording_entry(chen_dir, output, name, crop)
+    # Keep the checked-in same-tone cleanups and word-final extracts when
+    # refreshing the raw recording bank. Never substitute a different tone.
+    sources["neutral"] = curated["sources"]["neutral"]
+    for key, clip in curated["spelling"].items():
+        if key.startswith("final-") or not clip["file"].endswith(".wav"):
+            continue
+        if (
+            clip["source"] == "chen"
+            and digest(chen_recording(chen_dir, key)) != clip["sourceSha256"]
+        ):
+            raise ValueError(f"Changed source recording for {key}")
+        data = (OUTPUT / clip["file"]).read_bytes()
+        if digest(data) != clip["sha256"]:
+            raise ValueError(f"Damaged curated clip for {key}")
+        install_clip(output, data, "wav")
+        spelling[key] = clip
     (output / "manifest.json").write_text(
         json.dumps(
             {"version": 1, "sources": sources, "clips": clips, "spelling": spelling},

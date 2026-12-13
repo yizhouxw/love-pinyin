@@ -56,7 +56,7 @@ def test_daily_audio_requires_pairing_but_guest_resource_has_no_household_write(
 
 def test_registered_audio_range_integrity_disable_and_allowlist(paired_client, monkeypatch):
     data = daily_reading.load()
-    asset = data["assets"][0]
+    asset = next(a for a in data["assets"] if a["id"] == "daily-ma")
     payload = b"permitted-test-audio-not-pronunciation-proof"
     digest = hashlib.sha256(payload).hexdigest()
     test_data = {**data, "assets": [{**asset, "sha256": digest, "bytes": len(payload)}]}

@@ -24,10 +24,10 @@ test('DAILY-12: section-only deduplication and original recordings reach actual 
   for (const [index, display, audio] of [
     [1, 'de', 'daily-de1'],
     [9, 'ne', 'daily-ne1'],
-    [11, 'nu', 'daily-nu2'],
-    [12, 'nü', 'daily-nv3'],
+    [11, 'nu', 'daily-nu1'],
+    [12, 'nü', 'daily-nv1'],
     [14, 'le', 'daily-le1'],
-    [17, 'lü', 'daily-lv2'],
+    [17, 'lü', 'daily-lv1'],
   ] as const) {
     await clearReadingMedia(page);
     await list.getByRole('button').nth(index).click();
@@ -35,7 +35,7 @@ test('DAILY-12: section-only deduplication and original recordings reach actual 
     await expect.poll(() => playedReading(page, 'daily-audio')).toEqual([audio]);
     await expect(current.getByRole('status')).toHaveText('轮到你读啦，读完点下一条。');
     if (index === 11) {
-      await expect(current).toContainText('示范原音 nú');
+      await expect(current).toContainText('nu原稿未标调，示范一声');
       await page.screenshot({
         path: test.info().outputPath('original-tone.png'),
         fullPage: true,

@@ -41,19 +41,30 @@ export function spellingPlan(
   return syllables.flatMap<SpellingClip & { position: number }>((value, position) => {
     const plain = plainSyllable(value);
     const bareKey = plain.replaceAll('ü', 'v');
-    const exact = existing[position];
-    // For an unmarked exercise, match the final to the selected whole recording.
-    const suffix = exact?.slice(-1);
-    const recordedTone =
-      suffix && /^[1-4]$/u.test(suffix) && exact === `daily-${bareKey}${suffix}`
-        ? Number(suffix)
-        : null;
-    const tone = pinyinTone(value) ?? recordedTone;
+    const supplied = existing[position];
+    // Unmarked standalone drills are first tone. A word can instead end
+    // with a neutral syllable after an explicitly toned syllable.
+    const marked = pinyinTone(value);
+    const neutral =
+      !marked &&
+      position > 0 &&
+      !!pinyinTone(syllables[position - 1]!) &&
+      supplied !== `daily-${bareKey}1`;
+    const tone = marked ?? (neutral ? null : 1);
+    const exact =
+      tone === 1 &&
+      supplied === `daily-${bareKey}` &&
+      !audioParts.has(`initial/${plain}`) &&
+      !audioParts.has(`final/${plain}`) &&
+      !curriculum.inventory.orthographicLetters.includes(plain)
+        ? undefined
+        : supplied;
     const key = `${bareKey}${tone ?? 5}`;
     const fullId = exact ?? (recorded.includes(key) ? `spelling-${key}` : null);
     if (!fullId) return [];
     const full: SpellingClip & { position: number } = { kind: 'daily-audio', id: fullId, position };
-    if (!tone || wholeSyllables.has(plain)) return [full];
+    if (!tone || wholeSyllables.has(plain) || (exact && !marked && !exact.endsWith('1')))
+      return [full];
 
     const parts = splitPinyinCandidate(plain, curriculum.inventory.initials);
     const onset = parts?.onset;

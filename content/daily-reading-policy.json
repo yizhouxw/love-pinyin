@@ -135,16 +135,9 @@
       "sampleRate": 16000
     }
   },
-  "unmarkedOriginals": {
-    "daily-nu1": "daily-nu2",
-    "daily-nv1": "daily-nv3",
-    "daily-lv1": "daily-lv2",
-    "daily-ze1": "daily-ze2",
-    "daily-ce1": "daily-ce4",
-    "daily-se1": "daily-se4",
-    "daily-re1": "daily-re3",
-    "daily-ru1": "daily-ru2",
-    "daily-ruo1": "daily-ruo2",
-    "daily-zou1": "daily-zou3"
+  "originalNeutralClips": ["de", "le", "ma", "men", "ne"],
+  "letterRecordings": {
+    "w": "wu1",
+    "y": "yi1"
   }
 }
