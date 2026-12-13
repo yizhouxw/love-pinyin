@@ -1110,9 +1110,11 @@ test('家长校时后可明确保留待校时练习为不计分记录', async ({
   await expect(
     page.getByText('系统时间已恢复。请决定如何处理待校时练习；保留的记录始终不计入掌握度。'),
   ).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    page.viewportSize()?.width,
-  );
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
   await expect(page.getByRole('button', { name: '保留为不计分练习' })).toBeDisabled();
   await page.getByLabel('确认处理待校时练习').fill('保留为不计分练习');
   await page.getByRole('button', { name: '保留为不计分练习' }).click();

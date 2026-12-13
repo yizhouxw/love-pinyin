@@ -3,7 +3,7 @@ android {
  namespace 'org.lovepinyin.android'
  compileSdk { version = release(36) { minorApiLevel = 1 } }
  buildToolsVersion '36.0.0'
- defaultConfig { applicationId 'org.lovepinyin.android'; minSdk 26; targetSdk 36; versionCode 4; versionName '0.11.0' }
+ defaultConfig { applicationId 'org.lovepinyin.android'; minSdk 26; targetSdk 36; versionCode 5; versionName '0.12.0' }
  defaultConfig { manifestPlaceholders = [appLabel: '爱拼音'] }
  buildTypes {
   play {

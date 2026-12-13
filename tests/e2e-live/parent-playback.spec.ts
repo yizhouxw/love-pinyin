@@ -44,7 +44,11 @@ for (const guest of [false, true]) {
       await expect(input).toBeVisible();
       await expect(input).toHaveValue(seconds);
       expect(await save.boundingBox()).toEqual(before);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      ).toBe(true);
       await fine.press('Enter');
       await sound.click();
     }

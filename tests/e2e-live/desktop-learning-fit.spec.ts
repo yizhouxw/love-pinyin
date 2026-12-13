@@ -16,9 +16,9 @@ test('UX-14: family learning and management screens fit a desktop window', async
       await page.setViewportSize(viewport);
       const dimensions = await page.evaluate(() => ({
         height: document.documentElement.scrollHeight,
-        width: document.documentElement.scrollWidth,
+        overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       }));
-      expect(dimensions, name).toEqual(viewport);
+      expect(dimensions, name).toEqual({ height: viewport.height, overflowX: 0 });
     }
   }
   await measure('home');

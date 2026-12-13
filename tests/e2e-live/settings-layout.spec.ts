@@ -85,7 +85,11 @@ test('PARENT: game settings expand in place and stay within narrow screens', asy
   for (const width of [1100, 820, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
     if (width < 1000) expect(new Set((await positions()).map(([x]) => x)).size).toBe(1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    ).toBe(true);
     await expect(page.getByRole('button', { name: '保存', exact: true })).toBeInViewport();
   }
 });
