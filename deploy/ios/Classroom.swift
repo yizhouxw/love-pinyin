@@ -401,7 +401,8 @@ final class Classroom {
             let selected = try prepareGame(body, order: current.order)
             tasks = selected.tasks
             game = selected.game
-            let (next, status) = transition(.heartbeat, at: started)
+            // Only an explicit gameplay heartbeat may start or extend the lease.
+            let (next, status) = transition(.status, at: started)
             if let reason = status.reason { throw ClassroomError(reason) }
             clock = next
         } else {
@@ -547,7 +548,7 @@ final class Classroom {
         guard let difficulty = body["difficulty"] as? String, let speed = body["speed"] as? String else {
             throw ClassroomError("GAME_SETTINGS_INVALID")
         }
-        let (clock, status) = transition(.heartbeat, at: now())
+        let (clock, status) = transition(.status, at: now())
         if let reason = status.reason { throw ClassroomError(reason) }
         let settings = try LocalGameSettings(difficulty: difficulty, speed: speed, recommendation: game.settings.recommendation)
         let projection = try decode(JSONEncoder().encode(settings))

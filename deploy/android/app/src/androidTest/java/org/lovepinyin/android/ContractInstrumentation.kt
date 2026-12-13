@@ -105,17 +105,7 @@ class ContractInstrumentation : Instrumentation() {
             val last=content.getJSONArray("lessons").getJSONObject(content.getJSONArray("lessons").length()-1).getString("id")
             val progress=call("GET","/profiles/progress") as JSONObject
             call("PUT","/household/current-lesson",obj("lessonId" to last,"expectedRevision" to progress.getInt("revision")))
-            for (gameId in listOf("sound","tone","shape","blend")) {
-                val game=call("POST","/sessions",obj("lessonId" to last,"gameId" to gameId)) as JSONObject
-                check(game.getJSONObject("gameRun").getJSONArray("bindings").length()==game.getJSONArray("tasks").length())
-                at+=3
-                service.pause()
-                val status=call("GET","/games") as JSONObject
-                check(status.getJSONObject("clock").getDouble("dailySeconds")>=3)
-                val item=game.getJSONArray("tasks").getJSONObject(0)
-                try { call("POST","/instances/${item.getString("instanceId")}/skip"); error("paused game allowed write") } catch (_: IllegalArgumentException) {}
-                call("POST","/sessions/${game.getString("id")}/finish")
-            }
+            GameClockChecks.run(service, last) { at += it }
             results.putString("stream",results.getString("asr", "")+"\nANDROID_CONTRACT_OK: Python shared mastery/clock/ordering cases; first-answer, idempotency, restart, backup corruption/lease rejection, failed SQLite write rollback, restore, four game routes, pause lease\n")
             finish(RESULT_OK,results)
         } catch (error: Throwable) { results.putString("stream",error.stackTraceToString()); finish(0,results) }

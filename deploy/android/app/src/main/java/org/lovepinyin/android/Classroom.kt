@@ -115,10 +115,15 @@ class Classroom(context: Context, private val content: JSONObject, private val n
         return status
     }
     @Synchronized fun pause() { if (state.optJSONObject("gameClock") != null) clock("pause", true) }
+    // Preparing a round or changing settings must not start or renew play.
+    private fun checkGameBudget(): JSONObject {
+        val status = clock("status")
+        if (!status.isNull("reason")) fail(status.getString("reason"))
+        return status
+    }
     private fun requireLease(round: JSONObject) {
         if (!round.has("gameId")) return
-        val status = clock("status"); if (!status.isNull("reason")) fail(status.getString("reason"))
-        if (status.getDouble("leaseSeconds") <= 0) fail("GAME_PAUSED")
+        if (checkGameBudget().getDouble("leaseSeconds") <= 0) fail("GAME_PAUSED")
     }
     private fun start(body: JSONObject): JSONObject {
         val id = body.optString("lessonId"); val gameId = body.optString("gameId")
@@ -152,7 +157,12 @@ class Classroom(context: Context, private val content: JSONObject, private val n
         if (selected.isEmpty()) fail("LESSON_NOT_READY")
         val tasks = selected.map { instantiate(it) }
         val round = obj("id" to UUID.randomUUID().toString(), "lessonId" to id, "contentVersion" to content.getString("version"), "startedAt" to instant().toString(), "tasks" to JSONArray(tasks), "results" to JSONObject())
-        if (prefs != null) { round.put("gameId", gameId); round.put("gameSettings", prefs); round.put("gameRun", freeze(gameId, body.optString("gameLevelId").ifEmpty { null }, prefs.getString("level"), tasks)); val status = clock("heartbeat", true); if (!status.isNull("reason")) fail(status.getString("reason")) }
+        if (prefs != null) {
+            checkGameBudget()
+            round.put("gameId", gameId)
+            round.put("gameSettings", prefs)
+            round.put("gameRun", freeze(gameId, body.optString("gameLevelId").ifEmpty { null }, prefs.getString("level"), tasks))
+        }
         update { it.put("current", round) }; return project(round)
     }
     private fun locate(id: String): Pair<JSONObject, JSONObject> { val round = current() ?: fail("INSTANCE_NOT_FOUND"); return round to (round.getJSONArray("tasks").rows().firstOrNull { it.getString("instanceId") == id } ?: fail("INSTANCE_NOT_FOUND")) }
@@ -206,7 +216,7 @@ class Classroom(context: Context, private val content: JSONObject, private val n
             if (method == "PATCH" && parts[0] == "sessions" && parts[2] == "game-settings") {
                 val round = current() ?: fail("SESSION_NOT_FOUND"); if (round.getString("id") != id || !round.has("gameId")) fail("SESSION_NOT_FOUND")
                 val prefs = settings(body.getString("difficulty"), body.getString("speed"), round.getJSONObject("gameSettings").getJSONObject("recommendation"))
-                val status = clock("heartbeat", true); if (!status.isNull("reason")) fail(status.getString("reason"))
+                checkGameBudget()
                 update { it.getJSONObject("current").put("gameSettings", prefs) }; return prefs
             }
             if (method == "POST" && parts[0] == "instances") when (parts[2]) {

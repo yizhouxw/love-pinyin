@@ -17,7 +17,7 @@ enum GameSmoke {
         for definition in games {
             let gameId = try text(definition["id"])
             let url = folder.appendingPathComponent("\(gameId).sqlite")
-            var time = clock
+            var time = clock.addingTimeInterval(-20)
             var service = try Classroom(content: content, database: url, now: { time })
             func call(_ method: String, _ path: String, _ body: Classroom.JSON = [:]) throws -> Classroom.JSON {
                 try json(service.request(method: method, path: path, body: body))
@@ -35,6 +35,14 @@ enum GameSmoke {
             let firstAnswer = try text(json(json(byId[firstQuestion])["answer"])["optionId"])
             let request = ["requestId": "game-smoke-answer-0", "answerOptionId": firstAnswer]
 
+            let prepared = try json(call("GET", "/games")["clock"])
+            try check(prepared["leaseSeconds"] as? Double == 0, "preparing a game grants no play time")
+            try expect("GAME_PAUSED") { _ = try call("POST", "/instances/\(first)/answer", request) }
+            time = clock
+            let started = try call("POST", "/games/heartbeat")
+            try check(started["sessionSeconds"] as? Double == 0 && started["dailySeconds"] as? Double == 0,
+                      "waiting on the start screen costs no time")
+            try check((started["leaseSeconds"] as? Double ?? 0) > 0, "explicit start authorizes play")
             time = time.addingTimeInterval(5)
             try service.pauseGameOnInterruption()
             try expect("GAME_PAUSED") { _ = try call("POST", "/instances/\(first)/answer", request) }
@@ -49,22 +57,31 @@ enum GameSmoke {
             let restored = try call("GET", "/sessions/current")
             try check(restored["id"] as? String == roundId, "round survives reopen")
             try check(NSDictionary(dictionary: try json(restored["gameRun"])).isEqual(to: route), "route survives reopen")
+            let settingsPath = "/sessions/\(roundId)/game-settings"
+            _ = try call("PATCH", settingsPath, ["difficulty": "steady", "speed": "normal"])
             try expect("GAME_PAUSED") { _ = try call("POST", "/instances/\(first)/hint") }
+            time = time.addingTimeInterval(20)
             let resumed = try call("POST", "/games/heartbeat")
             try check((resumed["leaseSeconds"] as? Double ?? 0) > 0, "resume")
-            let edited = try call("PATCH", "/sessions/\(roundId)/game-settings", ["difficulty": "steady", "speed": "fast"])
+            try check(resumed["sessionSeconds"] as? Double == 5 && resumed["dailySeconds"] as? Double == 2,
+                      "editing settings while paused preserves both budgets")
+            time = time.addingTimeInterval(3)
+            let edited = try call("PATCH", settingsPath, ["difficulty": "steady", "speed": "fast"])
             try check(edited["level"] as? String == "steady" && edited["speed"] as? String == "fast", "in-game settings")
             let firstReceipt = try call("POST", "/instances/\(first)/answer", request)
             try check(firstReceipt["correct"] as? Bool == true, "first answer")
             time = time.addingTimeInterval(20)
             let expired = try json(call("GET", "/games")["clock"])
-            try check(expired["sessionSeconds"] as? Double == 17, "kill or suspension bounded by lease")
+            try check(expired["sessionSeconds"] as? Double == 17, "changing settings does not extend the original lease")
             let replay = try call("POST", "/instances/\(first)/answer", request)
             try check(replay["attemptId"] as? String == firstReceipt["attemptId"] as? String, "receipt after lease expiry")
             let previous = time
             time = clock
             let rollback = try call("POST", "/games/heartbeat")
             try check(rollback["reason"] as? String == "GAME_CLOCK_ROLLBACK", "time rollback")
+            try expect("GAME_CLOCK_ROLLBACK") {
+                _ = try call("PATCH", settingsPath, ["difficulty": "gentle", "speed": "normal"])
+            }
             time = previous
 
             _ = try call("POST", "/games/heartbeat")
@@ -91,6 +108,9 @@ enum GameSmoke {
             }
             let limited = try call("POST", "/games/heartbeat")
             try check(limited["reason"] as? String == "GAME_SESSION_LIMIT", "one-minute session limit")
+            try expect("GAME_SESSION_LIMIT") {
+                _ = try call("POST", "/sessions", ["lessonId": lesson, "gameId": gameId])
+            }
             time = time.addingTimeInterval(600)
             let afterBreak = try call("POST", "/games/heartbeat")
             try check(afterBreak["sessionSeconds"] as? Double == 0, "rest restores session budget")
@@ -100,6 +120,9 @@ enum GameSmoke {
             time = time.addingTimeInterval(3)
             let dailyLimit = try call("POST", "/games/heartbeat")
             try check(dailyLimit["reason"] as? String == "GAME_DAILY_LIMIT", "daily limit persists through a break")
+            try expect("GAME_DAILY_LIMIT") {
+                _ = try call("POST", "/sessions", ["lessonId": lesson, "gameId": gameId])
+            }
             time = time.addingTimeInterval(86400)
             let nextDay = try call("POST", "/games/heartbeat")
             try check(nextDay["dailySeconds"] as? Double == 0 && nextDay["leaseSeconds"] as? Double == 12,
