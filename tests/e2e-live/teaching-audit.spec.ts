@@ -114,7 +114,7 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
     .first()
     .click();
   await page.goto(appUrl);
-  await click('家长管理');
+  await click('家长设置');
   await click('我是家长，继续');
   await inspect('parent');
   await home();

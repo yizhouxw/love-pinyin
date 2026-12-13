@@ -7,12 +7,12 @@ test('WEB-DEBUG-01: real nested viewport, rotation, keyboard dismissal and uncha
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('高级设置', { exact: true }).click();
   await page.getByRole('button', { name: '打开屏幕调试' }).click();
   const frame = page.frameLocator('iframe[title="屏幕交互预览"]');
-  await expect(frame.getByRole('button', { name: '家长管理', exact: true })).toBeVisible();
+  await expect(frame.getByRole('button', { name: '家长设置', exact: true })).toBeVisible();
   expect(await frame.locator('html').evaluate(() => innerWidth)).toBe(390);
   expect(await frame.locator('html').getAttribute('data-ios-app')).toBeNull();
   await page.getByRole('button', { name: '切换横竖屏' }).click();

@@ -172,7 +172,7 @@ test('SOAK-01: sustained real learning releases media and records playback laten
       if (await restBeforeLesson.isVisible()) await restBeforeLesson.click();
       await expect(page.getByRole('button', { name: '开始今天的练习', exact: true })).toBeEnabled();
       const lesson = curriculum.lessons[rounds % curriculum.lessons.length]!;
-      await page.getByRole('button', { name: '家长管理' }).click();
+      await page.getByRole('button', { name: '家长设置' }).click();
       await page.getByRole('button', { name: '我是家长，继续' }).click();
       await page.getByRole('combobox').selectOption(lesson.id);
       await page.getByRole('button', { name: '保存', exact: true }).click();

@@ -143,7 +143,7 @@ export function GameZone({
       <header className="learning-header game-zone-heading">
         {onParent && (
           <button className="quiet" onClick={onParent}>
-            家长管理
+            家长设置
           </button>
         )}
         <div>

@@ -77,7 +77,7 @@ export function ModelSettings() {
   return (
     <section className="parent-setting model-settings">
       <div>
-        <strong>本地语音识别模型</strong>
+        {ios && <strong>本地语音识别模型</strong>}
         <p>
           {ios
             ? `可选 Qwen3-ASR 0.6B，约 ${isAndroidApp() ? (Object.values(androidModel.files).reduce((sum, file) => sum + file.bytes, 0) / 1e9).toFixed(2) : iosSize} GB。下载后在这台设备上离线识别。`

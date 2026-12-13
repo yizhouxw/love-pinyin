@@ -44,7 +44,7 @@ test('RECOVERY-01: real server restart preserves saved work and replays one pend
   expect(answers[2]).toEqual(answers[1]);
   await expect(page.getByRole('button', { name: '退出练习' })).toBeVisible();
   await page.getByRole('button', { name: '退出练习' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('备份与恢复', { exact: true }).click();
   await page.getByRole('button', { name: '导出家庭数据' }).click();
@@ -58,7 +58,7 @@ test('RECOVERY-01: real server restart preserves saved work and replays one pend
     2,
   );
   await page.reload();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('备份与恢复', { exact: true }).click();
   await page.getByRole('button', { name: '导出家庭数据' }).click();

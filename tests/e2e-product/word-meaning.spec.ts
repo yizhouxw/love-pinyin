@@ -140,7 +140,7 @@ test('WORD-01: picture choices and contextual blending rotate, retry audio and p
     const wanted = curriculum.exercises.filter(
       (q) => q.lessonId === lessonId && Number(q.id.split('-').at(-1)) >= 150,
     );
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption(lessonId);
     const saved = page.waitForResponse(

@@ -56,7 +56,7 @@ export function FamilyDataSettings({
   }, [isParent]);
   return (
     <div className="parent-settings-group">
-      <h3 className="parent-category">设备与数据</h3>
+      <h2 className="parent-category">设备与数据</h2>
       {!isMacApp() && (
         <details className="parent-section">
           <summary>已连接设备</summary>
@@ -405,7 +405,7 @@ export function FamilyDataSettings({
           退出此设备配对
         </button>
       )}
-      {!boot.device?.isParent && <p className="adult-hint">此设备尚未取得家长管理权限。</p>}
+      {!boot.device?.isParent && <p className="adult-hint">此设备尚未取得家长权限。</p>}
     </div>
   );
 }

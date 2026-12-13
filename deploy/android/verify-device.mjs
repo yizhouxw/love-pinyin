@@ -71,7 +71,7 @@ async function home() {
   await expect(
     page
       .getByRole('button', {
-        name: /保存并退出游戏|返回首页|家长管理|退出练习/,
+        name: /保存并退出游戏|返回首页|家长设置|退出练习/,
       })
       .first(),
   ).toBeVisible({ timeout: 20000 });
@@ -84,7 +84,7 @@ async function home() {
   if (await back.isVisible()) await back.click();
   else if (await page.getByRole('button', { name: '退出练习', exact: true }).isVisible())
     await page.getByRole('button', { name: '退出练习', exact: true }).click();
-  await expect(page.getByRole('button', { name: '家长管理', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '家长设置', exact: true })).toBeVisible();
 }
 async function probe() {
   await page.evaluate(() => {
@@ -233,7 +233,7 @@ try {
     expect(pack.household).toBeDefined();
     expect(pack.original).toBeDefined();
     await home();
-    await page.getByRole('button', { name: '家长管理', exact: true }).click();
+    await page.getByRole('button', { name: '家长设置', exact: true }).click();
     const gate = page.getByRole('button', { name: '我是家长，继续', exact: true });
     if (await gate.isVisible()) await gate.click();
     await page.getByText('高级设置', { exact: true }).click();
@@ -265,7 +265,7 @@ try {
     await expect(page.locator('html')).not.toHaveAttribute('data-ios-large-text', '');
     await page.getByRole('button', { name: /暂停课程录音/ }).click();
     await home();
-    await page.getByRole('button', { name: '家长管理', exact: true }).click();
+    await page.getByRole('button', { name: '家长设置', exact: true }).click();
     if (await gate.isVisible()) await gate.click();
     await page.getByText('高级设置', { exact: true }).click();
     await expect(source).toHaveValue('household');
@@ -294,7 +294,7 @@ try {
     checks.push('native lesson audio plays, pauses, seeks, and stays paused after background');
   } else if (mode === 'backup-export' || mode === 'backup-import') {
     await home();
-    await page.getByRole('button', { name: '家长管理', exact: true }).click();
+    await page.getByRole('button', { name: '家长设置', exact: true }).click();
     const parentGate = page.getByRole('button', { name: '我是家长，继续', exact: true });
     if (await parentGate.isVisible()) await parentGate.click();
     const action = page.getByRole('button', {

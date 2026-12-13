@@ -145,7 +145,7 @@ test('VOICE-05: actual narration and course audio decode, replay and separate fr
   expect(cue!.y + cue!.height).toBeLessThanOrEqual(question!.y);
   await page.screenshot({ path: test.info().outputPath('spoken-question.png'), fullPage: true });
   await page.getByRole('button', { name: '退出练习' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await expect(page.getByText(/· 0 次作答/)).toBeVisible();
   expect(errors).toEqual([]);
@@ -233,7 +233,7 @@ test('FEEDBACK-01: spoken correction retries without another answer or hint cred
   expect(answerRequests).toHaveLength(1);
   expect(hintRequests).toEqual([]);
   await page.getByRole('button', { name: '退出练习' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await expect(page.getByText(/· 1 次作答/)).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
@@ -262,7 +262,7 @@ test('BANK-01: the former two-question nasal lesson completes six spoken tasks',
   expect(code).toBeTruthy();
   await page.getByLabel('家长配对码').fill(code!);
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByRole('combobox').selectOption('lesson-13');
   const saved = page.waitForResponse(
@@ -365,7 +365,7 @@ test('HINT-VOICE-01: specific hint speaks, retries and replays without independe
   await expect(page.locator('.feedback')).toContainText('答对啦');
   expect(answers).toHaveLength(1);
   await page.getByRole('button', { name: '退出练习' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   const downloadPromise = page.waitForEvent('download');
   await openSection(page, '备份与恢复');

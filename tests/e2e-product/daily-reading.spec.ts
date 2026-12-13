@@ -324,7 +324,7 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await page.getByLabel('家长配对码').fill(code!);
   await page.getByRole('button', { name: '连接家庭' }).click();
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('声音与播放设置', { exact: true }).click();
   await page.getByRole('checkbox', { name: '自动朗读题目', exact: true }).click();
@@ -376,7 +376,7 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await expect(shortcut).not.toBeChecked();
   await page.reload();
   await expect(shortcut).not.toBeChecked();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('声音与播放设置', { exact: true }).click();
   await page.getByRole('checkbox', { name: '自动朗读题目', exact: true }).click();

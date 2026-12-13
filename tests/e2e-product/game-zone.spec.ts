@@ -15,7 +15,7 @@ async function pair(page: Page, url: string) {
   await expect(page.getByRole('button', { name: '拼音课堂', exact: true })).toBeVisible();
 }
 async function parent(page: Page) {
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
 }
 function python(directory: string, source: string) {
@@ -131,7 +131,10 @@ test('GAME-02: real parent settings, expiry, reload, offline pause and server re
   await openSection(page, '游戏时长与学习效果');
   await page.getByLabel('每次游戏最多分钟').fill('1');
   await page.getByLabel('每天游戏最多分钟').fill('2');
+  const overview = page.getByLabel('学习概览');
+  await expect(overview).toContainText('每次最多 15 分钟');
   await page.getByRole('button', { name: '保存游戏时长' }).click();
+  await expect(overview).toContainText('每次最多 1 分钟 · 每天最多 2 分钟');
   await expect(page.getByRole('status').filter({ hasText: '游戏时长已保存' })).toBeVisible();
   await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await openPlay(page);

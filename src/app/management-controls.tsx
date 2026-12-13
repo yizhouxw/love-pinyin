@@ -28,7 +28,7 @@ export function AdultConfirmDialog({
       }}
     >
       <span className="eyebrow">请家长接手</span>
-      <h2 id="adult-confirm-title">这里是家庭管理区</h2>
+      <h2 id="adult-confirm-title">进入家长设置</h2>
       <p>
         这里会显示学习记录，并提供设备配对、备份和删除操作。请把设备交给家长再继续。
         这一步只用于防止孩子误触，不会代替家长权限验证。

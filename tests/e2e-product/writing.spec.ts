@@ -118,7 +118,7 @@ test('WRITE-01: graphical grid questions are reached and stored through real les
   await page.getByRole('button', { name: '连接家庭' }).click();
   const reached: string[] = [];
   for (const lessonId of ['lesson-01', 'lesson-03', 'lesson-06']) {
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption(lessonId);
     const saved = page.waitForResponse(

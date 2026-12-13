@@ -45,13 +45,47 @@ test('UX-12: contextual settings and help stay near their tasks across pages', a
   await expect(page.locator('.writing-controls summary')).toHaveAccessibleName('播放设置');
   await capture('writing');
   await page.getByRole('button', { name: '返回首页', exact: false }).click();
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续', exact: true }).click();
   await capture('parent');
   await page.getByRole('button', { name: '返回首页', exact: true }).press('Enter');
   await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续', exact: true }).click();
   await page.getByRole('button', { name: '返回首页', exact: true }).press('Enter');
   await expect(page.getByRole('heading', { name: /接着学|今天学什么/ })).toBeVisible();
+});
+
+test('PARENT: game settings expand in place and stay within narrow screens', async ({
+  page,
+  appUrl,
+}) => {
+  await pairForHouseholdMaterial(page, appUrl);
+  await openPlay(page);
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
+  await page.getByRole('button', { name: '我是家长，继续' }).click();
+  const limits = page.getByText('游戏时长与学习效果', { exact: true });
+  await expect(limits).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const positions = () =>
+    page.locator('.parent-category').evaluateAll((headings) =>
+      headings.map((el) => {
+        const { x, y } = el.getBoundingClientRect();
+        return [Math.round(x + scrollX), Math.round(y + scrollY)];
+      }),
+    );
+  const before = await positions();
+  expect(new Set(before.map(([x]) => x)).size).toBe(3);
+  await limits.press('Enter');
+  await expect(page.getByLabel('每天游戏最多分钟')).toBeVisible();
+  expect(await positions()).toEqual(before);
+  const backup = page.getByText('备份与恢复', { exact: true });
+  await backup.click();
+  expect(await positions()).toEqual(before);
+  for (const width of [1100, 820, 390, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    if (width < 1000) expect(new Set((await positions()).map(([x]) => x)).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect(page.getByRole('button', { name: '保存', exact: true })).toBeInViewport();
+  }
 });

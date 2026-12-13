@@ -18,7 +18,7 @@ test('SPEC016 VERSION-01: local history opens on pairing and learning and return
   await expect(version).toBeFocused();
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
   await expect(version).toHaveCount(0);
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await version.click();
   await expect(dialog).toBeVisible();
@@ -49,7 +49,7 @@ test('SPEC016 UX01/08: optional pairing detail stays folded and invalid code giv
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭', exact: true }).click();
   await expect(page.getByRole('button', { name: '开始今天的练习' })).toBeVisible();
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续', exact: true }).click();
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });

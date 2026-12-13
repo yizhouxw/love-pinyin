@@ -24,7 +24,7 @@ const messages: Record<string, string> = {
   HOUSEHOLD_NOT_READY: '家庭档案尚未准备好。请在家庭电脑 重新生成配对码后连接。',
   PAIRING_REQUIRED: '此设备还未连接家庭。请重新打开首页并输入家长配对码。',
   SESSION_EXPIRED: '连接已过期。请重新打开首页并配对，再继续学习。',
-  PARENT_AUTH_REQUIRED: '这个操作需要家长权限。请在家庭电脑的家长管理中操作。',
+  PARENT_AUTH_REQUIRED: '这个操作需要家长权限。请在家庭电脑的家长设置中操作。',
   PARENT_LOCAL_REQUIRED: '请在运行爱拼音的家庭电脑上打开应用，再进行家长操作。',
   REVISION_CONFLICT: '其他设备已更新家庭记录。请重新连接刷新，再检查并重试刚才的操作。',
   BACKUP_TOO_LARGE: '备份文件超过 16 MiB。请选择由本应用导出的家庭 JSON 备份。',

@@ -20,7 +20,7 @@ for (const guidance of [false, true]) {
     const code = (await page.locator('.pair-code').innerText()).match(/[A-Z2-9]{8}/)![0];
     await page.getByLabel('家长配对码').fill(code);
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption('lesson-09');
     await page.getByRole('button', { name: '保存', exact: true }).click();

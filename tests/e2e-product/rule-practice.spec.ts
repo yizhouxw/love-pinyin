@@ -38,7 +38,7 @@ test('BANK-07: spoken rules, independent option audio, blend confirmation and re
     const wanted = curriculum.exercises.filter((q) => ids.includes(q.id));
     expect(wanted).toHaveLength(ids.length);
     const lessonId = wanted[0]!.lessonId;
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption(lessonId);
     const saved = page.waitForResponse(

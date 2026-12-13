@@ -42,7 +42,7 @@ test('BANK-06: whole syllables connect recorded tones to spelling across taught 
         Number(q.id.split('-').at(-1)) < 120,
     );
     expect(wanted).toHaveLength(focus.length * 2);
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption(knowledge.lessonId);
     const saved = page.waitForResponse(

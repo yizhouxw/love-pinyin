@@ -13,7 +13,7 @@ test('DEVICE-01: real paired devices show editable model, consumed code, connect
   await expect(page.getByLabel('家长配对码', { exact: true })).toHaveValue(/^[A-Z2-9]{8}$/);
   const parentCode = await page.getByLabel('家长配对码', { exact: true }).inputValue();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page
     .locator('.parent-section > summary')
@@ -91,7 +91,7 @@ test('DEVICE-01: real paired devices show editable model, consumed code, connect
       fullPage: true,
     });
     await page.reload();
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page
       .locator('.parent-section > summary')

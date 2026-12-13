@@ -139,7 +139,7 @@ export function LearningHome({
               setParentGateOpen(true);
             }}
           >
-            家长管理
+            家长设置
           </button>
         )}
       </header>
@@ -156,10 +156,8 @@ export function LearningHome({
           {parentOpen && (
             <section className="welcome parent-welcome">
               <div>
-                <h1>家长管理</h1>
-                <p>
-                  {boot.device?.label} · {boot.guest ? '临时学习设置' : '家庭学习设置'}
-                </p>
+                <h1>家长设置</h1>
+                <p>{boot.guest ? '访客模式' : boot.device?.label}</p>
               </div>
             </section>
           )}

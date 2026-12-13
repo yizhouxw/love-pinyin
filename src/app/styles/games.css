@@ -346,16 +346,30 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
+.parent-panel .game-stats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 8px;
+}
+.parent-panel .game-stats > span {
+  padding: 8px;
+  font-size: 0.875rem;
+}
 .game-settings {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 12px;
   max-width: 42rem;
+}
+.game-settings > :is(p, button) {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 .game-settings label {
   display: grid;
   gap: 0.5rem;
 }
 .game-settings input {
+  min-width: 0;
   width: 100%;
   min-height: 48px;
 }

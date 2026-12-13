@@ -41,7 +41,7 @@ test('BANK-05: final contrasts cover isolated vowels, spelling and nasal endings
         Number(q.id.split('-').at(-1)) < 100,
     );
     expect(wanted).toHaveLength(focus.length * 2);
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption(knowledge.lessonId);
     const saved = page.waitForResponse(

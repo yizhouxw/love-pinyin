@@ -432,14 +432,12 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
 }, info) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
-  const panel = page.locator('.parent-panel').filter({
-    has: page.getByRole('heading', { name: '学习与隐私设置', exact: true }),
-  });
+  const panel = page.getByRole('region', { name: '学习与隐私设置', exact: true });
   const advanced = panel.locator('.material-settings');
   const controls = panel.locator(
-    '.parent-settings-group > h3, .parent-settings-group > details > summary, .parent-settings-group > button, .version-trigger',
+    '.parent-settings-group > h2, .parent-settings-group > details > summary, .parent-settings-group > button, .version-trigger',
   );
   const labels = await controls.allTextContents();
   const expectedOrder = [

@@ -60,7 +60,7 @@ with connect() as db:
   await page.reload();
   await expect(page.getByText('第 2 / 6 关')).toBeVisible();
   await page.getByRole('button', { name: '退出练习' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await expect(page.getByText(/1 次临时练习记录/)).toBeVisible();
   await page.screenshot({ path: test.info().outputPath('guest-progress.png'), fullPage: true });
@@ -69,7 +69,7 @@ with connect() as db:
   await page.getByRole('button', { name: '应用到访客练习' }).click();
   await expect(page.getByText('当前练习：第 2 课')).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await expect(page.getByLabel('当前学习课', { exact: true })).toHaveValue('lesson-02');
   await expect(page.getByText(/1 次临时练习记录/)).toBeVisible();
@@ -81,7 +81,7 @@ with connect() as db:
   await expect(page.getByRole('button', { name: '访客体验' })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem('lp.guest.v1'))).toBeNull();
   await page.getByRole('button', { name: '访客体验' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await expect(page.getByText(/0 次临时练习记录/)).toBeVisible();
   await expect(page.getByLabel('当前学习课', { exact: true })).toHaveValue('lesson-01');
@@ -112,7 +112,7 @@ test('ACCESS-02: guest mode stays visible and local pairing management connects 
   await page.getByRole('button', { name: '访客体验' }).click();
   const banner = page.getByLabel('访客模式', { exact: true });
   await expect(banner).toContainText('访客体验 · 本次进度暂存');
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('连接其他设备', { exact: true }).click();
   const management = page.getByRole('region', { name: '配对码管理' });
@@ -140,7 +140,7 @@ test('ACCESS-02: guest mode stays visible and local pairing management connects 
   await expect(page.getByLabel('访客模式', { exact: true })).toHaveCount(0);
   expect(await page.evaluate(() => sessionStorage.getItem('lp.guest.v1'))).toBeNull();
   expect((await context.cookies()).some((cookie) => cookie.name === 'lp_session')).toBe(true);
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('连接其他设备', { exact: true }).click();
   await page.getByRole('button', { name: '生成配对码', exact: true }).click();
@@ -172,7 +172,7 @@ test('ACCESS-02: second local paired device can generate a code from parent mana
       (await (await child.request.get(new URL('/api/v1/bootstrap', child.url()).href)).json())
         .device.isParent,
     ).toBe(true);
-    await child.getByRole('button', { name: '家长管理' }).click();
+    await child.getByRole('button', { name: '家长设置' }).click();
     await child.getByRole('button', { name: '我是家长，继续' }).click();
     await child.getByText('连接其他设备', { exact: true }).click();
     await child.getByRole('button', { name: '生成配对码', exact: true }).click();

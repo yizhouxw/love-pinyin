@@ -53,7 +53,7 @@ test('READ-01: family interval is saved, bounded, restored and retained across o
   await page.getByLabel('家长配对码').fill(code);
   await page.getByRole('button', { name: '连接家庭' }).click();
   const open = async () => {
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await parentSound(page);
   };
@@ -118,14 +118,14 @@ test('READ-01: real consecutive audio observes the gap and stopping cancels the 
   expect((await events()).filter((e) => e.type === 'start')).toHaveLength(2);
   await expect(reader.locator('.daily-highlight')).toHaveCount(0);
   await page.getByRole('button', { name: '返回首页', exact: false }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await parentSound(page);
   await page.getByLabel('连播间隔（秒）').fill('0.1');
   await page.getByRole('button', { name: '保存间隔' }).click();
   await expect(page.getByText('当前间隔：0.1秒')).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await parentSound(page);
   await expect(page.getByLabel('连播间隔（秒）')).toHaveValue('0.1');
@@ -153,7 +153,7 @@ test('READ-05: real word syllables share one compact clip and word waits include
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await parentSound(page);
   await page.getByLabel('连播间隔（秒）').fill('3');
@@ -416,7 +416,7 @@ test('READ-06: a real learning device remembers its own gap without parent write
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await parentSound(page);
   await page.getByLabel('连播间隔（秒）').fill('2');
@@ -449,7 +449,7 @@ test('READ-06: a real learning device remembers its own gap without parent write
       (await (await learning.request.get(new URL('/api/v1/bootstrap', learning.url()).href)).json())
         .device.isParent,
     ).toBe(false);
-    await expect(learning.getByRole('button', { name: '家长管理' })).toHaveCount(0);
+    await expect(learning.getByRole('button', { name: '家长设置' })).toHaveCount(0);
     await learning.locator('#entry-daily-reading').click();
     const daily = learning.getByRole('region', { name: '拼音天天练', exact: true });
     await openSection(learning, '播放设置');

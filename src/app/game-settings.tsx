@@ -52,10 +52,7 @@ export function GameSettings({
   return (
     <details className="parent-section">
       <summary>游戏时长与学习效果</summary>
-      <p>
-        仅控制游戏乐园；课程学习和天天练可照常使用。家庭设备共享额度，切玩法或刷新不会重置；连续停止游戏
-        10 分钟后才算新的一次。
-      </p>
+      <p>同一家庭档案共享游戏时间，换游戏或刷新不会重置。休息 10 分钟后再玩算新的一次。</p>
       <form
         className="game-settings"
         onSubmit={(event) => {
@@ -76,7 +73,7 @@ export function GameSettings({
         }}
       >
         <label>
-          每次游戏最多（分钟）
+          每次上限（分钟）
           <input
             aria-label="每次游戏最多分钟"
             type="number"
@@ -92,7 +89,7 @@ export function GameSettings({
           />
         </label>
         <label>
-          每天游戏最多（分钟）
+          每天上限（分钟）
           <input
             aria-label="每天游戏最多分钟"
             type="number"
@@ -108,8 +105,9 @@ export function GameSettings({
           />
         </label>
         <p>
-          默认每次 15 分钟、每天 60 分钟。每次可设 1～60 分钟，每天可设 1～180
-          分钟。到时自动暂停，已答题保留；每日按北京时间零点更新。
+          每次可设 1～{gameCatalog.policy.sessionMaxMinutes} 分钟，每天可设 1～
+          {gameCatalog.policy.dailyMaxMinutes}{' '}
+          分钟。到时自动暂停并保留已答题，每天北京时间零点更新。
         </p>
         <button className="game-start" type="submit" disabled={disabled || busy || !valid}>
           保存游戏时长

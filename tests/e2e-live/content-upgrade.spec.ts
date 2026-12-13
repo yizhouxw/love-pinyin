@@ -20,7 +20,7 @@ test('DATA-01: legacy content backup restores through parent UI and continues le
   await choice.press('Enter');
   await expect(page.locator('.feedback')).toBeVisible();
   await page.getByRole('button', { name: '退出练习' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await expect(page.getByText(/· 1 次作答/)).toBeVisible();
   const reducedMotion = page.getByRole('checkbox', { name: '减少动态效果' });
@@ -86,7 +86,7 @@ test('DATA-01: legacy content backup restores through parent UI and continues le
   await expect(reducedMotion).toHaveCount(0);
   await expect(page.getByText(/· 1 次作答/)).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await expect(page.getByText(/· 1 次作答/)).toBeVisible();
   await page.getByText('备份与恢复', { exact: true }).click();

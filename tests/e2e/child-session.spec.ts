@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function enterParentArea(page: import('@playwright/test').Page) {
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   for (const section of ['详细学习记录', '已连接设备', '备份与恢复', '删除与重置'])
     await openSection(page, section);
@@ -653,12 +653,12 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
 
   await expect(page.locator('.lesson-tile').first()).toContainText('已掌握');
   await expect(page.getByText('到期复习 · 1 项')).toBeVisible();
-  await page.getByRole('button', { name: '家长管理' }).click();
-  const adultDialog = page.getByRole('dialog', { name: '这里是家庭管理区' });
+  await page.getByRole('button', { name: '家长设置' }).click();
+  const adultDialog = page.getByRole('dialog', { name: '进入家长设置' });
   await expect(adultDialog).toContainText('请把设备交给家长再继续');
   await page.getByRole('button', { name: '返回孩子学习' }).click();
   await expect(adultDialog).not.toBeVisible();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   const adultConfirm = page.getByRole('button', { name: '我是家长，继续' });
   if (isMobile) await adultConfirm.tap();
   else await adultConfirm.press('Enter');
@@ -1110,6 +1110,9 @@ test('家长校时后可明确保留待校时练习为不计分记录', async ({
   await expect(
     page.getByText('系统时间已恢复。请决定如何处理待校时练习；保留的记录始终不计入掌握度。'),
   ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    page.viewportSize()?.width,
+  );
   await expect(page.getByRole('button', { name: '保留为不计分练习' })).toBeDisabled();
   await page.getByLabel('确认处理待校时练习').fill('保留为不计分练习');
   await page.getByRole('button', { name: '保留为不计分练习' }).click();

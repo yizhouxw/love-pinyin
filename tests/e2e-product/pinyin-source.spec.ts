@@ -103,7 +103,7 @@ test('SOURCE-01: actual selected audio decodes, plays and completes a local list
   }
   await expect(page.getByLabel('本次练习小结')).toContainText('独立答对：6 题');
   await page.getByRole('button', { name: '返回首页' }).click();
-  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '家长设置' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await openSection(page, '音频状态');
   await expect(page.getByLabel('学习音频准备状态')).toContainText(

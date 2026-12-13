@@ -22,7 +22,7 @@ test('UX-14: family learning and management screens fit a desktop window', async
     }
   }
   await measure('home');
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await measure('parent');
   await page.getByRole('button', { name: '返回首页' }).click();

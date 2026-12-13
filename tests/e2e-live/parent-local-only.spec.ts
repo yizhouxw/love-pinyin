@@ -10,7 +10,7 @@ test('ACCESS-03: non-127 host cannot open parent management even with an existin
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await expect(page.getByRole('button', { name: '家长管理' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '家长设置' })).toBeVisible();
   const remoteUrl = appUrl.replace('127.0.0.1', 'localhost');
   const remoteContext = await browser.newContext();
   try {
@@ -28,7 +28,7 @@ test('ACCESS-03: non-127 host cannot open parent management even with an existin
       (await (await remote.request.get(new URL('/api/v1/bootstrap', remote.url()).href)).json())
         .device.isParent,
     ).toBe(false);
-    await expect(remote.getByRole('button', { name: '家长管理' })).toHaveCount(0);
+    await expect(remote.getByRole('button', { name: '家长设置' })).toHaveCount(0);
     await expect(remote.getByRole('dialog')).toHaveCount(0);
     await expect(remote.getByRole('region', { name: '配对码管理' })).toHaveCount(0);
     expect((await remote.request.get(remoteUrl + '/api/v1/devices')).status()).toBe(403);
@@ -45,7 +45,7 @@ test('ACCESS-03: non-127 host cannot open parent management even with an existin
     await expect(remote.getByRole('button', { name: '在本机生成家长配对码' })).toHaveCount(0);
     await remote.getByRole('button', { name: '访客体验' }).click();
     await expect(remote.getByLabel('访客模式', { exact: true })).toBeVisible();
-    await expect(remote.getByRole('button', { name: '家长管理' })).toHaveCount(0);
+    await expect(remote.getByRole('button', { name: '家长设置' })).toHaveCount(0);
     await remote.getByRole('button', { name: '清除并退出访客' }).click();
     await expect(remote.getByRole('button', { name: '连接家庭', exact: true })).toBeVisible();
   } finally {

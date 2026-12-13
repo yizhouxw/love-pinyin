@@ -34,7 +34,7 @@ test('BANK-04: real course rotation reaches b, q and sh syllable listening with 
         Number(q.id.split('-').at(-1)) < 80,
     );
     expect(wanted).toHaveLength(2);
-    await page.getByRole('button', { name: '家长管理' }).click();
+    await page.getByRole('button', { name: '家长设置' }).click();
     await page.getByRole('button', { name: '我是家长，继续' }).click();
     await page.getByRole('combobox').selectOption(knowledge.lessonId);
     const saved = page.waitForResponse(
@@ -114,7 +114,7 @@ test('BANK-04: real course rotation reaches b, q and sh syllable listening with 
         try {
           await pendingProgress;
           expect(result.breakRequired).toBe(false);
-          await page.getByRole('button', { name: '家长管理' }).click();
+          await page.getByRole('button', { name: '家长设置' }).click();
           await page.getByRole('button', { name: '我是家长，继续' }).click();
           await expect(page.getByRole('combobox')).toBeDisabled();
           await expect(page.getByRole('button', { name: '保存', exact: true })).toBeDisabled();

@@ -1,3 +1,4 @@
+import { gameCatalog } from '../domain/games';
 import { FamilyDataSettings } from './family-data-settings';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
@@ -47,20 +48,8 @@ export function ParentPanel({
   );
   const selectedLessonChoice = lessonChoice || (savedLessonExists ? progress.selectedLessonId : '');
   return (
-    <section className="parent-panel">
-      <h2>学习与隐私设置</h2>
-      <section className="parent-overview" aria-label="学习概览">
-        <p>
-          已完成 {progress.completedSessions} 轮练习 · {progress.attemptCount ?? 0} 次作答
-        </p>
-        <p>
-          {(progress.reviewRecommendations?.length ?? 0) > 0
-            ? `待复习：${progress.reviewRecommendations?.map((item) => item.symbol).join('、')}。回到学习页可开始复习。`
-            : '暂时没有到期复习，按当前课程继续学习即可。'}
-        </p>
-      </section>
-      <div className="parent-settings-group">
-        <h3 className="parent-category">学习与体验</h3>
+    <section className="parent-panel family-settings" aria-label="学习与隐私设置">
+      <div className="parent-summary">
         <div className="parent-setting">
           <div>
             <strong>当前课程</strong>
@@ -104,6 +93,27 @@ export function ParentPanel({
             </button>
           </div>
         </div>
+        <section className="parent-overview" aria-label="学习概览">
+          <p>
+            已完成 {progress.completedSessions} 轮练习 · {progress.attemptCount ?? 0} 次作答
+          </p>
+          {playPinyin ? (
+            <p>
+              每次最多 {progress.settings.gameSessionMinutes ?? gameCatalog.policy.sessionMinutes}{' '}
+              分钟 · 每天最多{' '}
+              {progress.settings.gameDailyMinutes ?? gameCatalog.policy.dailyMinutes} 分钟
+            </p>
+          ) : (
+            <p>
+              {(progress.reviewRecommendations?.length ?? 0) > 0
+                ? `待复习：${progress.reviewRecommendations?.map((item) => item.symbol).join('、')}。回到学习页可开始复习。`
+                : '暂时没有到期复习，按当前课程继续学习即可。'}
+            </p>
+          )}
+        </section>
+      </div>
+      <div className="parent-settings-group">
+        <h2 className="parent-category">学习与体验</h2>
         {playPinyin && (
           <Suspense>
             <GameSettings
@@ -233,7 +243,12 @@ export function ParentPanel({
           </div>
         )}
 
-        {isParent && <ModelSettings />}
+        {isParent && (
+          <details className="parent-section">
+            <summary>本地语音识别模型</summary>
+            <ModelSettings />
+          </details>
+        )}
       </div>
       <FamilyDataSettings
         boot={boot}
@@ -245,7 +260,7 @@ export function ParentPanel({
         advancedSettings={advancedSettings}
       />
       <div className="parent-settings-group">
-        <h3 className="parent-category">信息与记录</h3>
+        <h2 className="parent-category">信息与记录</h2>
         <details className="parent-section">
           <summary>详细学习记录</summary>
           <KnowledgeProgress curriculum={curriculum} progress={progress} />

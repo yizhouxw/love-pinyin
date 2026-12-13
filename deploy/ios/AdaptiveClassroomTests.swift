@@ -10,7 +10,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()
-        let parent = app.buttons["家长管理"]
+        let parent = app.buttons["家长设置"]
         XCTAssertTrue(parent.waitForExistence(timeout: 25))
         parent.tap()
         app.buttons["我是家长，继续"].tap()
@@ -108,7 +108,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         title.press(forDuration: 1.3)
         XCTAssertFalse(app.menuItems.firstMatch.exists)
         XCTAssertFalse(app.buttons.matching(NSPredicate(format: "label IN %@", ["复制", "Copy", "查询", "Look Up"])).firstMatch.exists)
-        let parent = app.buttons["家长管理"]
+        let parent = app.buttons["家长设置"]
         parent.tap()
         XCTAssertTrue(app.buttons["我是家长，继续"].waitForExistence(timeout: 10))
     }
@@ -153,7 +153,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "开始今天的练习")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 25), app.debugDescription)
         let destinations = ["拼音天天练", "拼音课堂", "词语练习", "课文背诵", "诗词积累"]
-        for label in destinations + ["家长管理"] {
+        for label in destinations + ["家长设置"] {
             let entry = app.buttons[label]
             XCTAssertTrue(entry.isHittable, app.debugDescription)
             assertTouchTarget(entry, within: app)
@@ -197,7 +197,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
         app.launch()
 
-        let parent = app.buttons["家长管理"]
+        let parent = app.buttons["家长设置"]
         XCTAssertTrue(parent.waitForExistence(timeout: 25), app.debugDescription)
         parent.tap()
         let confirm = app.buttons["我是家长，继续"]
@@ -247,7 +247,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         if seeded { app.launchEnvironment["LP_UI_TEST_RECOGNITION_SEEDED"] = "1" }
         app.launch()
 
-        let parent = app.buttons["家长管理"]
+        let parent = app.buttons["家长设置"]
         XCTAssertTrue(parent.waitForExistence(timeout: 25), app.debugDescription)
         parent.tap()
         let confirm = app.buttons["我是家长，继续"]
@@ -607,7 +607,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         addScreenshot("重启恢复第二题")
 
         app.buttons["退出练习"].tap()
-        let parent = app.buttons["家长管理"]
+        let parent = app.buttons["家长设置"]
         XCTAssertTrue(parent.waitForExistence(timeout: 12))
         parent.tap()
         let confirm = app.buttons["我是家长，继续"]

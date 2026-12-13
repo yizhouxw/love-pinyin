@@ -134,7 +134,7 @@ test('UX-03 family learning controls across phone, landscape and desktop', async
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await check('writing', '.writing-step-toggle,.writing-controls[aria-label="笔顺播放"] > button');
   await home.click();
-  await page.getByRole('button', { name: '家长管理', exact: true }).click();
+  await page.getByRole('button', { name: '家长设置', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await check('parent', 'main button.quiet:visible');
 });

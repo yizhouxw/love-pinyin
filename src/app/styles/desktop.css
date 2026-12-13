@@ -381,64 +381,6 @@
       padding-block: 0;
     }
 
-    .parent-panel {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      align-items: start;
-      column-gap: 16px;
-      padding: 12px;
-      margin: 0;
-    }
-
-    .parent-panel > * {
-      margin-block: 4px;
-    }
-
-    .parent-panel > :is(h2, .parent-overview) {
-      grid-column: 1 / -1;
-    }
-
-    .parent-panel .parent-overview {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 6px 12px;
-    }
-
-    .parent-overview p,
-    .parent-panel .parent-category {
-      margin-block: 4px;
-    }
-
-    .parent-settings-group {
-      display: block;
-      min-width: 0;
-    }
-
-    .parent-settings-group > :is(.parent-setting, .parent-section) {
-      padding: 4px 8px;
-      margin-block: 4px;
-    }
-
-    .parent-settings-group:has(details[open]) {
-      grid-column: 1 / -1;
-    }
-
-    .home-page .parent-welcome {
-      padding: 4px 0;
-    }
-
-    .parent-welcome > div {
-      display: flex;
-      align-items: baseline;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .parent-welcome :is(h1, p) {
-      margin: 0;
-    }
-
     .word-heading + .picture-navigation {
       margin-block: 0;
     }
