@@ -7,6 +7,7 @@ import { isMacApp } from './mac-app';
 
 // One short-lease owner per game document, including tabs sharing the same cookies.
 let gamePage: string | undefined;
+let gameSequence = 0;
 let macConnection: Promise<void> | undefined;
 
 async function connectMacApp(): Promise<void> {
@@ -57,6 +58,9 @@ export async function householdApi(path: string, options: RequestInit = {}): Pro
       byte.toString(16).padStart(2, '0'),
     ).join('');
     headers.set('X-LP-Game-Page', gamePage);
+    // A cancelled heartbeat can still reach the server after a newer pause.
+    if (path === '/games/heartbeat' || path === '/games/pause')
+      headers.set('X-LP-Game-Sequence', String(++gameSequence));
   }
   if (path === '/sessions/current') headers.set('X-LP-Product', playPinyin ? 'play' : 'learn');
   headers.set('X-LP-Device-Model', encodeURIComponent(suggestedDeviceModel()));

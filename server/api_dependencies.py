@@ -133,6 +133,11 @@ def mutable(
     page = request.headers.get("x-lp-game-page")
     if page and len(page) == 32 and all(ch in "0123456789abcdef" for ch in page):
         device["game_page"] = page
+        sequence = request.headers.get("x-lp-game-sequence")
+        if sequence is not None:
+            if len(sequence) > 16 or not sequence.isascii() or not sequence.isdecimal():
+                raise HTTPException(422, detail={"code": "GAME_ACTION_INVALID"})
+            device["game_sequence"] = int(sequence)
     _observe_clock(device)
     return device
 

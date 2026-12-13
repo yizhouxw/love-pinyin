@@ -247,6 +247,36 @@ def test_guest_clock_survives_request_restore_and_never_touches_family(paired_cl
     assert paired_client.get("/api/v1/profiles/export").json()["profile"] == before
 
 
+def test_guest_start_screen_and_settings_do_not_spend_the_allowance(monkeypatch):
+    from server.guest import GuestOperation, execute
+
+    now = frozen(monkeypatch)
+    snapshot = None
+
+    def guest(path, method="POST", body=None):
+        nonlocal snapshot
+        result = execute(GuestOperation(path=path, method=method, body=body or {}, state=snapshot))
+        snapshot = result["state"]
+        return result["result"]
+
+    session = guest("/sessions", body={"gameId": "shape"})
+    now[0] += 5  # Creation response in flight. The child hasn't pressed start.
+    assert guest("/games/pause")["dailySeconds"] == 0
+    assert guest("/games/heartbeat")["leaseSeconds"] == 12
+    now[0] += 4
+    assert guest("/games/pause")["sessionSeconds"] == 4
+    guest(
+        f"/sessions/{session['id']}/game-settings",
+        "PATCH",
+        {"difficulty": "steady", "speed": "fast"},
+    )
+    now[0] += 3
+    paused = guest("/games", "GET")["clock"]
+    assert paused["dailySeconds"] == paused["sessionSeconds"] == 4
+    assert paused["leaseSeconds"] == 0
+    assert guest("/games/heartbeat")["sessionSeconds"] == 4
+
+
 def test_game_migration_failure_is_atomic(paired_client):
     with storage.transaction() as db:
         db.execute("ALTER TABLE sessions DROP COLUMN game_id")
@@ -400,3 +430,44 @@ def test_pause_only_releases_the_calling_game_page(paired_client, monkeypatch):
     assert post("a", "games/heartbeat")["sessionSeconds"] == 5
     now[0] += 20
     assert post("b", "games/pause")["sessionSeconds"] == 17
+
+
+def test_delayed_game_clock_writes_cannot_override_newer_page_actions(paired_client, monkeypatch):
+    client = paired_client
+    now = frozen(monkeypatch)
+
+    def send(action, sequence, page="a"):
+        response = client.post(
+            "/api/v1/games/" + action,
+            headers={
+                "X-LP-CSRF": client.cookies.get("lp_csrf"),
+                "X-LP-Game-Page": page * 32,
+                "X-LP-Game-Sequence": str(sequence),
+            },
+        )
+        assert response.status_code == 200
+        return response.json()
+
+    send("heartbeat", 1)
+    now[0] += 4
+    assert send("pause", 3)["leaseSeconds"] == 0
+    now[0] += 1
+    # The cancelled second request acquires the write lock after the pause.
+    assert send("heartbeat", 2)["leaseSeconds"] == 0
+    now[0] += 5
+    assert send("heartbeat", 4)["sessionSeconds"] == 4
+    now[0] += 2
+    assert send("pause", 3)["leaseSeconds"] == 10
+    assert send("heartbeat", 4)["leaseSeconds"] == 10  # Replay cannot extend the grant.
+    assert send("heartbeat", 1, "b")["leaseSeconds"] == 12
+    assert send("pause", 5)["leaseSeconds"] == 12
+    snapshot = client.get("/api/v1/profiles/export").json()["profile"]["gameState"]
+    assert set(snapshot) == set(empty_clock())
+    now[0] += 3
+    assert send("pause", 2, "b")["dailySeconds"] == 9
+    now[0] += 20
+    # A legacy write prunes both expired page counters without changing the total.
+    assert request(client, "/games/pause").json()["dailySeconds"] == 9
+    with storage.connect() as db:
+        saved = json.loads(db.execute("SELECT game_state_json FROM household").fetchone()[0])
+    assert "pageSequences" not in saved

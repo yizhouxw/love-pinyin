@@ -7,20 +7,36 @@ from datetime import timedelta
 from fastapi import HTTPException
 
 from server import storage
-from server.game_policy import GAMES, allowance, settle, transition
+from server.game_policy import GAMES, POLICY, allowance, settle, transition
+
+SEQUENCE_TTL = POLICY["leaseSeconds"] + POLICY["requestTimeoutSeconds"]
 
 
 def game_budget(db, device: dict, action: str) -> dict:
     if action == "prepare":
         action = "status" if device.get("game_page") else "heartbeat"
     owner = hashlib.sha256(f"{device['id']}:{device.get('game_page', '')}".encode()).hexdigest()
-    return clock_status(db, device["household_id"], action, owner)
+    return clock_status(db, device["household_id"], action, owner, device.get("game_sequence"))
 
 
-def clock_status(db, household_id: str, action: str = "status", owner: str = "legacy") -> dict:
+def clock_status(
+    db,
+    household_id: str,
+    action: str = "status",
+    owner: str = "legacy",
+    sequence: int | None = None,
+) -> dict:
     row = db.execute("SELECT * FROM household WHERE id=?", (household_id,)).fetchone()
     old = json.loads(row["game_state_json"])
     now = storage.now_utc().timestamp()
+    sequences = {key: item for key, item in old.get("pageSequences", {}).items() if item[1] > now}
+    if action != "status" and sequence is not None:
+        # Even after a pause removes the lease, remember its order long enough
+        # to ignore a cancelled heartbeat queued behind it for the write lock.
+        if owner in sequences and sequence <= sequences[owner][0]:
+            action = "status"
+        else:
+            sequences[owner] = [sequence, now + SEQUENCE_TTL]
     state, status = transition(
         old,
         now,
@@ -45,6 +61,10 @@ def clock_status(db, household_id: str, action: str = "status", owner: str = "le
             state["pages"] = pages
         else:
             state.pop("pages", None)
+        if sequences:
+            state["pageSequences"] = sequences
+        else:
+            state.pop("pageSequences", None)
     if action != "status" and state != old:
         db.execute(
             "UPDATE household SET game_state_json=?,revision=revision+1 WHERE id=?",

@@ -121,7 +121,15 @@ def execute(operation: GuestOperation) -> dict:
                     ),
                 )
             row = db.execute("SELECT * FROM household").fetchone()
-        device = {**dict(row), "household_id": household_id, "id": "guest", "is_parent": 1}
+        # Each isolated guest snapshot already belongs to one game tab. Like a
+        # paired page, it must explicitly start play before using its allowance.
+        device = {
+            **dict(row),
+            "household_id": household_id,
+            "id": "guest",
+            "is_parent": 1,
+            "game_page": "guest",
+        }
         result = dispatch(operation, device)
         state = profiles.export_profile(device)
         if len(json.dumps(state, ensure_ascii=False).encode()) > MAX_BYTES - 4096:
