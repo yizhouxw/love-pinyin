@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "engine": "mlx-audio",
   "engineVersion": "0.5.8",
   "model": "Qwen3-TTS-12Hz-1.7B-CustomVoice",
@@ -11,13 +11,13 @@
   "precision": "bf16",
   "speaker": "Serena",
   "language": "Chinese",
-  "instruct": "用清晰、自然、温和的普通话说话，像老师带一年级小朋友做练习，语速适中。",
+  "instruct": "请用成年女教师平稳、端正的普通话本色朗读，音区适中，咬字清晰，句间自然停顿。全程保持同一个人的音色和语气，按原文读一次。",
   "seed": 42,
   "generation": {
-    "temperature": 0.7,
+    "temperature": 0.35,
     "max_tokens": 512,
-    "top_k": 50,
-    "top_p": 1.0,
+    "top_k": 20,
+    "top_p": 0.85,
     "repetition_penalty": 1.05
   },
   "files": {

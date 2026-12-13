@@ -37,8 +37,44 @@ def pitch_period(frame: list[float], rate: int) -> float | None:
     return None
 
 
+def smooth_vowel(samples, marks, rate, target, output):
+    """Average phase-aligned central periods and preserve the local RMS envelope."""
+    period = round(rate / target)
+    central = len(marks) // 2
+    cycles = []
+    for index in range(max(0, central - 2), min(central + 3, len(marks) - 1)):
+        left, right = marks[index : index + 2]
+        cycle = []
+        for phase in range(period):
+            position = left + phase * (right - left) / period
+            offset = int(position)
+            fraction = position - offset
+            cycle.append(samples[offset] * (1 - fraction) + samples[offset + 1] * fraction)
+        cycles.append(cycle)
+    grain = [sum(values) / len(cycles) for values in zip(*cycles, strict=True)]
+    mean = sum(grain) / period
+    grain = [value - mean for value in grain]
+    rms = math.sqrt(sum(value * value for value in grain) / period)
+    if rms < 1e-6:
+        raise ValueError("Cannot derive a stable vowel from silent periods")
+    start, end = marks[0], marks[-1]
+    half = rate // 100
+    energies = [0.0]
+    for value in samples:
+        energies.append(energies[-1] + value * value)
+    for i in range(start, end):
+        left, right = max(0, i - half), min(len(samples), i + half)
+        gain = math.sqrt((energies[right] - energies[left]) / (right - left)) / rms
+        phase = ((i - start) * target / rate % 1) * period
+        a = int(phase)
+        fraction = phase - a
+        value = grain[a] * (1 - fraction) + grain[(a + 1) % period] * fraction
+        blend = min(1, (i - start) / half, (end - i) / half)
+        output[i] = (1 - blend) * samples[i] + blend * gain * value
+
+
 def level_tone(
-    samples: list[float], rate: int, target: float, *, steady_nucleus: bool = False
+    samples: list[float], rate: int, target: float, *, smooth_nucleus: bool = False
 ) -> tuple[list[float], dict]:
     """Pitch-synchronous overlap-add with a constant synthesis period."""
     hop, half = rate // 200, rate // 50
@@ -88,6 +124,10 @@ def level_tone(
             left = max(marks[-1] + 1, round(predicted - radius))
             right = min(len(samples), round(predicted + radius) + 1)
             marks.append(max(range(left, right), key=samples.__getitem__))
+        if smooth_nucleus:
+            smooth_vowel(samples, marks, rate, target, output)
+            processed += marks[-1] - marks[0]
+            continue
         mixed = [0.0] * len(samples)
         weights = [0.0] * len(samples)
         cursor = float(marks[0])
@@ -96,10 +136,6 @@ def level_tone(
             nearest = min(
                 range(max(0, at - 1), min(len(marks), at + 1)), key=lambda n: abs(marks[n] - cursor)
             )
-            if steady_nucleus:
-                # ce4 has a very short breathy vowel. Reuse its central grain to
-                # avoid unrelated noise phases on consecutive synthesis pulses.
-                nearest = len(marks) // 2
             origin = marks[nearest]
             neighbors = [
                 marks[n + 1] - marks[n]
@@ -145,7 +181,7 @@ def prepare(assets: list[dict], workspace: Path) -> dict:
         if rate != recipe["sampleRate"]:
             raise ValueError("First-tone sample rate mismatch")
         leveled, metrics = level_tone(
-            samples, rate, recipe["targetHz"], steady_nucleus=recipe.get("steadyNucleus", False)
+            samples, rate, recipe["targetHz"], smooth_nucleus=recipe.get("smoothNucleus", False)
         )
         candidate = workspace / "first-tone.wav"
         with wave.open(str(candidate), "wb") as audio:

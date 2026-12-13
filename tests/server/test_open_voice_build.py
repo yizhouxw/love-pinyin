@@ -104,10 +104,12 @@ def test_qwen_adapter_passes_chinese_style_and_rejects_truncated_speech(tmp_path
     calls = []
     seed_calls = []
     tokens = [10]
+    sample_counts = [1600]
 
     def generated(**kwargs):
         calls.append(kwargs)
-        yield SimpleNamespace(audio=np.ones(1600) * 0.1, sample_rate=24000, token_count=tokens[0])
+        count = sample_counts.pop(0) if len(sample_counts) > 1 else sample_counts[0]
+        yield SimpleNamespace(audio=np.ones(count) * 0.1, sample_rate=24000, token_count=tokens[0])
 
     monkeypatch.setitem(
         sys.modules,
@@ -138,13 +140,20 @@ def test_qwen_adapter_passes_chinese_style_and_rejects_truncated_speech(tmp_path
         "speaker": "Serena",
         "language": "Chinese",
         "instruct": "清晰自然。",
-        "max_tokens": 512,
+        "max_tokens": 81,
         "temperature": 0.7,
     }
     assert os.environ["HF_HUB_OFFLINE"] == "1"
     assert os.environ["TRANSFORMERS_OFFLINE"] == "1"
     synthesize("点一下开始。")
     assert seed_calls[0] == seed_calls[1]
+    sample_counts[:] = [24000 * 18, 1600]
+    previous = len(calls)
+    samples, _ = synthesize("我")
+    assert len(calls) == previous + 2
+    assert samples.size == 1600
+    assert seed_calls[-1] != seed_calls[-2]
+    assert calls[-1]["speaker"] == calls[-2]["speaker"] == "Serena"
     tokens[0] = 512
     with pytest.raises(ValueError, match="truncated"):
         synthesize("点一下开始。")
@@ -160,3 +169,13 @@ def test_sentence_voice_profile_does_not_reuse_generic_same_text_audio(tmp_path,
     assert len(calls) == 2
     assert files["ui-one"] == files["ui-two"]
     assert files["daily-sentence-example"] != files["ui-one"]
+
+
+def test_fixed_voice_screens_sustained_high_register_within_a_sentence():
+    rate = 24000
+    time = np.arange(rate * 2) / rate
+    normal = np.sin(2 * np.pi * 220 * time) * 0.2
+    high = np.sin(2 * np.pi * 410 * time) * 0.2
+    assert not voice.high_register(normal, rate)
+    assert not voice.high_register(np.concatenate([normal, high[: rate // 10], normal]), rate)
+    assert voice.high_register(np.concatenate([normal, high, normal]), rate)

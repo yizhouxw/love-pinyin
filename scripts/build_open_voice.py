@@ -16,6 +16,41 @@ ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "content" / "voice-build.json"
 
 
+def high_register(samples: np.ndarray, rate: int) -> bool:
+    """Screen sustained register outliers in this fixed adult voice, allowing Mandarin tones."""
+    width = rate * 40 // 1000
+    hop = rate // 100
+    if len(samples) < width:
+        return False
+    frames = np.lib.stride_tricks.sliding_window_view(samples, width)[::hop]
+    centered = frames - frames.mean(axis=1, keepdims=True)
+    rms = np.sqrt((centered**2).mean(axis=1))
+    windowed = centered * np.hanning(width)
+    spectrum = np.fft.rfft(windowed, n=2 * width)
+    ac = np.fft.irfft(abs(spectrum) ** 2, n=2 * width)
+    ac /= np.maximum(ac[:, :1], 1e-12)
+    low, high = rate // 530, rate // 95
+    peaks = ac[:, low : high + 1]
+    peaks = np.where(
+        (peaks > ac[:, low - 1 : high]) & (peaks >= ac[:, low + 1 : high + 2]), peaks, 0
+    )
+    strength = peaks.max(axis=1)
+    voiced = (strength > 0.60) & (rms > max(0.004, 0.06 * rms.max()))
+    if voiced.sum() < 20:
+        return False
+    hz = rate / (low + np.argmax(peaks >= strength[:, None] * 0.95, axis=1))
+    median = np.median(hz[voiced])
+    if median > 380 or (len(samples) >= 1.8 * rate and median > 330):
+        return True
+    # Compare voiced portions of 1.2-second windows across the same utterance.
+    registers = [
+        np.median(hz[i : i + 120][voiced[i : i + 120]])
+        for i in range(0, len(hz) - 119, 30)
+        if voiced[i : i + 120].sum() >= 60
+    ]
+    return bool(registers and min(registers) < 255 and max(registers) > 365)
+
+
 def create_engine(model: Path, config: dict):
     # Local paths plus offline flags prevent implicit tokenizer/model downloads.
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -27,27 +62,38 @@ def create_engine(model: Path, config: dict):
 
     def synthesize(text: str):
         seed = (config["seed"] + int(learning_audio.text_digest(text)[:8], 16)) % (2**32)
-        mx.random.seed(seed)
-        chunks = list(
-            tts.generate_custom_voice(
-                text=text,
-                speaker=config["speaker"],
-                language=config["language"],
-                instruct=config["instruct"],
-                **config["generation"],
+        # A short prompt can occasionally produce many seconds of unrelated speech.
+        # Retry with deterministic seeds before any sample reaches the asset cache.
+        max_seconds = max(2.4, len(text.strip()) * 0.78 + 1.65)
+        token_limit = min(config["generation"]["max_tokens"], int(max_seconds * 12.5) + 2)
+        for attempt in range(5):
+            generation = {**config["generation"], "max_tokens": token_limit}
+            if attempt:
+                # A nearly greedy decode can loop on short Chinese prompts.
+                generation["temperature"] = max(generation["temperature"], 0.7)
+                generation["top_k"] = 50
+                generation["top_p"] = 1.0
+            mx.random.seed((seed + attempt) % (2**32))
+            chunks = list(
+                tts.generate_custom_voice(
+                    text=text,
+                    speaker=config["speaker"],
+                    language=config["language"],
+                    instruct=config["instruct"],
+                    **generation,
+                )
             )
-        )
-        if (
-            not chunks
-            or sum(chunk.token_count for chunk in chunks) >= config["generation"]["max_tokens"]
-        ):
-            raise ValueError("Empty/truncated synthesized speech")
-        rates = {chunk.sample_rate for chunk in chunks}
-        if len(rates) != 1:
-            raise ValueError("Inconsistent synthesized sample rates")
-        samples = np.concatenate([np.asarray(chunk.audio) for chunk in chunks])
-        mx.clear_cache()
-        return samples, rates.pop()
+            mx.clear_cache()
+            if not chunks or sum(c.token_count for c in chunks) >= token_limit:
+                continue
+            rates = {chunk.sample_rate for chunk in chunks}
+            if len(rates) != 1:
+                raise ValueError("Inconsistent synthesized sample rates")
+            rate = rates.pop()
+            samples = np.concatenate([np.asarray(chunk.audio) for chunk in chunks])
+            if len(samples) <= rate * max_seconds and not high_register(samples, rate):
+                return samples, rate
+        raise ValueError("Empty/truncated, overlong or out-of-register synthesized speech")
 
     return synthesize
 

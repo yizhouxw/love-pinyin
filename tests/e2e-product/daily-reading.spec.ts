@@ -1,3 +1,4 @@
+import { pairForHouseholdMaterial, useHouseholdMaterial } from '../support/household-material';
 import { selectDailyMaterial } from '../support/daily-material';
 import { openSection } from '../support/interaction';
 import { mkdir, symlink } from 'node:fs/promises';
@@ -400,4 +401,23 @@ test('UX-04/05: practice keeps material choices and recording out of the main fl
   await expect(reader.getByRole('button', { name: '录下我的跟读' })).toBeVisible();
   await page.getByRole('button', { name: '换练习', exact: true }).click();
   await expect(page.getByRole('dialog', { name: '选择练习' })).toBeVisible();
+});
+
+test('DAILY-12D: the eighth clip in day seven plays the derived level-tone ze', async ({
+  page,
+  appUrl,
+}) => {
+  await observeReadingMedia(page);
+  await pairForHouseholdMaterial(page, appUrl);
+  await useHouseholdMaterial(page);
+  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await selectDailyMaterial(page, 7);
+  await page.getByRole('button', { name: /^读一读/ }).click();
+  const eighth = page.getByLabel('第7份本节内容').getByRole('button').nth(7);
+  await expect(eighth).toContainText('ze');
+  await eighth.click();
+  await expect(page.locator('.daily-target')).toHaveAccessibleName('ze');
+  await expect
+    .poll(() => playedReading(page, 'daily-audio'), { timeout: 20000 })
+    .toContain('daily-ze1');
 });

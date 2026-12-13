@@ -816,27 +816,23 @@
       ]
     },
     "daily-word-day-11-s6-i10": {
-      "sha256": "c296c51298737fadf8de4ba9a641fd3e276872a1136a6a6df0d9113aaf47ef42",
+      "sha256": "1ca1747a6d4404760afa793d04e8ef1ff1914423bf5e3528816c37a07125f98f",
       "textSha256": "354a3dcc116e0574e898d225f3100b61bc24925b10ae2698460c6616e40e385f",
       "timings": [
         {
           "start": 0.08,
-          "end": 0.24
+          "end": 0.32
         },
         {
-          "start": 0.24,
-          "end": 0.4
+          "start": 0.32,
+          "end": 0.48
         },
         {
-          "start": 0.4,
-          "end": 0.56
+          "start": 0.48,
+          "end": 0.72
         },
         {
-          "start": 0.56,
-          "end": 0.8
-        },
-        {
-          "start": 0.8,
+          "start": 0.72,
           "end": 0.96
         },
         {
@@ -853,15 +849,19 @@
         },
         {
           "start": 1.52,
-          "end": 1.68
+          "end": 1.76
         },
         {
-          "start": 1.68,
-          "end": 1.84
+          "start": 1.76,
+          "end": 1.92
         },
         {
-          "start": 1.84,
-          "end": 2.24
+          "start": 1.92,
+          "end": 2.16
+        },
+        {
+          "start": 2.16,
+          "end": 2.48
         }
       ]
     },
@@ -1046,32 +1046,32 @@
       ]
     },
     "daily-sentence-day-11-s6-i8": {
-      "sha256": "44f45e4bed7499d17a529cbae5eaec869179b5c042306c655685c194a3f0334d",
+      "sha256": "97427ed43a2440fc422a5b5100f1323223729749249c6bd9182d7664b1f18237",
       "textSha256": "0bab505a2fef7f2f8fcde45d1b2f6cf719e5c8063e81e90c54145997728ac1c2",
       "timings": [
         {
           "start": 0.08,
-          "end": 0.32
+          "end": 0.24
         },
         {
-          "start": 0.32,
-          "end": 0.56
+          "start": 0.24,
+          "end": 0.4
         },
         {
-          "start": 0.56,
-          "end": 1.04
+          "start": 0.4,
+          "end": 0.8
         },
         {
-          "start": 1.44,
+          "start": 1.12,
+          "end": 1.36
+        },
+        {
+          "start": 1.36,
+          "end": 1.52
+        },
+        {
+          "start": 1.52,
           "end": 1.76
-        },
-        {
-          "start": 1.76,
-          "end": 2.0
-        },
-        {
-          "start": 2.0,
-          "end": 2.32
         }
       ]
     },
