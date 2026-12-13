@@ -1,0 +1,1161 @@
+{
+  "schema": 1,
+  "childQualityEstablished": false,
+  "automaticFeedbackAllowed": false,
+  "blindSetOpened": false,
+  "machine": "Mac Studio M2 Ultra 64GB",
+  "devicesPerSpeaker": null,
+  "statFields": ["count", "n", "rate", "wilsonLow", "wilsonHigh", "speakerLow", "speakerHigh"],
+  "bootstrap": {
+    "seed": 18009,
+    "repetitions": 1000
+  },
+  "sameSpeakerAcrossSourcesVerified": false,
+  "base27": {
+    "config": {
+      "data": "7c529c495846e3ad114df0b70db6ef329ffd7e304e9537d45cfd3366a5b3f0df",
+      "dev": 250,
+      "device": "mps",
+      "epochs": 14,
+      "extraPerEpoch": 1500,
+      "parameters": 4585043,
+      "seed": 270013,
+      "selection": "186f70dc6cf541ce1bae9f0b786154cbdf7fb9e8d2005a7645f497a641a68b1d",
+      "torch": "2.8.0",
+      "train": 5566
+    },
+    "selected": {
+      "dev": 1.1123446693420411,
+      "epoch": 14,
+      "model": "4cc32f3b434d21f077ada9b2074827eecddd8067dc81823d782bbf9d2860a827",
+      "seconds": 195.2664738750318,
+      "training": 0.7998332415158844,
+      "uniqueCompositions": 20810
+    },
+    "digests": {
+      "config.json": "fb0c0c26ef02fa56d6749cffe8d8b9f621b5f4444823757a00e69ecafa125933",
+      "hashes.json": "6f4ede45fa949a9d1457bd0b3831bbcdf69a4bbdd23586578891be5f7ec12607",
+      "history.json": "fd4f395d455942e4080155a2fb9b7addca852be73f403c5bcdaaf172b09640a7",
+      "manifest.json": "a5638e19660b41ebc18d55909e7756e78b90b3b8133be636b3c290ead2558c05",
+      "pronunciation-rules.json": "f6213f92122edd7436fc5d96da15ba205f266cf25a5a0d4154ad4df92491d0a3",
+      "pronunciation-targets.json": "797f628b68479d83882c39b2cfbf10797c9fe4bc6b837eebcafa1605390df404",
+      "task27_adapt.py": "b09db3beeeeddd2434d9d0d062acec6f8492528b1ed2afa9b998061b8f452711",
+      "task27_boundaries.py": "2abacb77eb2c41ba83a7370c0ca0f1525adfb93ebcedd357f0e6d290d4199188",
+      "task27_evaluate.py": "dc8331899b8fab9a79218cce4e2899bd4d0a53565ab8a35463646763f8ffde3a",
+      "task27_features.py": "8d6cb23cae913f6cfda7244b8a458f4fc959a41ab9694b21fcd4ef9f2c584da2",
+      "task27_import.py": "3c59aeb2ce5dbcbf2b8b96269ffce4cfb98f7ceb80f480914161039a75292f84",
+      "task27_prompts.py": "c2aff6b4a35a2cab1db8f8d0f5145646fd502467532949b763b741bcdd162745",
+      "task27_source.py": "897755c45b0b0ab7e34fd285b82c86be2ecbd49a9f4e5e1dd34cc3d46fc5f0b0",
+      "task27_train.py": "6c3ae027ba7677e336a4376fc7c71c9d15c149362c61a49ca817f3c8c0da6a8f"
+    },
+    "boundaryInputs": {
+      "best.pt": "4cc32f3b434d21f077ada9b2074827eecddd8067dc81823d782bbf9d2860a827",
+      "lengths.json": "a263416f2f466b9ba845be824031937f0bff04b14202310ea1f4339ae89bf767",
+      "manifest.json": "4a5424e75eee700432feb1eba03a4f8d5d4c725d4119dae807f54a31d32dc32d",
+      "task27_boundaries.py": "2abacb77eb2c41ba83a7370c0ca0f1525adfb93ebcedd357f0e6d290d4199188"
+    },
+    "sequence": {
+      "edits": 3187,
+      "tokens": 8811,
+      "exact": 0,
+      "byType": {
+        "F:": [1126, 2937],
+        "I:": [1104, 2937],
+        "T:": [915, 2937]
+      },
+      "decisions": {
+        "queries": 250,
+        "speakerCount": 10,
+        "parents": null,
+        "matched": [0, 250, 0.0, 0.0, 0.015133, 0.0, 0.0],
+        "retry": [1, 250, 0.004, 0.000706, 0.022306, 0.0, 0.012],
+        "uncertain": [249, 250, 0.996, 0.977694, 0.999294, 0.988, 1.0]
+      },
+      "competition": {
+        "delete": {
+          "queries": 2921,
+          "winOrTie": [45, 250, 0.18, 0.137333, 0.232352, 0.084, 0.296]
+        },
+        "repeat": {
+          "queries": 2921,
+          "winOrTie": [4, 250, 0.016, 0.006239, 0.04041, 0.004, 0.036]
+        },
+        "swap": {
+          "queries": 2671,
+          "winOrTie": [6, 250, 0.024, 0.011045, 0.051362, 0.008, 0.044]
+        },
+        "tone": {
+          "queries": 8972,
+          "winOrTie": [236, 250, 0.944, 0.908209, 0.966352, 0.912, 0.968]
+        }
+      }
+    },
+    "ompal": {
+      "error-onset": {
+        "queries": 18,
+        "speakerCount": 4,
+        "parents": 16,
+        "matched": [0, 18, 0.0, 0.0, 0.175879, 0.0, 0.0],
+        "retry": [6, 18, 0.333333, 0.162788, 0.562505, 0.185185, 0.6],
+        "uncertain": [12, 18, 0.666667, 0.437495, 0.837212, 0.4, 0.814815]
+      },
+      "error-rime": {
+        "queries": 16,
+        "speakerCount": 4,
+        "parents": 14,
+        "matched": [0, 16, 0.0, 0.0, 0.193608, 0.0, 0.0],
+        "retry": [7, 16, 0.4375, 0.230987, 0.668214, 0.153846, 0.6],
+        "uncertain": [9, 16, 0.5625, 0.331786, 0.769013, 0.4, 0.846154]
+      },
+      "error-tone": {
+        "queries": 174,
+        "speakerCount": 8,
+        "parents": 125,
+        "matched": [13, 174, 0.074713, 0.044179, 0.123619, 0.026738, 0.117647],
+        "retry": [63, 174, 0.362069, 0.294351, 0.435745, 0.2891, 0.478873],
+        "uncertain": [98, 174, 0.563218, 0.488944, 0.634761, 0.44382, 0.651163]
+      },
+      "lessonNeighbor": {
+        "queries": 28115,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [174, 2239, 0.077713, 0.067333, 0.08954, 0.067358, 0.089385],
+        "retry": [1073, 2239, 0.479232, 0.458592, 0.499942, 0.448797, 0.515352],
+        "uncertain": [992, 2239, 0.443055, 0.422594, 0.463711, 0.400737, 0.479126]
+      },
+      "oneDifference": {
+        "queries": 2239,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [312, 2239, 0.139348, 0.12562, 0.154311, 0.12844, 0.148085],
+        "retry": [935, 2239, 0.417597, 0.397328, 0.438149, 0.388612, 0.452122],
+        "uncertain": [992, 2239, 0.443055, 0.422594, 0.463711, 0.400737, 0.479126]
+      },
+      "unanimous-correct": {
+        "queries": 2239,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [611, 2239, 0.27289, 0.25484, 0.291718, 0.231586, 0.318825],
+        "retry": [636, 2239, 0.284055, 0.265758, 0.303092, 0.269148, 0.300328],
+        "uncertain": [992, 2239, 0.443055, 0.422594, 0.463711, 0.400737, 0.479126]
+      },
+      "unanimous-correct/clean": {
+        "queries": 1534,
+        "speakerCount": 8,
+        "parents": 353,
+        "matched": [526, 1534, 0.342894, 0.319559, 0.367014, 0.308068, 0.378031],
+        "retry": [400, 1534, 0.260756, 0.239402, 0.283305, 0.232323, 0.279862],
+        "uncertain": [608, 1534, 0.396349, 0.37216, 0.421057, 0.365254, 0.437101]
+      },
+      "unanimous-correct/warn": {
+        "queries": 705,
+        "speakerCount": 8,
+        "parents": 301,
+        "matched": [85, 705, 0.120567, 0.098564, 0.146683, 0.085439, 0.158974],
+        "retry": [236, 705, 0.334752, 0.300896, 0.370399, 0.288732, 0.383875],
+        "uncertain": [384, 705, 0.544681, 0.507777, 0.5811, 0.4811, 0.586981]
+      },
+      "unanimous-error": {
+        "queries": 188,
+        "speakerCount": 8,
+        "parents": 131,
+        "matched": [13, 188, 0.069149, 0.040853, 0.1147, 0.02551, 0.108108],
+        "retry": [68, 188, 0.361702, 0.296422, 0.432521, 0.287671, 0.479592],
+        "uncertain": [107, 188, 0.569149, 0.497677, 0.637851, 0.452055, 0.646789]
+      },
+      "unanimous-error/clean": {
+        "queries": 6,
+        "speakerCount": 5,
+        "parents": 6,
+        "matched": [2, 6, 0.333333, 0.096771, 0.700007, 0.0, 0.8],
+        "retry": [1, 6, 0.166667, 0.030053, 0.563503, 0.0, 0.375],
+        "uncertain": [3, 6, 0.5, 0.187616, 0.812384, 0.166667, 0.833333]
+      },
+      "unanimous-error/warn": {
+        "queries": 182,
+        "speakerCount": 8,
+        "parents": 129,
+        "matched": [11, 182, 0.06044, 0.03408, 0.104971, 0.016667, 0.092233],
+        "retry": [67, 182, 0.368132, 0.301463, 0.440252, 0.291667, 0.5],
+        "uncertain": [104, 182, 0.571429, 0.498788, 0.641117, 0.448819, 0.647887]
+      },
+      "unknown": {
+        "queries": 1775,
+        "speakerCount": 8,
+        "parents": 367,
+        "matched": [134, 1775, 0.075493, 0.064099, 0.088721, 0.065848, 0.083969],
+        "retry": [586, 1775, 0.330141, 0.308651, 0.352364, 0.302927, 0.351114],
+        "uncertain": [1055, 1775, 0.594366, 0.571344, 0.616981, 0.576706, 0.616438]
+      },
+      "unknown/clean": {
+        "queries": 726,
+        "speakerCount": 8,
+        "parents": 327,
+        "matched": [82, 726, 0.112948, 0.091931, 0.138039, 0.091691, 0.132231],
+        "retry": [212, 726, 0.292011, 0.2601, 0.326111, 0.251689, 0.34058],
+        "uncertain": [432, 726, 0.595041, 0.558924, 0.630158, 0.543385, 0.640531]
+      },
+      "unknown/warn": {
+        "queries": 1049,
+        "speakerCount": 8,
+        "parents": 336,
+        "matched": [52, 1049, 0.049571, 0.038001, 0.064428, 0.04, 0.062201],
+        "retry": [374, 1049, 0.35653, 0.328117, 0.38599, 0.332283, 0.378463],
+        "uncertain": [623, 1049, 0.593899, 0.56389, 0.623223, 0.572711, 0.614865]
+      }
+    },
+    "standard": {
+      "blend/negative": {
+        "queries": 57,
+        "speakerCount": null,
+        "parents": 18,
+        "matched": [0, 57, 0.0, 0.0, 0.063139, null, null],
+        "retry": [6, 57, 0.105263, 0.049145, 0.211228, null, null],
+        "uncertain": [51, 57, 0.894737, 0.788772, 0.950855, null, null]
+      },
+      "blend/positive": {
+        "queries": 12,
+        "speakerCount": null,
+        "parents": 18,
+        "matched": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "retry": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "uncertain": [12, 12, 1.0, 0.757506, 1.0, null, null]
+      },
+      "negative": {
+        "queries": 438,
+        "speakerCount": null,
+        "parents": 138,
+        "matched": [1, 307, 0.003257, 0.000575, 0.018217, null, null],
+        "retry": [37, 307, 0.120521, 0.088715, 0.161706, null, null],
+        "uncertain": [269, 307, 0.876221, 0.834667, 0.908477, null, null]
+      },
+      "pair/negative": {
+        "queries": 167,
+        "speakerCount": null,
+        "parents": 72,
+        "matched": [0, 163, 0.0, 0.0, 0.023025, null, null],
+        "retry": [19, 163, 0.116564, 0.075906, 0.17488, null, null],
+        "uncertain": [144, 163, 0.883436, 0.82512, 0.924094, null, null]
+      },
+      "pair/positive": {
+        "queries": 42,
+        "speakerCount": null,
+        "parents": 72,
+        "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "retry": [3, 42, 0.071429, 0.02459, 0.190094, null, null],
+        "uncertain": [39, 42, 0.928571, 0.809906, 0.97541, null, null]
+      },
+      "positive": {
+        "queries": 168,
+        "speakerCount": null,
+        "parents": 148,
+        "matched": [3, 168, 0.017857, 0.006091, 0.051179, null, null],
+        "retry": [32, 168, 0.190476, 0.138278, 0.256513, null, null],
+        "uncertain": [133, 168, 0.791667, 0.724077, 0.846216, null, null]
+      },
+      "sequence/negative": {
+        "queries": 36,
+        "speakerCount": null,
+        "parents": 25,
+        "matched": [0, 36, 0.0, 0.0, 0.096419, null, null],
+        "retry": [0, 36, 0.0, 0.0, 0.096419, null, null],
+        "uncertain": [36, 36, 1.0, 0.903581, 1.0, null, null]
+      },
+      "sequence/positive": {
+        "queries": 9,
+        "speakerCount": null,
+        "parents": 25,
+        "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+      },
+      "single/negative": {
+        "queries": 178,
+        "speakerCount": null,
+        "parents": 75,
+        "matched": [1, 75, 0.013333, 0.002358, 0.071734, null, null],
+        "retry": [22, 75, 0.293333, 0.202401, 0.404404, null, null],
+        "uncertain": [52, 75, 0.693333, 0.581695, 0.786131, null, null]
+      },
+      "single/positive": {
+        "queries": 105,
+        "speakerCount": null,
+        "parents": 105,
+        "matched": [3, 105, 0.028571, 0.009764, 0.080656, null, null],
+        "retry": [29, 105, 0.27619, 0.199721, 0.368458, null, null],
+        "uncertain": [73, 105, 0.695238, 0.601597, 0.775098, null, null]
+      }
+    },
+    "boundaries": {
+      "assembled": {
+        "free": {
+          "queries": 513,
+          "speakerCount": 8,
+          "parents": 1533,
+          "matched": [6, 513, 0.011696, 0.005371, 0.025279, 0.005181, 0.022284],
+          "retry": [28, 513, 0.054581, 0.03803, 0.077753, 0.033738, 0.078471],
+          "uncertain": [479, 513, 0.933723, 0.908812, 0.952187, 0.903733, 0.959147]
+        },
+        "free/delete": [32, 513, 0.062378, 0.044529, 0.086733, 0.026071, 0.106529],
+        "free/repeat": [14, 513, 0.02729, 0.016325, 0.045283, 0.008493, 0.04829],
+        "free/swap": [10, 512, 0.019531, 0.010643, 0.035576, 0.005731, 0.037037],
+        "free/tone": [347, 513, 0.676413, 0.634747, 0.715457, 0.630556, 0.720698],
+        "known": {
+          "queries": 513,
+          "speakerCount": 8,
+          "parents": 1533,
+          "matched": [0, 513, 0.0, 0.0, 0.007433, 0.0, 0.0],
+          "retry": [0, 513, 0.0, 0.0, 0.007433, 0.0, 0.0],
+          "uncertain": [513, 513, 1.0, 0.992567, 1.0, 1.0, 1.0]
+        },
+        "known/delete": [245, 513, 0.477583, 0.434686, 0.520813, 0.423154, 0.540416],
+        "known/repeat": [9, 513, 0.017544, 0.009257, 0.033003, 0.004644, 0.030181],
+        "known/swap": [7, 512, 0.013672, 0.006638, 0.027949, 0.003922, 0.023891],
+        "known/tone": [343, 513, 0.668616, 0.626762, 0.707963, 0.627848, 0.718204]
+      },
+      "blend": {
+        "free": {
+          "queries": 12,
+          "speakerCount": null,
+          "parents": 18,
+          "matched": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "retry": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "uncertain": [12, 12, 1.0, 0.757506, 1.0, null, null]
+        },
+        "free/delete": [2, 12, 0.166667, 0.046965, 0.448031, null, null],
+        "free/repeat": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "free/swap": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+        "free/tone": [5, 12, 0.416667, 0.19326, 0.680489, null, null],
+        "known": {
+          "queries": 12,
+          "speakerCount": null,
+          "parents": 18,
+          "matched": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "retry": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "uncertain": [12, 12, 1.0, 0.757506, 1.0, null, null]
+        },
+        "known/delete": [5, 12, 0.416667, 0.19326, 0.680489, null, null],
+        "known/repeat": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "known/swap": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+        "known/tone": [5, 12, 0.416667, 0.19326, 0.680489, null, null]
+      },
+      "pair": {
+        "free": {
+          "queries": 42,
+          "speakerCount": null,
+          "parents": 72,
+          "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "retry": [3, 42, 0.071429, 0.02459, 0.190094, null, null],
+          "uncertain": [39, 42, 0.928571, 0.809906, 0.97541, null, null]
+        },
+        "free/delete": [21, 42, 0.5, 0.35526, 0.64474, null, null],
+        "free/repeat": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "free/swap": [7, 41, 0.170732, 0.085253, 0.312626, null, null],
+        "free/tone": [22, 42, 0.52381, 0.377225, 0.666404, null, null],
+        "known": {
+          "queries": 42,
+          "speakerCount": null,
+          "parents": 72,
+          "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "retry": [2, 42, 0.047619, 0.013158, 0.157899, null, null],
+          "uncertain": [40, 42, 0.952381, 0.842101, 0.986842, null, null]
+        },
+        "known/delete": [17, 42, 0.404762, 0.270429, 0.555057, null, null],
+        "known/repeat": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "known/swap": [6, 41, 0.146341, 0.068842, 0.284435, null, null],
+        "known/tone": [22, 42, 0.52381, 0.377225, 0.666404, null, null]
+      },
+      "sequence": {
+        "free": {
+          "queries": 9,
+          "speakerCount": null,
+          "parents": 25,
+          "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+        },
+        "free/delete": [4, 9, 0.444444, 0.188779, 0.733349, null, null],
+        "free/repeat": [1, 9, 0.111111, 0.019891, 0.435, null, null],
+        "free/swap": [1, 9, 0.111111, 0.019891, 0.435, null, null],
+        "free/tone": [4, 9, 0.444444, 0.188779, 0.733349, null, null],
+        "known": {
+          "queries": 9,
+          "speakerCount": null,
+          "parents": 25,
+          "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+        },
+        "known/delete": [7, 9, 0.777778, 0.452589, 0.936775, null, null],
+        "known/repeat": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "known/swap": [1, 9, 0.111111, 0.019891, 0.435, null, null],
+        "known/tone": [4, 9, 0.444444, 0.188779, 0.733349, null, null]
+      }
+    }
+  },
+  "expanded27": {
+    "config": {
+      "data": "6f4ede45fa949a9d1457bd0b3831bbcdf69a4bbdd23586578891be5f7ec12607",
+      "dev": 250,
+      "device": "mps",
+      "epochs": 14,
+      "extraPerEpoch": 1500,
+      "parameters": 4585815,
+      "seed": 270013,
+      "selection": "186f70dc6cf541ce1bae9f0b786154cbdf7fb9e8d2005a7645f497a641a68b1d",
+      "torch": "2.8.0",
+      "train": 6766
+    },
+    "selected": {
+      "dev": 0.8838296272754669,
+      "epoch": 14,
+      "model": "664097e6b50df9a36120f44a455d61f0b5b3ecd8999d0ed28743aaab10e0e9db",
+      "seconds": 254.197953667026,
+      "training": 0.7298845534942757,
+      "uniqueCompositions": 20791
+    },
+    "digests": {
+      "config.json": "3594a2a6ae94d149448dc1bed5b00aaf13ce2c44783d8dd5a0b97c1e550d005d",
+      "hashes.json": "6f4ede45fa949a9d1457bd0b3831bbcdf69a4bbdd23586578891be5f7ec12607",
+      "history.json": "4aa910d234b40122daaca725acebf90aa748a37ad965af3f6d29b2aeafb53e79",
+      "manifest.json": "a5638e19660b41ebc18d55909e7756e78b90b3b8133be636b3c290ead2558c05",
+      "pronunciation-rules.json": "f6213f92122edd7436fc5d96da15ba205f266cf25a5a0d4154ad4df92491d0a3",
+      "pronunciation-targets.json": "797f628b68479d83882c39b2cfbf10797c9fe4bc6b837eebcafa1605390df404",
+      "task27_adapt.py": "b09db3beeeeddd2434d9d0d062acec6f8492528b1ed2afa9b998061b8f452711",
+      "task27_boundaries.py": "2abacb77eb2c41ba83a7370c0ca0f1525adfb93ebcedd357f0e6d290d4199188",
+      "task27_evaluate.py": "dc8331899b8fab9a79218cce4e2899bd4d0a53565ab8a35463646763f8ffde3a",
+      "task27_features.py": "8d6cb23cae913f6cfda7244b8a458f4fc959a41ab9694b21fcd4ef9f2c584da2",
+      "task27_import.py": "3c59aeb2ce5dbcbf2b8b96269ffce4cfb98f7ceb80f480914161039a75292f84",
+      "task27_prompts.py": "c2aff6b4a35a2cab1db8f8d0f5145646fd502467532949b763b741bcdd162745",
+      "task27_source.py": "897755c45b0b0ab7e34fd285b82c86be2ecbd49a9f4e5e1dd34cc3d46fc5f0b0",
+      "task27_train.py": "6c3ae027ba7677e336a4376fc7c71c9d15c149362c61a49ca817f3c8c0da6a8f"
+    },
+    "boundaryInputs": {
+      "best.pt": "664097e6b50df9a36120f44a455d61f0b5b3ecd8999d0ed28743aaab10e0e9db",
+      "lengths.json": "a263416f2f466b9ba845be824031937f0bff04b14202310ea1f4339ae89bf767",
+      "manifest.json": "4a5424e75eee700432feb1eba03a4f8d5d4c725d4119dae807f54a31d32dc32d",
+      "task27_boundaries.py": "2abacb77eb2c41ba83a7370c0ca0f1525adfb93ebcedd357f0e6d290d4199188"
+    },
+    "sequence": {
+      "edits": 2453,
+      "tokens": 8811,
+      "exact": 1,
+      "byType": {
+        "F:": [829, 2937],
+        "I:": [870, 2937],
+        "T:": [729, 2937]
+      },
+      "decisions": {
+        "queries": 250,
+        "speakerCount": 10,
+        "parents": null,
+        "matched": [0, 250, 0.0, 0.0, 0.015133, 0.0, 0.0],
+        "retry": [2, 250, 0.008, 0.002197, 0.028695, 0.0, 0.02],
+        "uncertain": [248, 250, 0.992, 0.971305, 0.997803, 0.98, 1.0]
+      },
+      "competition": {
+        "delete": {
+          "queries": 2921,
+          "winOrTie": [39, 250, 0.156, 0.116266, 0.206146, 0.076, 0.232]
+        },
+        "repeat": {
+          "queries": 2921,
+          "winOrTie": [5, 250, 0.02, 0.008572, 0.045956, 0.004, 0.044]
+        },
+        "swap": {
+          "queries": 2671,
+          "winOrTie": [4, 250, 0.016, 0.006239, 0.04041, 0.0, 0.032]
+        },
+        "tone": {
+          "queries": 8972,
+          "winOrTie": [222, 250, 0.888, 0.842891, 0.921366, 0.828, 0.936]
+        }
+      }
+    },
+    "ompal": {
+      "error-onset": {
+        "queries": 18,
+        "speakerCount": 4,
+        "parents": 16,
+        "matched": [0, 18, 0.0, 0.0, 0.175879, 0.0, 0.0],
+        "retry": [4, 18, 0.222222, 0.090009, 0.452146, 0.1, 0.4],
+        "uncertain": [14, 18, 0.777778, 0.547854, 0.909991, 0.538462, 0.9]
+      },
+      "error-rime": {
+        "queries": 16,
+        "speakerCount": 4,
+        "parents": 14,
+        "matched": [0, 16, 0.0, 0.0, 0.193608, 0.0, 0.0],
+        "retry": [6, 16, 0.375, 0.184812, 0.61359, 0.111111, 0.75],
+        "uncertain": [10, 16, 0.625, 0.38641, 0.815188, 0.25, 0.888889]
+      },
+      "error-tone": {
+        "queries": 174,
+        "speakerCount": 8,
+        "parents": 125,
+        "matched": [10, 174, 0.057471, 0.031513, 0.102547, 0.008584, 0.115183],
+        "retry": [63, 174, 0.362069, 0.294351, 0.435745, 0.277372, 0.5],
+        "uncertain": [101, 174, 0.58046, 0.506173, 0.65127, 0.431579, 0.694915]
+      },
+      "lessonNeighbor": {
+        "queries": 28115,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [181, 2239, 0.08084, 0.070254, 0.092862, 0.073831, 0.092593],
+        "retry": [1179, 2239, 0.526574, 0.505865, 0.547192, 0.496077, 0.560201],
+        "uncertain": [879, 2239, 0.392586, 0.372559, 0.41298, 0.355208, 0.420221]
+      },
+      "oneDifference": {
+        "queries": 2239,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [356, 2239, 0.159, 0.144439, 0.174729, 0.147436, 0.171569],
+        "retry": [1004, 2239, 0.448414, 0.42792, 0.469085, 0.421624, 0.478599],
+        "uncertain": [879, 2239, 0.392586, 0.372559, 0.41298, 0.355208, 0.420221]
+      },
+      "unanimous-correct": {
+        "queries": 2239,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [669, 2239, 0.298794, 0.280192, 0.318085, 0.246543, 0.358591],
+        "retry": [691, 2239, 0.30862, 0.289828, 0.328067, 0.279924, 0.33835],
+        "uncertain": [879, 2239, 0.392586, 0.372559, 0.41298, 0.355208, 0.420221]
+      },
+      "unanimous-correct/clean": {
+        "queries": 1534,
+        "speakerCount": 8,
+        "parents": 353,
+        "matched": [569, 1534, 0.370926, 0.347103, 0.395393, 0.319868, 0.41868],
+        "retry": [433, 1534, 0.282269, 0.26031, 0.305315, 0.26123, 0.313779],
+        "uncertain": [532, 1534, 0.346806, 0.323397, 0.370979, 0.311663, 0.377049]
+      },
+      "unanimous-correct/warn": {
+        "queries": 705,
+        "speakerCount": 8,
+        "parents": 301,
+        "matched": [100, 705, 0.141844, 0.118028, 0.169542, 0.112832, 0.179331],
+        "retry": [258, 705, 0.365957, 0.331216, 0.402152, 0.334282, 0.40154],
+        "uncertain": [347, 705, 0.492199, 0.455437, 0.529045, 0.460957, 0.511685]
+      },
+      "unanimous-error": {
+        "queries": 188,
+        "speakerCount": 8,
+        "parents": 131,
+        "matched": [10, 188, 0.053191, 0.029146, 0.095131, 0.007968, 0.106383],
+        "retry": [66, 188, 0.351064, 0.286439, 0.421653, 0.268156, 0.482993],
+        "uncertain": [112, 188, 0.595745, 0.524357, 0.663298, 0.454545, 0.697368]
+      },
+      "unanimous-error/clean": {
+        "queries": 6,
+        "speakerCount": 5,
+        "parents": 6,
+        "matched": [3, 6, 0.5, 0.187616, 0.812384, 0.125, 1.0],
+        "retry": [2, 6, 0.333333, 0.096771, 0.700007, 0.0, 0.75],
+        "uncertain": [1, 6, 0.166667, 0.030053, 0.563503, 0.0, 0.6]
+      },
+      "unanimous-error/warn": {
+        "queries": 182,
+        "speakerCount": 8,
+        "parents": 129,
+        "matched": [7, 182, 0.038462, 0.018754, 0.07725, 0.0, 0.081633],
+        "retry": [64, 182, 0.351648, 0.285997, 0.423433, 0.273973, 0.483516],
+        "uncertain": [111, 182, 0.60989, 0.537453, 0.677784, 0.482759, 0.701754]
+      },
+      "unknown": {
+        "queries": 1775,
+        "speakerCount": 8,
+        "parents": 367,
+        "matched": [153, 1775, 0.086197, 0.074018, 0.100164, 0.075472, 0.102715],
+        "retry": [637, 1775, 0.358873, 0.336885, 0.381471, 0.346728, 0.370415],
+        "uncertain": [985, 1775, 0.55493, 0.531716, 0.577906, 0.531977, 0.572]
+      },
+      "unknown/clean": {
+        "queries": 726,
+        "speakerCount": 8,
+        "parents": 327,
+        "matched": [84, 726, 0.115702, 0.094431, 0.141019, 0.093185, 0.141558],
+        "retry": [226, 726, 0.311295, 0.278681, 0.345895, 0.286307, 0.337449],
+        "uncertain": [416, 726, 0.573003, 0.53673, 0.608507, 0.532723, 0.613665]
+      },
+      "unknown/warn": {
+        "queries": 1049,
+        "speakerCount": 8,
+        "parents": 336,
+        "matched": [69, 1049, 0.065777, 0.052304, 0.082419, 0.051802, 0.088172],
+        "retry": [411, 1049, 0.391802, 0.362707, 0.421686, 0.380812, 0.413476],
+        "uncertain": [569, 1049, 0.542421, 0.512173, 0.57236, 0.505512, 0.562345]
+      }
+    },
+    "standard": {
+      "blend/negative": {
+        "queries": 57,
+        "speakerCount": null,
+        "parents": 18,
+        "matched": [0, 57, 0.0, 0.0, 0.063139, null, null],
+        "retry": [12, 57, 0.210526, 0.124745, 0.332861, null, null],
+        "uncertain": [45, 57, 0.789474, 0.667139, 0.875255, null, null]
+      },
+      "blend/positive": {
+        "queries": 12,
+        "speakerCount": null,
+        "parents": 18,
+        "matched": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "retry": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "uncertain": [12, 12, 1.0, 0.757506, 1.0, null, null]
+      },
+      "negative": {
+        "queries": 438,
+        "speakerCount": null,
+        "parents": 138,
+        "matched": [1, 307, 0.003257, 0.000575, 0.018217, null, null],
+        "retry": [50, 307, 0.162866, 0.125774, 0.208292, null, null],
+        "uncertain": [256, 307, 0.833876, 0.788169, 0.871331, null, null]
+      },
+      "pair/negative": {
+        "queries": 167,
+        "speakerCount": null,
+        "parents": 72,
+        "matched": [0, 163, 0.0, 0.0, 0.023025, null, null],
+        "retry": [19, 163, 0.116564, 0.075906, 0.17488, null, null],
+        "uncertain": [144, 163, 0.883436, 0.82512, 0.924094, null, null]
+      },
+      "pair/positive": {
+        "queries": 42,
+        "speakerCount": null,
+        "parents": 72,
+        "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "retry": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "uncertain": [42, 42, 1.0, 0.916201, 1.0, null, null]
+      },
+      "positive": {
+        "queries": 168,
+        "speakerCount": null,
+        "parents": 148,
+        "matched": [11, 168, 0.065476, 0.036951, 0.113429, null, null],
+        "retry": [30, 168, 0.178571, 0.128045, 0.243469, null, null],
+        "uncertain": [127, 168, 0.755952, 0.685757, 0.814705, null, null]
+      },
+      "sequence/negative": {
+        "queries": 36,
+        "speakerCount": null,
+        "parents": 25,
+        "matched": [0, 36, 0.0, 0.0, 0.096419, null, null],
+        "retry": [0, 36, 0.0, 0.0, 0.096419, null, null],
+        "uncertain": [36, 36, 1.0, 0.903581, 1.0, null, null]
+      },
+      "sequence/positive": {
+        "queries": 9,
+        "speakerCount": null,
+        "parents": 25,
+        "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+      },
+      "single/negative": {
+        "queries": 178,
+        "speakerCount": null,
+        "parents": 75,
+        "matched": [1, 75, 0.013333, 0.002358, 0.071734, null, null],
+        "retry": [30, 75, 0.4, 0.296625, 0.51312, null, null],
+        "uncertain": [44, 75, 0.586667, 0.473665, 0.691223, null, null]
+      },
+      "single/positive": {
+        "queries": 105,
+        "speakerCount": null,
+        "parents": 105,
+        "matched": [11, 105, 0.104762, 0.059511, 0.177912, null, null],
+        "retry": [30, 105, 0.285714, 0.208071, 0.378483, null, null],
+        "uncertain": [64, 105, 0.609524, 0.513924, 0.697392, null, null]
+      }
+    },
+    "boundaries": {
+      "assembled": {
+        "free": {
+          "queries": 513,
+          "speakerCount": 8,
+          "parents": 1533,
+          "matched": [6, 513, 0.011696, 0.005371, 0.025279, 0.002732, 0.019002],
+          "retry": [22, 513, 0.042885, 0.028489, 0.064076, 0.029474, 0.063725],
+          "uncertain": [485, 513, 0.945419, 0.922247, 0.96197, 0.924949, 0.960784]
+        },
+        "free/delete": [8, 513, 0.015595, 0.007923, 0.030467, 0.001783, 0.035032],
+        "free/repeat": [19, 513, 0.037037, 0.023837, 0.057119, 0.009804, 0.069243],
+        "free/swap": [6, 512, 0.011719, 0.005382, 0.025328, 0.006787, 0.017762],
+        "free/tone": [318, 513, 0.619883, 0.577134, 0.66085, 0.572973, 0.682119],
+        "known": {
+          "queries": 513,
+          "speakerCount": 8,
+          "parents": 1533,
+          "matched": [0, 513, 0.0, 0.0, 0.007433, 0.0, 0.0],
+          "retry": [0, 513, 0.0, 0.0, 0.007433, 0.0, 0.0],
+          "uncertain": [513, 513, 1.0, 0.992567, 1.0, 1.0, 1.0]
+        },
+        "known/delete": [185, 513, 0.360624, 0.320249, 0.40307, 0.303241, 0.409611],
+        "known/repeat": [11, 513, 0.021442, 0.012015, 0.037984, 0.004008, 0.045064],
+        "known/swap": [5, 512, 0.009766, 0.004178, 0.022654, 0.00369, 0.012759],
+        "known/tone": [317, 513, 0.617934, 0.575158, 0.658956, 0.568421, 0.680617]
+      },
+      "blend": {
+        "free": {
+          "queries": 12,
+          "speakerCount": null,
+          "parents": 18,
+          "matched": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "retry": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "uncertain": [12, 12, 1.0, 0.757506, 1.0, null, null]
+        },
+        "free/delete": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+        "free/repeat": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "free/swap": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "free/tone": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+        "known": {
+          "queries": 12,
+          "speakerCount": null,
+          "parents": 18,
+          "matched": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "retry": [0, 12, 0.0, 0.0, 0.242494, null, null],
+          "uncertain": [12, 12, 1.0, 0.757506, 1.0, null, null]
+        },
+        "known/delete": [6, 12, 0.5, 0.253782, 0.746218, null, null],
+        "known/repeat": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "known/swap": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+        "known/tone": [1, 12, 0.083333, 0.014865, 0.35388, null, null]
+      },
+      "pair": {
+        "free": {
+          "queries": 42,
+          "speakerCount": null,
+          "parents": 72,
+          "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "retry": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "uncertain": [42, 42, 1.0, 0.916201, 1.0, null, null]
+        },
+        "free/delete": [8, 42, 0.190476, 0.09982, 0.333008, null, null],
+        "free/repeat": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "free/swap": [3, 41, 0.073171, 0.025198, 0.194274, null, null],
+        "free/tone": [13, 42, 0.309524, 0.190711, 0.46026, null, null],
+        "known": {
+          "queries": 42,
+          "speakerCount": null,
+          "parents": 72,
+          "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "retry": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "uncertain": [42, 42, 1.0, 0.916201, 1.0, null, null]
+        },
+        "known/delete": [15, 42, 0.357143, 0.229892, 0.508336, null, null],
+        "known/repeat": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "known/swap": [3, 41, 0.073171, 0.025198, 0.194274, null, null],
+        "known/tone": [13, 42, 0.309524, 0.190711, 0.46026, null, null]
+      },
+      "sequence": {
+        "free": {
+          "queries": 9,
+          "speakerCount": null,
+          "parents": 25,
+          "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+        },
+        "free/delete": [2, 9, 0.222222, 0.063225, 0.547411, null, null],
+        "free/repeat": [2, 9, 0.222222, 0.063225, 0.547411, null, null],
+        "free/swap": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "free/tone": [4, 9, 0.444444, 0.188779, 0.733349, null, null],
+        "known": {
+          "queries": 9,
+          "speakerCount": null,
+          "parents": 25,
+          "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+        },
+        "known/delete": [9, 9, 1.0, 0.700855, 1.0, null, null],
+        "known/repeat": [1, 9, 0.111111, 0.019891, 0.435, null, null],
+        "known/swap": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "known/tone": [4, 9, 0.444444, 0.188779, 0.733349, null, null]
+      }
+    }
+  },
+  "adapt27": {
+    "config": {
+      "base": "664097e6b50df9a36120f44a455d61f0b5b3ecd8999d0ed28743aaab10e0e9db",
+      "data": "6f4ede45fa949a9d1457bd0b3831bbcdf69a4bbdd23586578891be5f7ec12607",
+      "dev": 250,
+      "device": "mps",
+      "epochs": 6,
+      "extra": "9281845d9d1fd085c01c818bcd54d343f7f7957e2b972d8e584fecba26544ac0",
+      "extraPerEpoch": 6000,
+      "parameters": 4585815,
+      "seed": 270014,
+      "selection": "186f70dc6cf541ce1bae9f0b786154cbdf7fb9e8d2005a7645f497a641a68b1d",
+      "torch": "2.8.0",
+      "train": 6766
+    },
+    "selected": {
+      "dev": 0.8579354646205902,
+      "epoch": 6,
+      "model": "381f430d0faff206180eaa08a64ac7db122fa7dbfe4f451e326035a48e0b182e",
+      "seconds": 161.81392487499397,
+      "training": 0.5014844740397053
+    },
+    "digests": {
+      "config.json": "852324e6dac00a517bc9c1ef89aacd7ea23d34692a3edd85de77478749e99894",
+      "hashes.json": "6f4ede45fa949a9d1457bd0b3831bbcdf69a4bbdd23586578891be5f7ec12607",
+      "history.json": "2382271ec163a8e30d9a284c5ed0e141127b6be76197081fe09fe64451db40c4",
+      "manifest.json": "a5638e19660b41ebc18d55909e7756e78b90b3b8133be636b3c290ead2558c05",
+      "pronunciation-rules.json": "f6213f92122edd7436fc5d96da15ba205f266cf25a5a0d4154ad4df92491d0a3",
+      "pronunciation-targets.json": "797f628b68479d83882c39b2cfbf10797c9fe4bc6b837eebcafa1605390df404",
+      "task27_adapt.py": "b09db3beeeeddd2434d9d0d062acec6f8492528b1ed2afa9b998061b8f452711",
+      "task27_boundaries.py": "2abacb77eb2c41ba83a7370c0ca0f1525adfb93ebcedd357f0e6d290d4199188",
+      "task27_evaluate.py": "dc8331899b8fab9a79218cce4e2899bd4d0a53565ab8a35463646763f8ffde3a",
+      "task27_features.py": "8d6cb23cae913f6cfda7244b8a458f4fc959a41ab9694b21fcd4ef9f2c584da2",
+      "task27_import.py": "3c59aeb2ce5dbcbf2b8b96269ffce4cfb98f7ceb80f480914161039a75292f84",
+      "task27_prompts.py": "c2aff6b4a35a2cab1db8f8d0f5145646fd502467532949b763b741bcdd162745",
+      "task27_source.py": "897755c45b0b0ab7e34fd285b82c86be2ecbd49a9f4e5e1dd34cc3d46fc5f0b0",
+      "task27_train.py": "6c3ae027ba7677e336a4376fc7c71c9d15c149362c61a49ca817f3c8c0da6a8f"
+    },
+    "boundaryInputs": {
+      "best.pt": "381f430d0faff206180eaa08a64ac7db122fa7dbfe4f451e326035a48e0b182e",
+      "lengths.json": "a263416f2f466b9ba845be824031937f0bff04b14202310ea1f4339ae89bf767",
+      "manifest.json": "4a5424e75eee700432feb1eba03a4f8d5d4c725d4119dae807f54a31d32dc32d",
+      "task27_boundaries.py": "2abacb77eb2c41ba83a7370c0ca0f1525adfb93ebcedd357f0e6d290d4199188"
+    },
+    "sequence": {
+      "edits": 2410,
+      "tokens": 8811,
+      "exact": 0,
+      "byType": {
+        "F:": [824, 2937],
+        "I:": [829, 2937],
+        "T:": [735, 2937]
+      },
+      "decisions": {
+        "queries": 250,
+        "speakerCount": 10,
+        "parents": null,
+        "matched": [0, 250, 0.0, 0.0, 0.015133, 0.0, 0.0],
+        "retry": [7, 250, 0.028, 0.013628, 0.056658, 0.008, 0.052],
+        "uncertain": [243, 250, 0.972, 0.943342, 0.986372, 0.948, 0.992]
+      },
+      "competition": {
+        "delete": {
+          "queries": 2921,
+          "winOrTie": [37, 250, 0.148, 0.10932, 0.197334, 0.08, 0.216]
+        },
+        "repeat": {
+          "queries": 2921,
+          "winOrTie": [2, 250, 0.008, 0.002197, 0.028695, 0.0, 0.024]
+        },
+        "swap": {
+          "queries": 2671,
+          "winOrTie": [4, 250, 0.016, 0.006239, 0.04041, 0.0, 0.04]
+        },
+        "tone": {
+          "queries": 8972,
+          "winOrTie": [225, 250, 0.9, 0.856548, 0.931345, 0.844, 0.948]
+        }
+      }
+    },
+    "ompal": {
+      "error-onset": {
+        "queries": 18,
+        "speakerCount": 4,
+        "parents": 16,
+        "matched": [0, 18, 0.0, 0.0, 0.175879, 0.0, 0.0],
+        "retry": [10, 18, 0.555556, 0.337164, 0.754405, 0.227273, 0.9],
+        "uncertain": [8, 18, 0.444444, 0.245595, 0.662836, 0.1, 0.772727]
+      },
+      "error-rime": {
+        "queries": 16,
+        "speakerCount": 4,
+        "parents": 14,
+        "matched": [0, 16, 0.0, 0.0, 0.193608, 0.0, 0.0],
+        "retry": [12, 16, 0.75, 0.505017, 0.898179, 0.428571, 1.0],
+        "uncertain": [4, 16, 0.25, 0.101821, 0.494983, 0.0, 0.571429]
+      },
+      "error-tone": {
+        "queries": 174,
+        "speakerCount": 8,
+        "parents": 125,
+        "matched": [14, 174, 0.08046, 0.048531, 0.130513, 0.036496, 0.121622],
+        "retry": [79, 174, 0.454023, 0.381835, 0.528197, 0.376812, 0.526042],
+        "uncertain": [81, 174, 0.465517, 0.392948, 0.539576, 0.403361, 0.542857]
+      },
+      "lessonNeighbor": {
+        "queries": 28115,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [200, 2239, 0.089326, 0.078204, 0.101854, 0.077148, 0.104762],
+        "retry": [1312, 2239, 0.585976, 0.565444, 0.606214, 0.550296, 0.627312],
+        "uncertain": [727, 2239, 0.324699, 0.305617, 0.34438, 0.288078, 0.355724]
+      },
+      "oneDifference": {
+        "queries": 2239,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [405, 2239, 0.180884, 0.165491, 0.19737, 0.162162, 0.197353],
+        "retry": [1107, 2239, 0.494417, 0.473735, 0.515118, 0.465358, 0.528836],
+        "uncertain": [727, 2239, 0.324699, 0.305617, 0.34438, 0.288078, 0.355724]
+      },
+      "unanimous-correct": {
+        "queries": 2239,
+        "speakerCount": 8,
+        "parents": 360,
+        "matched": [745, 2239, 0.332738, 0.313522, 0.352527, 0.281392, 0.394877],
+        "retry": [767, 2239, 0.342564, 0.323191, 0.362475, 0.309359, 0.373184],
+        "uncertain": [727, 2239, 0.324699, 0.305617, 0.34438, 0.288078, 0.355724]
+      },
+      "unanimous-correct/clean": {
+        "queries": 1534,
+        "speakerCount": 8,
+        "parents": 353,
+        "matched": [628, 1534, 0.409387, 0.385037, 0.434191, 0.359375, 0.463252],
+        "retry": [473, 1534, 0.308344, 0.285737, 0.331909, 0.273092, 0.339075],
+        "uncertain": [433, 1534, 0.282269, 0.26031, 0.305315, 0.249133, 0.316319]
+      },
+      "unanimous-correct/warn": {
+        "queries": 705,
+        "speakerCount": 8,
+        "parents": 301,
+        "matched": [117, 705, 0.165957, 0.14032, 0.195216, 0.143192, 0.195455],
+        "retry": [294, 705, 0.417021, 0.38117, 0.453771, 0.360601, 0.458432],
+        "uncertain": [294, 705, 0.417021, 0.38117, 0.453771, 0.378882, 0.454685]
+      },
+      "unanimous-error": {
+        "queries": 188,
+        "speakerCount": 8,
+        "parents": 131,
+        "matched": [14, 188, 0.074468, 0.044874, 0.121104, 0.033557, 0.1125],
+        "retry": [89, 188, 0.473404, 0.403282, 0.544592, 0.387097, 0.54491],
+        "uncertain": [85, 188, 0.452128, 0.382651, 0.523521, 0.39, 0.54359]
+      },
+      "unanimous-error/clean": {
+        "queries": 6,
+        "speakerCount": 5,
+        "parents": 6,
+        "matched": [3, 6, 0.5, 0.187616, 0.812384, 0.125, 1.0],
+        "retry": [2, 6, 0.333333, 0.096771, 0.700007, 0.0, 0.75],
+        "uncertain": [1, 6, 0.166667, 0.030053, 0.563503, 0.0, 0.6]
+      },
+      "unanimous-error/warn": {
+        "queries": 182,
+        "speakerCount": 8,
+        "parents": 129,
+        "matched": [11, 182, 0.06044, 0.03408, 0.104971, 0.016667, 0.094737],
+        "retry": [87, 182, 0.478022, 0.406658, 0.550295, 0.389744, 0.556962],
+        "uncertain": [84, 182, 0.461538, 0.390656, 0.534011, 0.407692, 0.549296]
+      },
+      "unknown": {
+        "queries": 1775,
+        "speakerCount": 8,
+        "parents": 367,
+        "matched": [173, 1775, 0.097465, 0.084524, 0.112144, 0.084135, 0.114336],
+        "retry": [811, 1775, 0.456901, 0.433845, 0.480144, 0.423313, 0.473941],
+        "uncertain": [791, 1775, 0.445634, 0.422653, 0.468849, 0.426349, 0.46885]
+      },
+      "unknown/clean": {
+        "queries": 726,
+        "speakerCount": 8,
+        "parents": 327,
+        "matched": [102, 726, 0.140496, 0.117106, 0.16767, 0.10545, 0.17655],
+        "retry": [294, 726, 0.404959, 0.369842, 0.441076, 0.363333, 0.435401],
+        "uncertain": [330, 726, 0.454545, 0.418659, 0.49091, 0.426564, 0.498054]
+      },
+      "unknown/warn": {
+        "queries": 1049,
+        "speakerCount": 8,
+        "parents": 336,
+        "matched": [71, 1049, 0.067684, 0.054005, 0.084516, 0.054004, 0.093207],
+        "retry": [517, 1049, 0.49285, 0.462677, 0.523075, 0.4528, 0.529335],
+        "uncertain": [461, 1049, 0.439466, 0.409706, 0.469668, 0.40404, 0.47619]
+      }
+    },
+    "standard": {
+      "blend/negative": {
+        "queries": 57,
+        "speakerCount": null,
+        "parents": 18,
+        "matched": [0, 57, 0.0, 0.0, 0.063139, null, null],
+        "retry": [21, 57, 0.368421, 0.255236, 0.498222, null, null],
+        "uncertain": [36, 57, 0.631579, 0.501778, 0.744764, null, null]
+      },
+      "blend/positive": {
+        "queries": 12,
+        "speakerCount": null,
+        "parents": 18,
+        "matched": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+        "retry": [3, 12, 0.25, 0.088942, 0.532305, null, null],
+        "uncertain": [8, 12, 0.666667, 0.390622, 0.86188, null, null]
+      },
+      "negative": {
+        "queries": 438,
+        "speakerCount": null,
+        "parents": 138,
+        "matched": [1, 307, 0.003257, 0.000575, 0.018217, null, null],
+        "retry": [115, 307, 0.374593, 0.322313, 0.429972, null, null],
+        "uncertain": [191, 307, 0.62215, 0.566719, 0.674561, null, null]
+      },
+      "pair/negative": {
+        "queries": 167,
+        "speakerCount": null,
+        "parents": 72,
+        "matched": [0, 163, 0.0, 0.0, 0.023025, null, null],
+        "retry": [63, 163, 0.386503, 0.315181, 0.463051, null, null],
+        "uncertain": [100, 163, 0.613497, 0.536949, 0.684819, null, null]
+      },
+      "pair/positive": {
+        "queries": 42,
+        "speakerCount": null,
+        "parents": 72,
+        "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "retry": [13, 42, 0.309524, 0.190711, 0.46026, null, null],
+        "uncertain": [29, 42, 0.690476, 0.53974, 0.809289, null, null]
+      },
+      "positive": {
+        "queries": 168,
+        "speakerCount": null,
+        "parents": 148,
+        "matched": [16, 168, 0.095238, 0.059474, 0.149099, null, null],
+        "retry": [66, 168, 0.392857, 0.322192, 0.468312, null, null],
+        "uncertain": [86, 168, 0.511905, 0.436902, 0.586375, null, null]
+      },
+      "sequence/negative": {
+        "queries": 36,
+        "speakerCount": null,
+        "parents": 25,
+        "matched": [0, 36, 0.0, 0.0, 0.096419, null, null],
+        "retry": [4, 36, 0.111111, 0.044066, 0.253148, null, null],
+        "uncertain": [32, 36, 0.888889, 0.746852, 0.955934, null, null]
+      },
+      "sequence/positive": {
+        "queries": 9,
+        "speakerCount": null,
+        "parents": 25,
+        "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+      },
+      "single/negative": {
+        "queries": 178,
+        "speakerCount": null,
+        "parents": 75,
+        "matched": [1, 75, 0.013333, 0.002358, 0.071734, null, null],
+        "retry": [44, 75, 0.586667, 0.473665, 0.691223, null, null],
+        "uncertain": [30, 75, 0.4, 0.296625, 0.51312, null, null]
+      },
+      "single/positive": {
+        "queries": 105,
+        "speakerCount": null,
+        "parents": 105,
+        "matched": [15, 105, 0.142857, 0.088525, 0.2224, null, null],
+        "retry": [50, 105, 0.47619, 0.3832, 0.570862, null, null],
+        "uncertain": [40, 105, 0.380952, 0.293825, 0.476483, null, null]
+      }
+    },
+    "boundaries": {
+      "assembled": {
+        "free": {
+          "queries": 513,
+          "speakerCount": 8,
+          "parents": 1533,
+          "matched": [29, 513, 0.05653, 0.039645, 0.080007, 0.035503, 0.097015],
+          "retry": [121, 513, 0.235867, 0.201177, 0.274484, 0.199681, 0.287081],
+          "uncertain": [363, 513, 0.707602, 0.666814, 0.745305, 0.64, 0.746004]
+        },
+        "free/delete": [6, 513, 0.011696, 0.005371, 0.025279, 0.004264, 0.01995],
+        "free/repeat": [9, 513, 0.017544, 0.009257, 0.033003, 0.007394, 0.027322],
+        "free/swap": [3, 512, 0.005859, 0.001995, 0.017084, 0.0, 0.010025],
+        "free/tone": [289, 513, 0.563353, 0.520121, 0.605643, 0.469048, 0.647975],
+        "known": {
+          "queries": 513,
+          "speakerCount": 8,
+          "parents": 1533,
+          "matched": [29, 513, 0.05653, 0.039645, 0.080007, 0.035503, 0.097015],
+          "retry": [121, 513, 0.235867, 0.201177, 0.274484, 0.199681, 0.287081],
+          "uncertain": [363, 513, 0.707602, 0.666814, 0.745305, 0.64, 0.746004]
+        },
+        "known/delete": [4, 513, 0.007797, 0.003036, 0.019875, 0.001587, 0.017032],
+        "known/repeat": [8, 513, 0.015595, 0.007923, 0.030467, 0.004644, 0.026379],
+        "known/swap": [3, 512, 0.005859, 0.001995, 0.017084, 0.0, 0.010025],
+        "known/tone": [289, 513, 0.563353, 0.520121, 0.605643, 0.469048, 0.647975]
+      },
+      "blend": {
+        "free": {
+          "queries": 12,
+          "speakerCount": null,
+          "parents": 18,
+          "matched": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+          "retry": [3, 12, 0.25, 0.088942, 0.532305, null, null],
+          "uncertain": [8, 12, 0.666667, 0.390622, 0.86188, null, null]
+        },
+        "free/delete": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "free/repeat": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "free/swap": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "free/tone": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+        "known": {
+          "queries": 12,
+          "speakerCount": null,
+          "parents": 18,
+          "matched": [1, 12, 0.083333, 0.014865, 0.35388, null, null],
+          "retry": [2, 12, 0.166667, 0.046965, 0.448031, null, null],
+          "uncertain": [9, 12, 0.75, 0.467695, 0.911058, null, null]
+        },
+        "known/delete": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "known/repeat": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "known/swap": [0, 12, 0.0, 0.0, 0.242494, null, null],
+        "known/tone": [1, 12, 0.083333, 0.014865, 0.35388, null, null]
+      },
+      "pair": {
+        "free": {
+          "queries": 42,
+          "speakerCount": null,
+          "parents": 72,
+          "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "retry": [13, 42, 0.309524, 0.190711, 0.46026, null, null],
+          "uncertain": [29, 42, 0.690476, 0.53974, 0.809289, null, null]
+        },
+        "free/delete": [5, 42, 0.119048, 0.051938, 0.250004, null, null],
+        "free/repeat": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "free/swap": [4, 41, 0.097561, 0.038597, 0.225477, null, null],
+        "free/tone": [14, 42, 0.333333, 0.210125, 0.484475, null, null],
+        "known": {
+          "queries": 42,
+          "speakerCount": null,
+          "parents": 72,
+          "matched": [0, 42, 0.0, 0.0, 0.083799, null, null],
+          "retry": [13, 42, 0.309524, 0.190711, 0.46026, null, null],
+          "uncertain": [29, 42, 0.690476, 0.53974, 0.809289, null, null]
+        },
+        "known/delete": [2, 42, 0.047619, 0.013158, 0.157899, null, null],
+        "known/repeat": [0, 42, 0.0, 0.0, 0.083799, null, null],
+        "known/swap": [4, 41, 0.097561, 0.038597, 0.225477, null, null],
+        "known/tone": [14, 42, 0.333333, 0.210125, 0.484475, null, null]
+      },
+      "sequence": {
+        "free": {
+          "queries": 9,
+          "speakerCount": null,
+          "parents": 25,
+          "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+        },
+        "free/delete": [2, 9, 0.222222, 0.063225, 0.547411, null, null],
+        "free/repeat": [2, 9, 0.222222, 0.063225, 0.547411, null, null],
+        "free/swap": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "free/tone": [4, 9, 0.444444, 0.188779, 0.733349, null, null],
+        "known": {
+          "queries": 9,
+          "speakerCount": null,
+          "parents": 25,
+          "matched": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "retry": [0, 9, 0.0, 0.0, 0.299145, null, null],
+          "uncertain": [9, 9, 1.0, 0.700855, 1.0, null, null]
+        },
+        "known/delete": [2, 9, 0.222222, 0.063225, 0.547411, null, null],
+        "known/repeat": [2, 9, 0.222222, 0.063225, 0.547411, null, null],
+        "known/swap": [0, 9, 0.0, 0.0, 0.299145, null, null],
+        "known/tone": [4, 9, 0.444444, 0.188779, 0.733349, null, null]
+      }
+    }
+  }
+}
