@@ -1,11 +1,11 @@
 import type { PracticeSource } from '../domain/practice-packs';
 import type { ReadingMode } from '../domain/pinyin-spelling';
-import { isGuest } from './guest';
+import { isGuest, guestPrefix } from './guest';
 import { isMacApp } from './mac-app';
 
 type ModeKey = 'dailyMode' | 'wordMode';
 type WordKey = 'words.household' | 'words.original';
-type Key = ModeKey | WordKey | 'guidance' | 'gap' | 'poem' | `scene.${string}`;
+type Key = 'resume' | ModeKey | WordKey | 'guidance' | 'gap' | 'poem' | `scene.${string}`;
 type Host = Window & {
   devicePreferences?: Partial<Record<Key, string>>;
   webkit?: {
@@ -22,7 +22,7 @@ function host() {
 }
 
 function guestKey(key: Key) {
-  return key === 'gap' ? 'lp.guest.playback-gap' : 'lp.guest.pref.' + key;
+  return key === 'gap' ? guestPrefix + 'playback-gap' : guestPrefix + 'pref.' + key;
 }
 
 export function readDevice(key: Key, browserKey: string, guest = isGuest()) {
@@ -75,7 +75,7 @@ export function saveMode(key: ModeKey, mode: ReadingMode) {
 
 // Zoom and hints belong to the current tab, independent of persistent difficulty.
 function sceneViewKey(id: string) {
-  return (isGuest() ? 'lp.guest.pref.scene-view.' : 'love-pinyin.scene-view.') + id;
+  return (isGuest() ? guestPrefix + 'pref.scene-view.' : 'love-pinyin.scene-view.') + id;
 }
 export function readSceneView(id: string) {
   return sessionStorage.getItem(sceneViewKey(id));

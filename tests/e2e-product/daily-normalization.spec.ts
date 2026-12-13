@@ -14,7 +14,8 @@ test('DAILY-12: section-only deduplication and original recordings reach actual 
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读', exact: true }).click();
   await expect(page.getByLabel('第1份本节内容').getByRole('button')).toHaveCount(12);
   const current = page.getByLabel('当前跟读内容', { exact: true });

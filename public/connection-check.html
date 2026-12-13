@@ -71,10 +71,13 @@
             cache: 'no-store',
             signal: AbortSignal.timeout(20000),
           }).then((r) => r.text());
-          const source = new DOMParser()
-            .parseFromString(html, 'text/html')
-            .querySelector('script[type="module"][src]')
-            ?.getAttribute('src');
+          const page = new DOMParser().parseFromString(html, 'text/html');
+          // Multi-entry builds use a tiny bootstrap and preload the shared runtime.
+          const source =
+            page
+              .querySelector('link[rel="modulepreload"][href*="/mount-"]')
+              ?.getAttribute('href') ??
+            page.querySelector('script[type="module"][src]')?.getAttribute('src');
           if (!source) throw new Error('未找到页面脚本');
           const url = new URL(source, location.origin);
           if (url.origin !== location.origin || !url.pathname.startsWith('/assets/'))

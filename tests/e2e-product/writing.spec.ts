@@ -177,6 +177,7 @@ test('WRITE-01: all authored course targets render in order, including single-st
   for (const [lessonId, targets] of Object.entries(writing.lessons)) {
     const plain = targets.filter((t) => !('tone' in t));
     const number = lessonId.split('-')[1];
+    await page.locator('#entry-pinyin').click();
     await openSection(page, '查看全部课程');
     await page.getByRole('button', { name: new RegExp(`^${number} `) }).click();
     await page.getByRole('button', { name: '写一写', exact: true }).click();
@@ -231,6 +232,7 @@ test('WRITE-02: all marked targets, real tone narration, dot rules and keyboard 
   const demonstrate = new Set(['ā', 'á', 'ǎ', 'à', 'ī', 'ǚ', 'duì', 'liú', 'xué', 'yún']);
   for (const [lessonId, allTargets] of Object.entries(catalog.lessons)) {
     const targets = allTargets.filter((t) => t.tone);
+    await page.locator('#entry-pinyin').click();
     await openSection(page, '查看全部课程');
     await page.getByRole('button', { name: new RegExp(`^${lessonId.split('-')[1]} `) }).click();
     await page.getByRole('button', { name: '写一写', exact: true }).press('Enter');
@@ -300,6 +302,7 @@ test('WRITE-02: all marked targets, real tone narration, dot rules and keyboard 
       await ac.close();
     }
   }, ids);
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
   await page.getByRole('button', { name: /^02 / }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();

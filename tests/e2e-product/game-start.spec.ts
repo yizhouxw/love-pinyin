@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 import catalog from '../../content/games.json' with { type: 'json' };
@@ -14,7 +15,7 @@ for (const game of catalog.games) {
     await page.goto(appUrl);
     await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await expect(page.getByRole('button', { name: '进入游戏乐园' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '课堂学习' })).toBeVisible();
     const csrf = (await page.context().cookies()).find((c) => c.name === 'lp_csrf')!.value;
     const legacy = await page.request.put(`${appUrl}/api/v1/household/settings`, {
       headers: { 'X-LP-CSRF': csrf, Origin: appUrl },
@@ -22,7 +23,7 @@ for (const game of catalog.games) {
     });
     expect(legacy.ok()).toBe(true);
     expect((await legacy.json()).settings.reducedMotion).toBe(false);
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     const created = page.waitForResponse(
       (r) => r.url().endsWith('/sessions') && r.request().method() === 'POST',
     );

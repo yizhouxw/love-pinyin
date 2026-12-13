@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 import curriculum from '../../content/curriculum.json' with { type: 'json' };
@@ -13,9 +14,9 @@ test('in-app return consumes the history entry; a direct link returns to home', 
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  const home = page.getByRole('button', { name: '进入游戏乐园' });
+  const home = page.locator('#entry-word-practice');
   await home.click();
-  const games = page.getByRole('main', { name: '拼音游戏乐园' });
+  const games = page.locator('#page-word-practice');
   await expect(games).toBeVisible();
   await games.getByRole('button', { name: /返回首页/ }).click();
   await expect(home).toBeFocused();
@@ -26,7 +27,7 @@ test('in-app return consumes the history entry; a direct link returns to home', 
   const daily = direct.getByRole('main', { name: '天天练拼音', exact: true });
   await expect(daily).toBeVisible();
   await daily.getByRole('button', { name: /返回首页/ }).click();
-  await expect(direct.getByRole('button', { name: '进入游戏乐园' })).toBeVisible();
+  await expect(direct.getByRole('button', { name: '课堂学习' })).toBeVisible();
   expect(new URL(direct.url()).hash).toBe('');
 });
 
@@ -38,7 +39,7 @@ for (const game of catalog.games) {
     await page.goto(appUrl);
     await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     const created = page.waitForResponse(
       (response) => response.url().endsWith('/sessions') && response.request().method() === 'POST',
     );
@@ -79,7 +80,7 @@ for (const game of catalog.games) {
     await page.goto(appUrl);
     await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     await page.getByRole('button', { name: `开始${game.title}` }).click();
     await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click();
     const stage = page.locator('.adventure-canvas');

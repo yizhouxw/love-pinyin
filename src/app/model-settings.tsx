@@ -1,3 +1,4 @@
+import { playPinyin } from '../platform/product';
 import { isAndroidApp } from '../platform/android-app';
 import { useEffect, useState } from 'react';
 import androidModel from '../../content/android-asr.json';
@@ -80,7 +81,9 @@ export function ModelSettings() {
         <p>
           {ios
             ? `可选 Qwen3-ASR 0.6B，约 ${isAndroidApp() ? (Object.values(androidModel.files).reduce((sum, file) => sum + file.bytes, 0) / 1e9).toFixed(2) : iosSize} GB。下载后在这台设备上离线识别。`
-            : '可选 Qwen3-ASR 0.6B，约 1.01 GB。下载后在这台电脑上为天天练和拼音小卖部识别读音。'}
+            : '可选 Qwen3-ASR 0.6B，约 1.01 GB。下载后在这台电脑上为' +
+              (playPinyin ? '拼音小卖部' : '天天练') +
+              '识别读音。'}
           不下载时使用人工确认。
         </p>
         <p role="status">

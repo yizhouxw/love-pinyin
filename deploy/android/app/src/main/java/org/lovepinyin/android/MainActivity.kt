@@ -156,7 +156,11 @@ class MainActivity : Activity() {
                 val relative = if (path.startsWith("api/v1/")) {
                     val clip = audio.optJSONObject(path.removePrefix("api/v1/")) ?: return failure()
                     val file = clip.getString("file"); if (file.contains('/')) return failure(); "Audio/$file"
-                } else { if (path !in webFiles) return failure(); "Web/$path" }
+                } else {
+                    val document = if (path == "index.html" && packageName == "org.lovepinyin.android.play") "play.html" else path
+                    if (document !in webFiles) return failure()
+                    "Web/$document"
+                }
                 return try {
                     val extension = relative.substringAfterLast('.')
                     val mime = when (extension) { "html" -> "text/html"; "js" -> "text/javascript"; "css" -> "text/css"; "json" -> "application/json"; "svg" -> "image/svg+xml"; "png" -> "image/png"; "jpg", "jpeg" -> "image/jpeg"; "webp" -> "image/webp"; "mp3" -> "audio/mpeg"; "m4a" -> "audio/mp4"; "wav" -> "audio/wav"; "woff2" -> "font/woff2"; "woff" -> "font/woff"; else -> return failure() }

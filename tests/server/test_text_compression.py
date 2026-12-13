@@ -65,12 +65,14 @@ def test_media_and_byte_ranges_are_not_compressed(tmp_path):
 def test_successful_hashed_static_files_cache_but_html_and_errors_do_not(test_client):
     assets = Path("dist/assets")
     scripts = list(assets.glob("*.js"))
-    if scripts:
-        response = test_client.get(
-            "/assets/" + scripts[0].name, headers={"Accept-Encoding": "gzip"}
-        )
+    for script in scripts:
+        response = test_client.get("/assets/" + script.name, headers={"Accept-Encoding": "gzip"})
         assert response.status_code == 200
-        assert response.headers["content-encoding"] == "gzip"
+        # The multi-entry build can emit an entry module below the gzip threshold.
+        if script.stat().st_size >= 1024:
+            assert response.headers["content-encoding"] == "gzip"
+        else:
+            assert "content-encoding" not in response.headers
         assert response.headers["cache-control"] == "public, max-age=31536000, immutable"
     root = test_client.get("/")
     assert root.headers["cache-control"] == "no-store"

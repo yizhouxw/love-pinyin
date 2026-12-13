@@ -95,6 +95,7 @@ export async function learningSession(path: string, options: RequestInit) {
   return parseSession(object(value) && !('results' in value) ? { ...value, results: {} } : value);
 }
 
+import { playPinyin } from './product';
 export async function loadLearningSnapshot(signal?: AbortSignal) {
   const boot = requireContract<Bootstrap>(await api('/bootstrap', { signal }), (data) =>
     bool(data.paired),
@@ -108,7 +109,7 @@ export async function loadLearningSnapshot(signal?: AbortSignal) {
         value == null ? null : parseSession(value),
       ),
     ]);
-    return { stats, current };
+    return { stats, current: current && Boolean(current.gameId) === playPinyin ? current : null };
   }
 
   const [course, learning, sounds] = await Promise.all([

@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { openGameSettings } from '../support/interaction';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
@@ -15,7 +16,7 @@ test('LEVEL-01/KEY-01: play one complete twelve-task forest journey using normal
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   await openGameSettings(page, '森林跑酷');
   await page.getByLabel('森林跑酷难度').selectOption('gentle');
   await page.getByLabel('森林跑酷速度').selectOption('fast');

@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { openGameSettings } from '../support/interaction';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
@@ -17,7 +18,7 @@ for (const game of catalog.games) {
     await page.goto(appUrl);
     await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     await expect(page.getByLabel(`${game.title}每关题量`)).toHaveValue('6');
     const count = game.id === 'sound' ? 6 : 3;
     await page.getByLabel(`${game.title}每关题量`).selectOption(String(count));
@@ -120,7 +121,7 @@ test('PLAY-02/04: failed settings keep the draft; pointer holds release and late
 }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   await page.getByLabel('河湾划船关卡').selectOption('boat-01');
   await page.getByRole('button', { name: '开始河湾划船' }).click();
   await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click();

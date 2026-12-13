@@ -1,33 +1,36 @@
+import { Suspense } from 'react';
 import { useLessonNavigation } from './use-lesson-navigation';
 import { LearningHome } from './learning-home';
 import { useEffect, useRef, useState } from 'react';
 
-import type { Bootstrap, Hint, Session } from '../domain/learning-api';
+import type { Bootstrap } from '../domain/learning-api';
 import { isGuest, leaveGuest } from '../platform/guest';
 import { useLearningSection } from './use-learning-section';
 import { api } from '../platform/api-client';
 import { isNativeApp } from '../platform/ios-app';
 import { isMacApp } from '../platform/mac-app';
-import { readPendingAnswer } from '../platform/pending-answer';
 import { usePracticePacks } from './use-practice-packs';
 import { MaterialSettings } from './material-settings';
 import { Poetry } from './poetry';
 import { WordPractice } from './word-practice';
 import { DailyReadingPage } from './daily-reading';
-import { gameCatalog } from '../domain/games';
-import { GameZone, GamePause } from './game-zone';
-import { SceneGame } from './scene-game';
 import { VoiceButton, VoiceFailure } from './learning-voice';
 import { Notice } from './notice';
 import { PairingPage } from './pairing-page';
 import { SessionSummary } from './session-summary';
-import { ReleaseHistory } from './release-history';
+
 import './styles.css';
 
 import { useClassroom } from './use-classroom';
 import { useExercise } from './use-exercise';
 import { ExercisePage } from './exercise-page';
-export function App() {
+export type ActivityProps = {
+  classroom: ReturnType<typeof useClassroom>;
+  exercise: ReturnType<typeof useExercise>;
+  navigation: ReturnType<typeof useLessonNavigation>;
+};
+type ShellProps = { Play?: React.ComponentType<ActivityProps> };
+export function App({ Play }: ShellProps) {
   const [household, setHousehold] = useState<Bootstrap | null>(null);
   return (
     <>
@@ -49,12 +52,17 @@ export function App() {
           </span>
         </aside>
       )}
-      <LearningApp onBootstrap={setHousehold} />
+      <Suspense fallback={<main className="loading">正在准备…</main>}>
+        <ApplicationShell Play={Play} onBootstrap={setHousehold} />
+      </Suspense>
     </>
   );
 }
 
-export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) => void }) {
+function ApplicationShell({
+  onBootstrap,
+  Play,
+}: ShellProps & { onBootstrap: (value: Bootstrap) => void }) {
   const classroom = useClassroom(onBootstrap);
   const {
     boot,
@@ -63,21 +71,16 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
     setSession,
     error,
     busy,
-    hint,
-    setHint,
-    answer,
-    setAnswer,
     refresh,
     act,
-    refreshProgressOnly,
     guidanceEnabled,
     changeGuidance,
     gapSeconds,
     changePlaybackGap,
   } = classroom;
   const section = useLearningSection();
-  const gamesOpen = section.route === 'games';
-  const wordsOpen = section.route === 'word-practice';
+
+  const wordsOpen = section.route === 'word-practice' || section.route === 'texts';
   const dailyOpen = section.route === 'daily-reading';
   const materials = usePracticePacks(Boolean(boot?.paired));
   const {
@@ -90,24 +93,8 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
   } = materials;
   const navigation = useLessonNavigation(classroom);
   const { parentOpen, parentGateOpen, lessonViewId, lessonById, currentLesson } = navigation;
-  const exercise = useExercise(classroom, section, { parentOpen, parentGateOpen, lessonViewId });
-  const {
-    active,
-    taskIndex,
-    task,
-    voice,
-    gameClock,
-    game,
-    question,
-    enableVoice,
-    stopVoice,
-    setBlendDraft,
-    corrected,
-    answerNeedsAudio,
-    beginLesson,
-    submitOption,
-    exitGame,
-  } = exercise;
+  const exercise = useExercise(classroom, { parentOpen, parentGateOpen, lessonViewId });
+  const { active, taskIndex, voice, question, exitGame } = exercise;
   const destination = section.route === 'home' ? '' : section.route;
   const showDestination = Boolean(boot && curriculum && progress && !active && !parentOpen);
   const previousDestination = useRef('');
@@ -117,7 +104,16 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.getElementById(`page-${destination}`)?.focus({ preventScroll: true });
     } else if (previousDestination.current) {
-      document.getElementById(`entry-${previousDestination.current}`)?.focus();
+      document
+        .getElementById(
+          'entry-' +
+            (previousDestination.current === 'poetry'
+              ? 'texts'
+              : previousDestination.current === 'daily-reading'
+                ? 'pinyin'
+                : previousDestination.current),
+        )
+        ?.focus();
     }
     previousDestination.current = destination;
   }, [destination, showDestination]);
@@ -208,101 +204,6 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
         ? lessonById.get(active.lessonId ?? '')?.title
         : undefined) ?? currentLesson?.title;
 
-  if (active?.gameId && gameClock.paused)
-    return (
-      <GamePause
-        reason={gameClock.reason}
-        voice={voice}
-        busy={busy}
-        onResume={() => {
-          enableVoice();
-          void gameClock.resume();
-        }}
-        onExit={() => void act(exitGame)}
-      />
-    );
-
-  if (active?.gameId && game && question && task)
-    return (
-      <SceneGame
-        key={active.id}
-        taskId={task.instanceId}
-        gameId={game.id}
-        settings={active.gameSettings}
-        run={active.gameRun}
-        question={question}
-        index={taskIndex}
-        total={active.tasks.length}
-        voice={voice}
-        busy={busy}
-        locked={answerNeedsAudio}
-        error={error}
-        answer={answer}
-        hint={hint}
-        corrected={corrected}
-        pendingOptionId={readPendingAnswer(task.instanceId)?.answerOptionId}
-        onInteract={() => {
-          enableVoice();
-        }}
-        onAnswer={submitOption}
-        onSettings={async (preference) => {
-          const controller = new AbortController();
-          const timer = window.setTimeout(
-            () => controller.abort(),
-            gameCatalog.policy.requestTimeoutSeconds * 1000,
-          );
-          try {
-            const saved = await api(`/sessions/${active.id}/game-settings`, {
-              method: 'PATCH',
-              signal: controller.signal,
-              body: JSON.stringify({ difficulty: preference.difficulty, speed: preference.speed }),
-            });
-            setSession((current) =>
-              current?.id === active.id
-                ? {
-                    ...current,
-                    gameSettings: saved as unknown as import('../domain/scene-game').GameSettings,
-                  }
-                : current,
-            );
-          } finally {
-            window.clearTimeout(timer);
-          }
-        }}
-        onExit={() => void act(exitGame)}
-        onPause={isNativeApp() ? () => gameClock.pause('GAME_PAUSED') : undefined}
-        onNext={() => {
-          if (!answer) return;
-          setSession((current) =>
-            current?.id === active.id
-              ? { ...current, results: { ...current.results, [task.instanceId]: answer } }
-              : current,
-          );
-          setAnswer(null);
-          setHint(null);
-          if (taskIndex === active.tasks.length - 1) void act(refreshProgressOnly);
-        }}
-        onHint={() =>
-          void act(async () => {
-            const data = await api(`/instances/${task.instanceId}/hint`, { method: 'POST' });
-            setHint(data as Hint);
-          })
-        }
-        onSkip={() =>
-          void act(async () => {
-            stopVoice();
-            await api(`/instances/${task.instanceId}/skip`, { method: 'POST' });
-            setSession((await api('/sessions/current')) as Session);
-            setAnswer(null);
-            setHint(null);
-            setBlendDraft(null);
-          })
-        }
-      />
-    );
-
-  if (active && question)
-    return <ExercisePage exercise={exercise} classroom={classroom} title={title} />;
   if (active && taskIndex < 0)
     return (
       <SessionSummary
@@ -325,35 +226,26 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
       />
     );
 
-  if (gamesOpen && !parentOpen && curriculum && progress)
-    return (
-      <main className="home-page" id="page-games" tabIndex={-1} aria-label="拼音游戏乐园">
-        <GameZone
-          guidanceEnabled={guidanceEnabled}
-          onGuidanceChange={changeGuidance}
-          curriculum={curriculum}
-          lessonId={progress.selectedLessonId}
-          voice={voice}
-          busy={busy}
-          onBack={() => {
-            stopVoice();
-            section.close();
-          }}
-          onStart={(gameId, gameLevelId) =>
-            void act(() => beginLesson(progress.selectedLessonId, gameId, gameLevelId))
-          }
-        />
-        <Notice error={error} onReconnect={() => void act(refresh)} />
-      </main>
-    );
+  if (Play && !parentOpen)
+    return <Play classroom={classroom} navigation={navigation} exercise={exercise} />;
+  if (active && question)
+    return <ExercisePage exercise={exercise} classroom={classroom} title={title} />;
+  if (!Play && section.route === 'poetry') return <Poetry onBack={section.close} />;
 
-  if (section.route === 'poetry') return <Poetry onBack={section.close} />;
-
-  if (wordsOpen && activePractice)
+  if (!Play && wordsOpen && activePractice)
     return (
-      <main className="home-page" id="page-word-practice" tabIndex={-1} aria-label="词语天天练">
+      <main
+        className="home-page"
+        id={'page-' + section.route}
+        tabIndex={-1}
+        aria-label={section.route === 'texts' ? '课文' : '词语天天练'}
+      >
         <WordPractice
           key={activePracticeSource}
+          onReadingChange={(text) => section.open(text ? 'texts' : 'word-practice')}
+          packs={practicePacks}
+          texts={section.route === 'texts'}
+          onPoetry={() => section.open('poetry')}
           content={activePractice.words}
           contentId={activePracticeSource}
           spellingSyllables={practicePacks.spellingSyllables ?? []}
@@ -368,7 +260,7 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
       </main>
     );
 
-  if (dailyOpen)
+  if (!Play && dailyOpen)
     return (
       <main className="home-page" id="page-daily-reading" tabIndex={-1} aria-label="天天练拼音">
         <DailyReadingPage
@@ -384,7 +276,6 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
             section.close();
           }}
         />
-        <ReleaseHistory contentVersion={curriculum?.contentVersion} />
       </main>
     );
 

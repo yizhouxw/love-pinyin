@@ -21,6 +21,9 @@ ANDROID_SERIAL=设备序列号 ./deploy/android/test-contracts.sh
 ```sh
 adb -s "$ANDROID_SERIAL" shell am force-stop org.lovepinyin.android
 adb -s "$ANDROID_SERIAL" shell am start -n org.lovepinyin.android/.MainActivity --es verificationId 随机UUID
+ANDROID_SERIAL=设备序列号 node deploy/android/verify-device.mjs reading
+adb -s "$ANDROID_SERIAL" shell am force-stop org.lovepinyin.android.play
+adb -s "$ANDROID_SERIAL" shell am start -n org.lovepinyin.android.play/org.lovepinyin.android.MainActivity --es verificationId 随机UUID
 ANDROID_SERIAL=设备序列号 node deploy/android/verify-device.mjs games
 ```
 
@@ -31,3 +34,7 @@ ANDROID_SERIAL=设备序列号 node deploy/android/verify-device.mjs games
 Android 10/API29 以上 arm64、至少4 GB内存的设备可在「家长管理 → 本地语音识别模型」下载 Qwen3-ASR 0.6B ONNX int8（约0.99 GB）。保持应用运行，进度包含下载及校验；可停止、重试、移除，移除不影响学习记录。下载需要网络，完整校验后可断网使用天天练及小卖部识别。首次录音需允许系统麦克风权限，拒绝后仍可人工确认。录音与推理只使用内存，退后台或中断丢弃当前录音；不上传、不保存、不评价四声。
 
 运行库按 `content/android-asr.json` 固定 SHA 准备，权重不随 APK 分发；新机器先执行 `prepare.sh` 联网准备固定运行库，再离线 Gradle 构建。Android 模型与 Apple 的 MLX 格式不同，不复制其权重。学习备份不包含模型或录音。
+
+### 独立拼音游戏
+
+重新执行上方 prepare 后，运行 `./deploy/android/build.sh --offline assemblePlay lintPlay` 生成学习版和 `deploy/android/app/build/outputs/apk/play/app-play.apk`。游戏包使用 `org.lovepinyin.android.play`，独立保存选课、额度和练习记录。两个包均为本机调试签名。

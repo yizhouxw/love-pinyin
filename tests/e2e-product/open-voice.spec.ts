@@ -56,7 +56,8 @@ test('VOICE-09: Qwen Chinese voices all decode through the real local API', asyn
     }
   }, ids);
   expect(decoded).toBe(ids.length);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByLabel('跟读帮助', { exact: true }).click();
   await page.getByRole('button', { name: '听每日跟读说明', exact: true }).click();
   await expect(page.getByRole('button', { name: '停止听每日跟读说明', exact: true })).toBeVisible();

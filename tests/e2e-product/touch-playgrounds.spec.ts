@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 import { playScene } from '../support/scene-actions';
@@ -16,7 +17,7 @@ for (const game of games.games)
     await page.goto(appUrl);
     await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     await openGameSettings(page, game.title);
     await page.getByLabel(`${game.title}难度`).selectOption('gentle');
     await page.getByLabel(`${game.title}每关题量`).selectOption('3');
@@ -84,7 +85,7 @@ test('ACTION-03: drag and keyboard control the aircraft, space fires a real beam
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/sessions') && r.request().method() === 'POST',
   );

@@ -13,14 +13,16 @@ test('UX-01/02/04/08/09: main learning actions remain easy to reach on desktop a
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.getByRole('button', { name: '开始今天的练习' })).toBeInViewport();
-    await expect(page.getByRole('button', { name: '课堂学习', exact: true })).toBeInViewport();
+    await expect(
+      page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }),
+    ).toBeInViewport();
     await expect(page.locator('.lesson-navigation')).not.toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
       true,
     );
     await page.screenshot({ path: test.info().outputPath(`home-${width}.png`), fullPage: true });
   }
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   await page.screenshot({ path: test.info().outputPath('lesson-320.png'), fullPage: true });
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   const writing = page.getByRole('region', { name: '书写小课堂' });
@@ -33,14 +35,16 @@ test('UX-01/02/04/08/09: main learning actions remain easy to reach on desktop a
   await page.getByRole('button', { name: '练一练', exact: true }).click();
   await expect(page.getByRole('button', { name: '开始本课练习', exact: false })).toBeInViewport();
   await page.getByRole('button', { name: '返回首页', exact: false }).click();
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
   await page.locator('[data-lesson-id="lesson-14"]').click();
   await expect(page.locator('#lesson-heading-lesson-14')).toBeFocused();
   expect(await page.evaluate(() => scrollY)).toBeLessThan(5);
   await expect(page.getByRole('button', { name: '写一写', exact: true })).toBeInViewport();
   await page.getByRole('button', { name: '返回首页', exact: false }).click();
-  await expect(page.locator('[data-lesson-id="lesson-14"]')).toBeFocused();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await expect(page.locator('#entry-pinyin')).toBeFocused();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.locator('.daily-sections button').first().click();
   await expect(page.getByRole('button', { name: '开始跟读', exact: false })).toBeInViewport();
   await expect(page.locator('.daily-days')).toHaveCount(0);

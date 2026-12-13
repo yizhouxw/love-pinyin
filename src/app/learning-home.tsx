@@ -17,7 +17,11 @@ import { AdultConfirmDialog } from './management-controls';
 import { Notice } from './notice';
 import { PairingManagement } from './pairing-management';
 import { ParentPanel } from './parent-panel';
-import { ReleaseHistory } from './release-history';
+import { playPinyin, productName } from '../platform/product';
+import { readingLesson } from '../domain/practice-packs';
+import { readPosition, rememberPosition } from '../platform/study-position';
+import { readPoemId } from '../platform/poetry-preference';
+import poems from '../../content/poetry.json';
 
 import { useClassroom } from './use-classroom';
 import { useExercise } from './use-exercise';
@@ -52,7 +56,7 @@ export function LearningHome({
     guidanceEnabled,
     changeGuidance,
   } = classroom;
-  const { voice, enableVoice, playVoice, stopVoice, beginLesson, beginReview } = exercise;
+  const { voice, stopVoice, beginLesson, beginReview } = exercise;
 
   const { practicePacks, activePractice } = materials;
   const {
@@ -65,7 +69,7 @@ export function LearningHome({
     setParentGateOpen,
     lessonViewId,
     setLessonViewId,
-    lessonFromCatalogue,
+
     openLesson,
   } = navigation;
   if (!boot || !practicePacks) return null;
@@ -78,6 +82,36 @@ export function LearningHome({
       ),
     ),
   );
+  const saved = readPosition();
+  const pinyinLesson = lessonById.get(saved.lesson ?? '') ?? currentLesson ?? lessons[0]!;
+  const reading =
+    saved.last === 'texts' ? readingLesson(practicePacks, saved.book, saved.extension) : null;
+  const day = materials.activeDaily?.days.find((d) => d.id === saved.day);
+  const resumeTitle =
+    saved.last === 'poetry'
+      ? '古诗 · ' +
+        (poems.find((p) => p.id === readPoemId()) ?? poems.find((p) => p.category === '课内'))!
+          .title
+      : saved.last === 'texts' && reading
+        ? (reading.original ? '拓展朗读' : '课文') + ' · ' + reading.lesson.passages[0]?.title
+        : saved.last === 'word-practice'
+          ? (saved.writing ? '听写' : '词语') +
+            ' · ' +
+            (
+              activePractice?.words.lessons.find((l) => l.id === saved.book) ??
+              activePractice?.words.lessons[0]
+            )?.title
+          : saved.last === 'daily-reading' && day
+            ? '跟读 · ' + day.title
+            : pinyinLesson
+              ? `第 ${pinyinLesson.order} 课 · ${pinyinLesson.title}`
+              : '请选择当前课';
+  function resume() {
+    stopVoice();
+    if (saved.last === 'lesson') openLesson(pinyinLesson.id);
+    else if (saved.last) section.open(saved.last);
+    else if (currentLesson) void act(() => beginLesson(currentLesson.id));
+  }
   const mastery = progress?.mastery ?? [];
   const masteryById = new Map(mastery.map((item) => [item.knowledgeId, item]));
   return (
@@ -92,8 +126,8 @@ export function LearningHome({
           />
         )}
         <div className="brand">
-          <img className="brand-mark" src="/logo.svg" alt="" />
-          <span>爱拼音</span>
+          <img className="brand-mark" src={playPinyin ? '/play.svg' : '/logo.svg'} alt="" />
+          <span>{productName}</span>
         </div>
         {(!lessonViewId || parentOpen) && (
           <GuidanceSwitch enabled={guidanceEnabled} onChange={changeGuidance} label="语音" />
@@ -119,67 +153,136 @@ export function LearningHome({
       />
       {progress && curriculum && (
         <>
-          {(!lessonViewId || parentOpen) && (
-            <section className={`welcome ${parentOpen ? 'parent-welcome' : 'learning-welcome'}`}>
+          {parentOpen && (
+            <section className="welcome parent-welcome">
               <div>
-                {parentOpen && (
-                  <p className="eyebrow">{boot.guest ? '访客学习空间' : '家庭学习空间'}</p>
-                )}
-                <div className="context-title-row learning-header">
-                  <h1>{parentOpen ? '家长管理' : <>今天学拼音</>}</h1>
-                  {!parentOpen && (
-                    <ContextHelp label="学习帮助">
-                      <VoiceButton id="ui-welcome" voice={voice} label="听怎么玩" />
-                    </ContextHelp>
-                  )}
-                </div>
-                {parentOpen ? (
-                  <p>
-                    {boot.device?.label} · {boot.guest ? '临时学习设置' : '家庭学习设置'}
-                  </p>
-                ) : (
-                  <h2 className="current-course">
-                    {currentLesson
-                      ? `第 ${currentLesson.order} 课 · ${currentLesson.title}`
-                      : '请选择当前课'}
-                  </h2>
-                )}
-                {!parentOpen && (
-                  <>
-                    {!currentLesson && (
-                      <p className="current-course-help">
-                        保存的当前课不在此课程版本中。已有学习记录会保留，请家长重新选择学校正在学习的课程。
-                      </p>
-                    )}
-                    <div className="start-actions">
-                      <button
-                        className="start-button"
-                        disabled={busy || !currentLesson || !canPracticeCurrent}
-                        onClick={() =>
-                          void act(async () => {
-                            await beginLesson(progress.selectedLessonId);
-                          })
-                        }
-                      >
-                        {!currentLesson
-                          ? '请家长先选择当前课'
-                          : canPracticeCurrent
-                            ? '开始今天的练习'
-                            : '课程资料准备中'}{' '}
-                        <span aria-hidden="true">▶</span>
-                      </button>
-                      <button
-                        className="listen-lesson-button"
-                        disabled={!currentLesson || busy}
-                        onClick={() => currentLesson && openLesson(currentLesson.id)}
-                      >
-                        课堂学习 <span aria-hidden="true">→</span>
-                      </button>
-                    </div>
-                  </>
-                )}
+                <h1>家长管理</h1>
+                <p>
+                  {boot.device?.label} · {boot.guest ? '临时学习设置' : '家庭学习设置'}
+                </p>
               </div>
             </section>
+          )}
+          {!parentOpen && !lessonViewId && (
+            <div className="study-home">
+              <div className="study-heading">
+                <h1>{saved.last ? '接着学' : '今天学什么？'}</h1>
+                <ContextHelp label="学习帮助">
+                  <VoiceButton id="ui-lesson" voice={voice} label="听拼音玩法" />
+                  <VoiceButton id="word-ui-read" voice={voice} label="听词语玩法" />
+                  <VoiceButton id="word-ui-recite" voice={voice} label="听课文玩法" />
+                </ContextHelp>
+              </div>
+              <div className="study-continue">
+                <div>
+                  <h2 className="current-course">
+                    {!currentLesson && !saved.last ? '请选择当前课' : resumeTitle}
+                  </h2>
+                  {!currentLesson && (
+                    <p className="current-course-help">
+                      保存的当前课不在此课程版本中。已有学习记录会保留，请家长重新选择学校正在学习的课程。
+                    </p>
+                  )}
+                </div>
+                <button
+                  className="start-button"
+                  disabled={busy || (!saved.last && !canPracticeCurrent)}
+                  onClick={resume}
+                >
+                  {saved.last
+                    ? '继续上次学习'
+                    : !currentLesson
+                      ? '请家长先选择当前课'
+                      : canPracticeCurrent
+                        ? '开始今天的练习'
+                        : '课程资料准备中'}{' '}
+                  <span aria-hidden="true">▶</span>
+                </button>
+              </div>
+              <nav className="study-tracks" aria-label="学习内容">
+                <button
+                  id="entry-pinyin"
+                  className="listen-lesson-button"
+                  aria-label="拼音 · 课堂学习"
+                  onClick={() => {
+                    stopVoice();
+                    openLesson(pinyinLesson.id);
+                  }}
+                >
+                  <span className="track-icon" aria-hidden="true">
+                    <svg viewBox="0 0 80 64">
+                      <path
+                        d="M5 14H75M5 27H75M5 40H75M5 53H75"
+                        stroke="currentColor"
+                        opacity=".35"
+                        fill="none"
+                      />
+                      <text x="40" y="40" textAnchor="middle" fontSize="32" fill="currentColor">
+                        ā
+                      </text>
+                    </svg>
+                  </span>
+                  <strong>拼音</strong>
+                  <small>听读 · 书写 · 练习</small>
+                </button>
+                <button
+                  id="entry-word-practice"
+                  aria-label="词语 · 进入词语天天练 →"
+                  onClick={() => {
+                    stopVoice();
+                    section.open('word-practice');
+                  }}
+                >
+                  <span className="track-icon" aria-hidden="true">
+                    <svg viewBox="0 0 80 64" fill="none" stroke="currentColor" strokeWidth="3">
+                      <rect
+                        x="14"
+                        y="10"
+                        width="36"
+                        height="44"
+                        rx="6"
+                        transform="rotate(-12 32 32)"
+                      />
+                      <rect
+                        x="29"
+                        y="10"
+                        width="36"
+                        height="44"
+                        rx="6"
+                        fill="var(--tile)"
+                        transform="rotate(8 47 32)"
+                      />
+                      <path d="M39 23l18 3M38 32l18 3M37 41l11 2" />
+                    </svg>
+                  </span>
+                  <strong>词语</strong>
+                  <small>拼读 · 听写</small>
+                </button>
+                <button
+                  id="entry-texts"
+                  aria-label="课文 · 朗读与背诵"
+                  onClick={() => {
+                    stopVoice();
+                    section.open('texts');
+                  }}
+                >
+                  <span className="track-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 80 64"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      fill="none"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M40 18Q26 8 8 13V49Q26 44 40 54Q54 44 72 49V13Q54 8 40 18V54M16 22Q24 20 32 24M16 32Q24 30 32 34M48 24Q56 20 64 22M48 34Q56 30 64 32" />
+                    </svg>
+                  </span>
+                  <strong>课文</strong>
+                  <small>朗读 · 背诵 · 古诗</small>
+                </button>
+              </nav>
+              <VoiceFailure voice={voice} />
+            </div>
           )}
           {!parentOpen && progress.clockSkewDetected && (
             <div className="error-notice" role="alert">
@@ -237,185 +340,105 @@ export function LearningHome({
               />
             )
           ) : lessonViewId ? (
-            <div className="lesson-workspace">
-              {isNativeApp() && (
-                <aside className="ios-course-sidebar" aria-label="课程列表">
-                  <LessonNavigation
-                    lessons={lessons}
-                    currentLesson={currentLesson}
-                    viewedLessonId={lessonViewId}
-                    masteryById={masteryById}
-                    onSelect={(id) => openLesson(id, lessonFromCatalogue.current)}
-                  />
-                </aside>
-              )}
-              <LessonDetail
-                key={lessonViewId}
-                lesson={lessonById.get(lessonViewId)}
-                knowledge={
-                  curriculum?.knowledgeItems.filter((item) => item.lessonId === lessonViewId) ?? []
-                }
-                audioRequirements={(curriculum?.audioRequirements ?? []).map((asset) =>
-                  activePractice?.audioPrefix
-                    ? {
-                        ...asset,
-                        standardSource: {
-                          title: 'audio-cmn · 王琛',
-                          exampleTone: asset.standardSource?.exampleTone ?? null,
-                        },
-                      }
-                    : asset,
-                )}
-                familyAudio={activePractice?.lessons[lessonViewId]}
-                illustrations={curriculum?.illustrations}
-                writingCatalog={curriculum?.writing}
-                soundEnabled={guidanceEnabled}
-                onGuidanceChange={changeGuidance}
-                masteryById={masteryById}
-                busy={busy}
-                withinCurrentRange={Boolean(
-                  lessonById.get(lessonViewId) &&
-                  currentLesson &&
-                  lessonById.get(lessonViewId)!.order <= currentLesson.order,
-                )}
-                canPractice={Boolean(
-                  lessonById.get(lessonViewId) &&
-                  currentLesson &&
-                  lessonById.get(lessonViewId)!.order <= currentLesson.order &&
-                  lessonById
-                    .get(lessonViewId)
-                    ?.exerciseIds.some((exerciseId) =>
-                      curriculum?.exercises.some(
-                        (exercise) =>
-                          exercise.id === exerciseId &&
-                          [
-                            'listen-choice',
-                            'symbol-choice',
-                            'tone-choice',
-                            'blend-choice',
-                          ].includes(exercise.type),
-                      ),
-                    ),
-                )}
-                onBack={() => setLessonViewId(null)}
-                onReview={(knowledgeId: string) =>
-                  void act(async () => {
-                    await beginReview(knowledgeId);
-                    setLessonViewId(null);
-                  })
-                }
-                onStart={() =>
-                  void act(async () => {
-                    await beginLesson(lessonViewId);
-                    setLessonViewId(null);
-                  })
-                }
-              />
-            </div>
-          ) : (
             <>
-              <nav className="practice-entries" aria-label="练习与游戏">
-                <button
-                  id="entry-daily-reading"
-                  aria-label="进入天天练拼音"
-                  onClick={() => {
-                    stopVoice();
-                    section.open('daily-reading');
-                  }}
-                >
-                  <span aria-hidden="true">🎧</span>
-                  <span>
-                    <strong>天天练拼音</strong>
-                    <small>听一听，跟着读</small>
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-                <button
-                  id="entry-word-practice"
-                  aria-label="进入词语天天练 →"
-                  onClick={() => {
-                    stopVoice();
-                    section.open('word-practice');
-                  }}
-                >
-                  <span aria-hidden="true">📖</span>
-                  <span>
-                    <strong>词语天天练</strong>
-                    <small>拼读、听写、背诵</small>
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-                <button
-                  id="entry-poetry"
-                  aria-label="进入古诗词积累"
-                  onClick={() => {
-                    stopVoice();
-                    section.open('poetry');
-                  }}
-                >
-                  <span aria-hidden="true">📜</span>
-                  <span>
-                    <strong>古诗词积累</strong>
-                    <small>听古诗，读一读，背一背</small>
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-                <button
-                  id="entry-games"
-                  aria-label="进入游戏乐园"
-                  onClick={() => {
-                    stopVoice();
-                    enableVoice();
-                    section.open('games');
-                    if (guidanceEnabled) playVoice('ui-game_welcome');
-                  }}
-                >
-                  <span aria-hidden="true">🎮</span>
-                  <span>
-                    <strong>拼音游戏乐园</strong>
-                    <small>四款游戏练拼音</small>
-                  </span>
-                  <span aria-hidden="true">›</span>
-                </button>
-              </nav>
-              <details className="course-browser">
+              <details className="course-browser" key={lessonViewId}>
                 <summary>查看全部课程</summary>
                 <LessonNavigation
                   lessons={lessons}
                   currentLesson={currentLesson}
+                  viewedLessonId={lessonViewId}
                   masteryById={masteryById}
-                  onSelect={(id) => openLesson(id, true)}
+                  onSelect={(id) => openLesson(id)}
                 />
               </details>
-
-              <VoiceFailure voice={voice} />
-              <details className="home-progress-note">
-                <summary>我的拼音花园 · {progress.completedSessions} 片叶子</summary>
-                <span role="img" aria-label={`拼音花园已长出 ${progress.completedSessions} 片叶子`}>
-                  🌱 {progress.completedSessions} 片叶子
-                </span>
-                <p>每完成一轮长出一片叶子。可以随时休息。</p>
-              </details>
+              <div className="lesson-workspace">
+                <LessonDetail
+                  key={lessonViewId}
+                  lesson={lessonById.get(lessonViewId)}
+                  knowledge={
+                    curriculum?.knowledgeItems.filter((item) => item.lessonId === lessonViewId) ??
+                    []
+                  }
+                  audioRequirements={(curriculum?.audioRequirements ?? []).map((asset) =>
+                    activePractice?.audioPrefix
+                      ? {
+                          ...asset,
+                          standardSource: {
+                            title: 'audio-cmn · 王琛',
+                            exampleTone: asset.standardSource?.exampleTone ?? null,
+                          },
+                        }
+                      : asset,
+                  )}
+                  familyAudio={activePractice?.lessons[lessonViewId]}
+                  illustrations={curriculum?.illustrations}
+                  writingCatalog={curriculum?.writing}
+                  soundEnabled={guidanceEnabled}
+                  onGuidanceChange={changeGuidance}
+                  masteryById={masteryById}
+                  busy={busy}
+                  withinCurrentRange={Boolean(
+                    lessonById.get(lessonViewId) &&
+                    currentLesson &&
+                    lessonById.get(lessonViewId)!.order <= currentLesson.order,
+                  )}
+                  canPractice={Boolean(
+                    lessonById.get(lessonViewId) &&
+                    currentLesson &&
+                    lessonById.get(lessonViewId)!.order <= currentLesson.order &&
+                    lessonById
+                      .get(lessonViewId)
+                      ?.exerciseIds.some((exerciseId) =>
+                        curriculum?.exercises.some(
+                          (exercise) =>
+                            exercise.id === exerciseId &&
+                            [
+                              'listen-choice',
+                              'symbol-choice',
+                              'tone-choice',
+                              'blend-choice',
+                            ].includes(exercise.type),
+                        ),
+                      ),
+                  )}
+                  onDaily={() => {
+                    const day = materials.activeDaily?.days.find(
+                      (d) => d.number === lessonById.get(lessonViewId)?.order,
+                    );
+                    if (day && day.id !== saved.day)
+                      rememberPosition({
+                        last: 'daily-reading',
+                        day: day.id,
+                        section: undefined,
+                        item: undefined,
+                      });
+                    setLessonViewId(null);
+                    section.open('daily-reading');
+                  }}
+                  onBack={() => setLessonViewId(null)}
+                  onReview={(knowledgeId: string) =>
+                    void act(async () => {
+                      await beginReview(knowledgeId);
+                      setLessonViewId(null);
+                    })
+                  }
+                  onStart={() =>
+                    void act(async () => {
+                      await beginLesson(lessonViewId);
+                      setLessonViewId(null);
+                    })
+                  }
+                />
+              </div>
               {(progress.reviewRecommendations ?? []).length > 0 && (
                 <section className="map-card review-recommendations" aria-label="今日推荐复习">
-                  <div className="section-heading">
-                    <div>
-                      <span className="eyebrow">逾期优先 · 每次两题</span>
-                      <h2>今日推荐复习</h2>
-                    </div>
-                    <span className="map-count">最多 3 项</span>
-                  </div>
+                  <h2>再练一练</h2>
                   <div className="recommendation-list">
                     {progress.reviewRecommendations!.map((recommendation) => (
                       <article className="recommendation-item" key={recommendation.knowledgeId}>
                         <div>
                           <strong>{recommendation.symbol}</strong>
                           <span>{recommendation.lessonTitle}</span>
-                          <small>
-                            {recommendation.overdueDays > 0
-                              ? `已逾期 ${recommendation.overdueDays} 天`
-                              : '今天到期'}
-                          </small>
                         </div>
                         <button
                           className="review-start-button"
@@ -423,6 +446,7 @@ export function LearningHome({
                           onClick={() =>
                             void act(async () => {
                               await beginReview(recommendation.knowledgeId);
+                              setLessonViewId(null);
                             })
                           }
                         >
@@ -434,17 +458,12 @@ export function LearningHome({
                 </section>
               )}
             </>
-          )}
+          ) : null}
           {parentOpen && boot.guest && !isMacApp() && !isNativeApp() && (
             <details className="management-section">
               <summary>连接其他设备</summary>
               <PairingManagement />
             </details>
-          )}
-          {!parentOpen && (
-            <footer>
-              <ReleaseHistory contentVersion={curriculum?.contentVersion} />
-            </footer>
           )}
         </>
       )}

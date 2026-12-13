@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect, type Page } from '@playwright/test';
 import { test } from '../support/real-server';
 import curriculum from '../../content/curriculum.json' with { type: 'json' };
@@ -13,7 +14,7 @@ async function enter(page: Page, url: string, title: string) {
   await page.goto(url);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/sessions') && r.request().method() === 'POST',
   );

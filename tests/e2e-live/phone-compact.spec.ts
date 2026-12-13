@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect, type Locator, type Page } from '@playwright/test';
 import { test } from '../support/real-server';
 import { pairForHouseholdMaterial } from '../support/household-material';
@@ -21,7 +22,7 @@ test('PHONE-01: classroom question and response controls fit on a small phone', 
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   await page.getByRole('button', { name: '练一练', exact: true }).click();
   await page.getByRole('button', { name: '开始本课练习' }).click();
   const controls = [
@@ -40,7 +41,8 @@ test('PHONE-02: daily reading and dictation controls stay with their material', 
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   const start = page.getByRole('button', { name: '开始第 1 份跟读' });
   await checkFirstScreen(page, [start]);
   await start.click();
@@ -74,7 +76,7 @@ for (const game of games.games) {
     appUrl,
   }) => {
     await pairForHouseholdMaterial(page, appUrl);
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     await page.getByRole('button', { name: `开始${game.title}` }).click();
     const controls = [
       page.locator('.scene-nav'),
@@ -100,7 +102,8 @@ test('DAILY-18: phone practice picker shares the word course sheet and preserves
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   const next = page.getByRole('button', { name: '下一份', exact: true });
   await next.click();
   await page.getByRole('button', { name: '开始第 2 份跟读' }).click();

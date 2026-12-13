@@ -3,9 +3,9 @@
 import json
 import secrets
 from datetime import UTC, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
 from server.api_dependencies import mutable, paired
@@ -370,12 +370,16 @@ def change_game_settings(
 
 
 @router.get("/sessions/current")
-def current_session(device: dict = Depends(paired)) -> dict | None:
+def current_session(
+    device: dict = Depends(paired),
+    product: Annotated[Literal["play", "learn"] | None, Header(alias="X-LP-Product")] = None,
+) -> dict | None:
     with connect() as db:
         row = db.execute(
             """SELECT * FROM sessions WHERE household_id=? AND status='active'
+               AND (? IS NULL OR (game_id IS NOT NULL) = ?)
                ORDER BY started_at DESC LIMIT 1""",
-            (device["household_id"],),
+            (device["household_id"], product, product == "play"),
         ).fetchone()
         if not row:
             return None

@@ -32,5 +32,8 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-  build: { target: ['chrome120', 'edge120', 'firefox121', 'safari17'] },
+  build: {
+    rollupOptions: { input: ['index.html', 'play.html'] },
+    target: ['chrome120', 'edge120', 'firefox121', 'safari17'],
+  },
 }));

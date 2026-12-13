@@ -1,8 +1,10 @@
+import { playPinyin } from './product';
 import { isNativeApp } from './ios-app';
 import { isMacApp } from './mac-app';
 
 /** Per-tab temporary progress. No cookies, localStorage or server guest account. */
-const CACHE_KEY = 'lp.guest.v1';
+export const guestPrefix = playPinyin ? 'lp.play.guest.' : 'lp.guest.';
+const CACHE_KEY = playPinyin ? 'lp.guest.play.v1' : 'lp.guest.v1';
 let guestMode: boolean | undefined;
 let leaving = false;
 
@@ -29,10 +31,10 @@ export function startGuest() {
 
 export function leaveGuest() {
   sessionStorage.removeItem(CACHE_KEY);
-  sessionStorage.removeItem('lp.guest.playback-gap');
+  sessionStorage.removeItem(guestPrefix + 'playback-gap');
   leaving = true;
   for (const key of Object.keys(sessionStorage)) {
-    if (key.startsWith('lp.guest.pending-answer.') || key.startsWith('lp.guest.pref.'))
+    if (key.startsWith(guestPrefix + 'pending-answer.') || key.startsWith(guestPrefix + 'pref.'))
       sessionStorage.removeItem(key);
   }
   window.location.reload();

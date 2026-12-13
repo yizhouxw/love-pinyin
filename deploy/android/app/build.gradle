@@ -4,6 +4,15 @@ android {
  compileSdk { version = release(36) { minorApiLevel = 1 } }
  buildToolsVersion '36.0.0'
  defaultConfig { applicationId 'org.lovepinyin.android'; minSdk 26; targetSdk 36; versionCode 4; versionName '0.11.0' }
+ defaultConfig { manifestPlaceholders = [appLabel: '爱拼音'] }
+ buildTypes {
+  play {
+   initWith debug
+   applicationIdSuffix '.play'
+   manifestPlaceholders = [appLabel: '拼音游戏']
+   matchingFallbacks = ['debug']
+  }
+ }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 android { androidResources { noCompress += ['mp3', 'm4a', 'wav'] } }

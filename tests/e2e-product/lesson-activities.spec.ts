@@ -7,7 +7,7 @@ test('UX-02: course activities are focused, pictures browse individually and pra
 }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   await expect(page.locator('.word-card')).toHaveCount(1);
   await expect(page.locator('.writing-stage')).toHaveCount(0);
   await expect(page.locator('.knowledge-card').first()).not.toBeVisible();

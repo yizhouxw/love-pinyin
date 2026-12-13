@@ -36,7 +36,8 @@ test('DAILY-15 / WORD-13: both practices request the final with the target tone'
 
   await page.getByRole('button', { name: '返回首页' }).click();
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 3);
   await page.getByRole('button', { name: /读词语/ }).click();
   await chooseSpelling(page);

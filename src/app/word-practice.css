@@ -1051,3 +1051,25 @@
 .word-course-trigger[data-pointer-return]:focus-visible {
   outline: none;
 }
+.word-practice .word-modes {
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  grid-template-columns: none;
+}
+.word-practice .word-modes button {
+  min-width: 0;
+  line-height: 1.2;
+}
+.word-practice .switch-passage {
+  margin-inline: 8px;
+  font-size: 1rem;
+}
+@media (max-width: 440px) {
+  .word-practice .word-modes:has(#entry-poetry) {
+    gap: 4px;
+  }
+  .word-practice .word-modes:has(#entry-poetry) button {
+    padding-inline: 2px;
+    font-size: 0.94rem;
+  }
+}

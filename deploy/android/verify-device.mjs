@@ -9,7 +9,9 @@ const adb = process.env.ANDROID_HOME
 const serial = process.env.ANDROID_SERIAL;
 if (!serial) throw new Error('Set ANDROID_SERIAL to the authorized test device');
 const run = (...args) => execFileSync(adb, ['-s', serial, ...args], { encoding: 'utf8' }).trim();
-const pid = run('shell', 'pidof', 'org.lovepinyin.android');
+const mode = process.argv[2] ?? 'reading';
+const packageName = mode === 'games' ? 'org.lovepinyin.android.play' : 'org.lovepinyin.android';
+const pid = run('shell', 'pidof', packageName);
 if (!/^\d+$/.test(pid))
   throw new Error('Start the debuggable app with an isolated verificationId first');
 run('forward', 'tcp:9237', `localabstract:webview_devtools_remote_${pid}`);
@@ -127,7 +129,6 @@ async function played(button) {
 }
 try {
   await probe();
-  const mode = process.argv[2] ?? 'reading';
   if (mode === 'reading') {
     await home();
     await page.getByRole('button', { name: /词语天天练/ }).click();
@@ -144,13 +145,16 @@ try {
     await page.getByRole('button', { name: '下一个', exact: true }).click();
     await expect(page.getByRole('button', { name: '揭晓答案', exact: true })).toBeVisible();
     checks.push('dictation plays, reveals, and hides next answer');
-    await page.getByRole('button', { name: '拓展朗读', exact: true }).click();
+    await page.getByRole('button', { name: /^(课文背诵|拓展朗读)$/ }).click();
+    const extension = page.getByRole('button', { name: '读拓展短文', exact: true });
+    if (await extension.isVisible()) await extension.click();
     await played(page.getByRole('button', { name: '听第1段', exact: true }));
     await page.getByRole('button', { name: '隐藏短文', exact: true }).click();
     shot('reading-hidden');
     checks.push('passage audio and hidden reading');
     await home();
-    await page.getByRole('button', { name: /天天练拼音/ }).click();
+    await page.click('#entry-pinyin');
+    await page.click('#entry-daily-reading');
     writeFileSync(
       `${out}/daily-controls.json`,
       JSON.stringify(
@@ -173,7 +177,8 @@ try {
       if (await mark.isVisible()) await mark.click();
       await expect(page.getByRole('button', { name: '本部分已练习 ✓', exact: true })).toBeVisible();
       await home();
-      await page.getByRole('button', { name: /天天练拼音/ }).click();
+      await page.click('#entry-pinyin');
+      await page.click('#entry-daily-reading');
       await page.getByRole('button', { name: '开始第 1 份跟读', exact: true }).click();
       await played(page.getByRole('button', { name: /开始跟读/ }));
       await page.getByRole('button', { name: /读过了，下一条/ }).click();
@@ -228,6 +233,7 @@ try {
     await expect(source).toHaveValue('original');
     await Promise.all([page.waitForEvent('load'), source.selectOption('household')]);
     await home();
+    await page.click('#entry-pinyin');
     await page.getByText('查看全部课程', { exact: true }).click();
     await page.locator('button[data-lesson-id]').first().click();
     await page.getByRole('button', { name: /播放课程录音/ }).click();
@@ -260,6 +266,7 @@ try {
     );
   } else if (mode === 'audio') {
     await home();
+    await page.click('#entry-pinyin');
     await page.getByText('查看全部课程', { exact: true }).click();
     await page.locator('button[data-lesson-id]').first().click();
     await page.getByRole('button', { name: /播放课程录音/ }).click();
@@ -312,7 +319,7 @@ try {
     );
     await page.reload();
     await probe();
-    await page.getByRole('button', { name: /进入游戏乐园|拼音游戏乐园/ }).click();
+    await expect(page.locator('.game-zone')).toBeVisible();
     for (const game of games) {
       await api('/rest/complete', 'POST');
       await page.reload();
@@ -336,8 +343,6 @@ try {
       console.log(checks.at(-1));
       const finish = page.getByRole('button', { name: /完成|返回游戏乐园|回到游戏乐园/ }).first();
       if (await finish.isVisible()) await finish.click();
-      if (await page.getByRole('button', { name: /进入游戏乐园|拼音游戏乐园/ }).isVisible())
-        await page.getByRole('button', { name: /进入游戏乐园|拼音游戏乐园/ }).click();
     }
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

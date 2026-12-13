@@ -1,3 +1,4 @@
+import { readPosition, rememberPosition } from '../platform/study-position';
 import { TeachingHeader } from './teaching-controls';
 import { usePlaybackInterruption } from './use-playback-interruption';
 import { HomeButton } from './home-button';
@@ -31,6 +32,7 @@ export function LessonDetail({
   onGuidanceChange,
   onBack,
   onReview,
+  onDaily,
   onStart,
 }: {
   lesson?: Lesson;
@@ -47,9 +49,16 @@ export function LessonDetail({
   onGuidanceChange: (enabled: boolean) => void;
   onBack: () => void;
   onReview: (knowledgeId: string) => void;
+  onDaily: () => void;
   onStart: () => void;
 }) {
-  const [activity, setActivity] = useState<'listen' | 'write' | 'practice'>('listen');
+  const [activity, setActivity] = useState<'listen' | 'write' | 'practice'>(() => {
+    const pos = readPosition();
+    return pos.lesson === lesson?.id && pos.activity ? pos.activity : 'listen';
+  });
+  useEffect(() => {
+    if (lesson) rememberPosition({ last: 'lesson', lesson: lesson.id, activity });
+  }, [lesson, activity]);
   const activityAnchor = useRef<HTMLHeadingElement>(null);
   const activityChanged = useRef(false);
   useLayoutEffect(() => {
@@ -97,6 +106,17 @@ export function LessonDetail({
             {lesson.title}
           </h2>
         </div>
+        <button
+          className="quiet"
+          id="entry-daily-reading"
+          aria-label="进入天天练拼音"
+          onClick={() => {
+            stopPlayback();
+            onDaily();
+          }}
+        >
+          跟读
+        </button>
       </TeachingHeader>
       <div className="lesson-activities" role="group" aria-label="选择本课活动">
         {(
@@ -203,11 +223,13 @@ export function LessonDetail({
           onGuidanceChange={onGuidanceChange}
         />
       )}
-      <CoursePronunciationPractice
-        key={`${lesson.id}-${activity}`}
-        lessonId={lesson.id}
-        guidanceEnabled={soundEnabled}
-      />
+      {activity === 'listen' && (
+        <CoursePronunciationPractice
+          key={`${lesson.id}-${activity}`}
+          lessonId={lesson.id}
+          guidanceEnabled={soundEnabled}
+        />
+      )}
       <details className="lesson-knowledge">
         <summary>知识与教学提示</summary>
         <ul className="lesson-objectives">

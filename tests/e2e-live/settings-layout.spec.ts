@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 import { pairForHouseholdMaterial } from '../support/household-material';
@@ -30,15 +31,16 @@ test('UX-12: contextual settings and help stay near their tasks across pages', a
   await expect(page.locator('.context-help .word-about')).toHaveCount(1);
   await page.getByRole('button', { name: '完成', exact: true }).click();
   await page.getByRole('button', { name: '返回首页' }).click();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await capture('daily');
   await page.getByRole('button', { name: '返回首页', exact: false }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   await expect(page.locator('.game-zone-heading .context-help')).toHaveCount(1);
   await expect(page.locator('.game-home-info')).toHaveCount(0);
   await capture('games');
-  await page.getByRole('button', { name: '返回首页', exact: false }).click();
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.goto(appUrl);
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   await capture('lesson');
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await expect(page.locator('.writing-controls summary')).toHaveAccessibleName('播放设置');
@@ -48,9 +50,9 @@ test('UX-12: contextual settings and help stay near their tasks across pages', a
   await page.getByRole('button', { name: '我是家长，继续', exact: true }).click();
   await capture('parent');
   await page.getByRole('button', { name: '返回首页', exact: true }).press('Enter');
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   await page.getByRole('button', { name: '家长管理', exact: true }).click();
   await page.getByRole('button', { name: '我是家长，继续', exact: true }).click();
   await page.getByRole('button', { name: '返回首页', exact: true }).press('Enter');
-  await expect(page.getByRole('heading', { name: '今天学拼音' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /接着学|今天学什么/ })).toBeVisible();
 });

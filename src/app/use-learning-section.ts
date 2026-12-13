@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
 
-type Section = 'poetry' | 'games' | 'daily-reading' | 'word-practice';
+type Section = 'poetry' | 'texts' | 'daily-reading' | 'word-practice';
 type Route = Section | 'home';
 
 function readRoute(): Route {
   switch (location.hash) {
     case '#poetry':
       return 'poetry';
-    case '#games':
-      return 'games';
+    case '#texts':
+      return 'texts';
     case '#daily-reading':
       return 'daily-reading';
     case '#word-practice':

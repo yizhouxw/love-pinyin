@@ -18,6 +18,8 @@ WizardStyle=modern
 [Files]
 Source: "..\..\build\windows\app\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [Icons]
+Name: "{autoprograms}\拼音游戏"; Filename: "{app}\PlayPinyin.exe"
+Name: "{autodesktop}\拼音游戏"; Filename: "{app}\PlayPinyin.exe"; Tasks: desktopicon
 Name: "{autoprograms}\爱拼音"; Filename: "{app}\LovePinyin.exe"
 Name: "{autodesktop}\爱拼音"; Filename: "{app}\LovePinyin.exe"; Tasks: desktopicon
 [Tasks]

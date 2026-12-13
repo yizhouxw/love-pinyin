@@ -31,7 +31,7 @@ test('WEB-DEBUG-02: narrow lesson activity switch remains reachable after browsi
 }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   const tabs = page.getByRole('group', { name: '选择本课活动' });
   await page.locator('.lesson-pronunciation').scrollIntoViewIfNeeded();
   await expect(tabs.getByRole('button', { name: '写一写' })).toBeInViewport();

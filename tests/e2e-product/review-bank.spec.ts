@@ -24,6 +24,7 @@ for (const { knowledgeId, symbol, slice } of [
     // Course, question selection, sounds, answers and finish use actual services.
     await seedReview(knowledgeId);
     await page.reload();
+    await page.locator('#entry-pinyin').click();
     const recommendation = page.getByRole('region', { name: '今日推荐复习' });
     await expect(recommendation).toContainText(symbol);
     const created = page.waitForResponse(

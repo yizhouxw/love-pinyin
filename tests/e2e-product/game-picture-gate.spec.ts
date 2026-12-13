@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 import { playScene } from '../support/scene-actions';
@@ -20,7 +21,7 @@ test('ANDROID-03: scene target answers do not wait for unmounted classroom pictu
     for (const task of session.tasks ?? []) task.exercise.pictureId = 'unmounted-classroom-picture';
     await route.fulfill({ response, json: session });
   });
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/sessions') && r.request().method() === 'POST',
   );

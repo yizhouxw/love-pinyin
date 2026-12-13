@@ -46,3 +46,14 @@ export function dailyForPractice(packs: PracticePacks, source: PracticeSource): 
     }),
   };
 }
+
+export function readingLesson(packs: PracticePacks, id: string | undefined, extension = false) {
+  const lessons = packs.original.words.lessons;
+  const matching = lessons.find((l) => l.id === id);
+  const textbook = packs.household?.words.lessons;
+  const firstText = textbook?.find((l) => l.passages.length);
+  const lesson = matching ?? lessons.find((l) => l.id === firstText?.id) ?? lessons[0]!;
+  const expanded = extension && Boolean(matching);
+  const family = textbook?.find((l) => l.id === lesson.id && l.passages.length);
+  return { lesson: !expanded && family ? family : lesson, family, original: expanded || !family };
+}

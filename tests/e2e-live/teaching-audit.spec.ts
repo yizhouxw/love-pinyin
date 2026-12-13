@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import games from '../../content/games.json' with { type: 'json' };
 import { test } from '../support/real-server';
@@ -55,6 +56,7 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await inspect('pair');
   await pairForHouseholdMaterial(page, appUrl);
   await inspect('home');
+  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   await expect(page.locator('.poetry-lines')).toBeVisible();
   await inspect('poetry');
@@ -67,9 +69,11 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await page.locator('#entry-word-practice').click();
   await expect(page.locator('.word-grid')).toBeVisible();
   await inspect('word-practice');
-  await click('词语听写');
+  await click('上一课');
+  await expect(page.getByRole('button', { name: '词语听写' })).toHaveCount(0);
   await inspect('dictation');
-  await page.getByRole('button', { name: /去听写/ }).click();
+  await page.getByRole('button', { name: '下一课', exact: true }).click();
+  await page.getByRole('button', { name: '词语听写' }).click();
   await inspect('dictation-ready');
   await click('揭晓答案');
   await inspect('dictation-reveal');
@@ -79,6 +83,7 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await inspect('word-picker');
   await page.keyboard.press('Escape');
   await home();
+  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await expect(page.locator('.daily-sections button').first()).toBeVisible();
   await inspect('daily-reading');
@@ -88,7 +93,7 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await inspect('daily-picker');
   await page.keyboard.press('Escape');
   await home();
-  await page.locator('#entry-games').click();
+  await openPlay(page);
   await expect(page.locator('.game-zone-heading')).toBeVisible();
   await inspect('games');
   for (const game of games.games) {
@@ -106,12 +111,12 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
     .getByRole('button', { name: /回游戏乐园/ })
     .first()
     .click();
-  await home();
+  await page.goto(appUrl);
   await click('家长管理');
   await click('我是家长，继续');
   await inspect('parent');
   await home();
-  await click('课堂学习');
+  await click('拼音 · 课堂学习');
   await inspect('class');
   await click('写一写');
   await inspect('writing');

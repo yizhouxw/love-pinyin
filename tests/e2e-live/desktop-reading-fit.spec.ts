@@ -16,7 +16,8 @@ for (const [day, title] of [
   }) => {
     await pairForHouseholdMaterial(page, appUrl);
     await useHouseholdMaterial(page);
-    await page.getByRole('button', { name: '进入天天练拼音' }).click();
+    await page.locator('#entry-pinyin').click();
+    await page.locator('#entry-daily-reading').click();
     await selectDailyMaterial(page, day);
     await page.getByRole('button', { name: new RegExp('^' + title) }).click();
     await page.locator('.daily-list button').first().waitFor();

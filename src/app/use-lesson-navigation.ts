@@ -9,10 +9,9 @@ export function useLessonNavigation({
   const [parentOpen, setParentOpen] = useState(false);
   const [parentGateOpen, setParentGateOpen] = useState(false);
   const [lessonViewId, setLessonViewId] = useState<string | null>(null);
-  const lessonFromCatalogue = useRef(false);
+
   const previousLessonView = useRef<string | null>(null);
-  function openLesson(id: string, fromCatalogue = false) {
-    lessonFromCatalogue.current = fromCatalogue;
+  function openLesson(id: string) {
     setLessonViewId(id);
   }
   useEffect(() => {
@@ -20,13 +19,7 @@ export function useLessonNavigation({
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.getElementById(`lesson-heading-${lessonViewId}`)?.focus({ preventScroll: true });
     } else if (previousLessonView.current) {
-      if (lessonFromCatalogue.current) {
-        const catalogue = document.querySelector<HTMLDetailsElement>('.course-browser');
-        if (catalogue) catalogue.open = true;
-        catalogue
-          ?.querySelector<HTMLButtonElement>(`[data-lesson-id="${previousLessonView.current}"]`)
-          ?.focus();
-      } else document.querySelector<HTMLButtonElement>('.listen-lesson-button')?.focus();
+      document.querySelector<HTMLButtonElement>('.listen-lesson-button')?.focus();
     }
     previousLessonView.current = lessonViewId;
   }, [lessonViewId]);
@@ -45,7 +38,7 @@ export function useLessonNavigation({
     setParentGateOpen,
     lessonViewId,
     setLessonViewId,
-    lessonFromCatalogue,
+
     openLesson,
   };
 }

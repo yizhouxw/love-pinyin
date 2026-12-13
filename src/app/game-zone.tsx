@@ -1,4 +1,3 @@
-import { TeachingHeader } from './teaching-controls';
 import { QuickSettings, CloseQuickSettings, ContextHelp } from './quick-settings';
 import { PinyinShop } from './pinyin-shop';
 import { shopRules } from '../domain/pinyin-shop';
@@ -67,7 +66,7 @@ export function GameZone({
   voice,
   busy,
   onStart,
-  onBack,
+  onParent,
   guidanceEnabled,
   onGuidanceChange,
 }: {
@@ -78,7 +77,7 @@ export function GameZone({
   guidanceEnabled: boolean;
   onGuidanceChange: (enabled: boolean) => void;
   onStart: (id: string, levelId: string) => void;
-  onBack: () => void;
+  onParent?: () => void;
 }) {
   const [shopOpen, setShopOpen] = useState(false);
   const [selectedLevels, setSelectedLevels] = useState<Record<string, string>>({});
@@ -141,10 +140,15 @@ export function GameZone({
     );
   return (
     <section className="game-zone" aria-label="拼音游戏乐园">
-      <TeachingHeader className="game-zone-heading" onBack={onBack}>
+      <header className="learning-header game-zone-heading">
+        {onParent && (
+          <button className="quiet" onClick={onParent}>
+            家长管理
+          </button>
+        )}
         <div>
-          <h1>拼音游戏乐园</h1>
-          <p>选一款喜欢的游戏，听清拼音就出发。</p>
+          <h1>拼音游戏</h1>
+          <p>Play Pinyin</p>
         </div>
         <nav className="game-zone-nav" aria-label="乐园导航">
           <ContextHelp label="游戏帮助">
@@ -167,7 +171,7 @@ export function GameZone({
             )}
           </ContextHelp>
         </nav>
-      </TeachingHeader>
+      </header>
       <VoiceFailure voice={voice} />
       <aside className="game-budget" aria-label="游戏时长约定" aria-busy={loading}>
         <div className="game-budget-status">

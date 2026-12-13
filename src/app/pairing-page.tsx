@@ -1,3 +1,4 @@
+import { playPinyin, productName } from '../platform/product';
 import { useState } from 'react';
 import type { Bootstrap } from '../domain/learning-api';
 import { api } from '../platform/api-client';
@@ -26,15 +27,15 @@ export function PairingPage({
   return (
     <main className="pair-page">
       <header className="brand">
-        <img className="brand-mark" src="/logo.svg" alt="" />
-        <span>爱拼音</span>
+        <img className="brand-mark" src={playPinyin ? '/play.svg' : '/logo.svg'} alt="" />
+        <span>{productName}</span>
       </header>
       <section className="hero-card">
         <div className="hero-orbit" aria-hidden="true">
           ā
         </div>
         <p className="eyebrow">陪孩子慢慢学 · 每次几分钟</p>
-        <h1>一起学拼音</h1>
+        <h1>{playPinyin ? 'Play Pinyin' : '一起学拼音'}</h1>
         <p>在家庭电脑上运行的学习空间。配对后，学习记录只保存在家庭电脑里。</p>
         <form
           onSubmit={(event) => {

@@ -3,13 +3,16 @@
 import os
 import socket
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
-bundle = Path("build/macos/爱拼音.app/Contents/Resources").resolve()
+play = sys.argv[1:] == ["play"]
+name = "拼音游戏" if play else "爱拼音"
+bundle = Path(f"build/macos/{name}.app/Contents/Resources").resolve()
 root = bundle / "app"
 python = bundle / "python/bin/python3"
 assert not list(root.rglob("*.safetensors"))
@@ -53,7 +56,9 @@ with tempfile.TemporaryDirectory() as directory:
                 ) as response:
                     assert response.status == 200
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=1) as response:
-                    assert b"<!doctype html>" in response.read().lower()
+                    document = response.read().lower()
+                    assert b"<!doctype html>" in document
+                    assert (b'data-product="play"' in document) == play
                 with urllib.request.urlopen(
                     f"http://127.0.0.1:{port}/api/v1/shop-recognition", timeout=1
                 ) as response:

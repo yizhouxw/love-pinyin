@@ -1,3 +1,8 @@
+import { readingLesson } from '../domain/practice-packs';
+import { readPosition, rememberPosition } from '../platform/study-position';
+import type { PracticePacks, PracticeSource } from '../domain/practice-packs';
+import { rememberPoem } from '../platform/poetry-preference';
+import poems from '../../content/poetry.json';
 import { TeachingHeader, CourseNavigation, PracticeSettings } from './teaching-controls';
 import { usePlaybackInterruption } from './use-playback-interruption';
 import { useReadingMode } from './use-playback-settings';
@@ -27,7 +32,11 @@ const modes: { id: WordMode; title: string }[] = [
 ];
 export function WordPractice({
   content: wordPractice,
-  contentId,
+  contentId: activeSource,
+  packs,
+  texts,
+  onPoetry,
+  onReadingChange,
   spellingSyllables,
   onBack,
   guidanceEnabled,
@@ -36,7 +45,11 @@ export function WordPractice({
   onGapChange,
 }: {
   content: WordPracticeContent;
-  contentId: string;
+  contentId: PracticeSource;
+  packs: PracticePacks;
+  texts: boolean;
+  onPoetry: () => void;
+  onReadingChange: (text: boolean) => void;
   spellingSyllables: readonly string[];
   onBack: () => void;
   guidanceEnabled: boolean;
@@ -46,26 +59,57 @@ export function WordPractice({
 }) {
   const wordPane = useRef<HTMLDivElement>(null);
   const passagePane = useRef<HTMLDivElement>(null);
-  const [lessonId, setLessonId] = useState(wordPractice.lessons[0]!.id);
-  const [mode, setMode] = useState<WordMode>('read');
+  const [saved] = useState(readPosition);
+  const [lessonId, setLessonId] = useState(() =>
+    texts
+      ? readingLesson(packs, saved.book).lesson.id
+      : (wordPractice.lessons.find((l) => l.id === saved.book)?.id ?? wordPractice.lessons[0]!.id),
+  );
+  const entry = wordPractice.lessons.find((l) => l.id === lessonId)!;
+  const [mode, setMode] = useState<WordMode>(
+    texts
+      ? 'recite'
+      : saved.book === lessonId && saved.writing && entry.write.length
+        ? 'write'
+        : 'read',
+  );
+  const [extension, setExtension] = useState(saved.book === lessonId && saved.extension === true);
+  const reading = readingLesson(packs, lessonId, extension);
+  const lesson = mode === 'recite' ? reading.lesson : entry;
+  const isOriginal = reading.original;
+  const contentId = mode === 'recite' ? (isOriginal ? 'original' : 'household') : activeSource;
   const [readingMode, setReadingMode] = useReadingMode('wordMode');
-  const isOriginal = contentId === 'original';
   const [revealed, setRevealed] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() =>
+    saved.book === lessonId && saved.dictation && entry.write[saved.dictation]
+      ? saved.dictation
+      : 0,
+  );
   const [hidden, setHidden] = useState(false);
-  const [selectedText, setSelectedText] = useState('');
+  const [selectedText, setSelectedText] = useState(() =>
+    saved.book === lessonId && saved.word ? (entry.read[saved.word]?.text ?? '') : '',
+  );
+  const poem = poems.find((p) => p.category === '课内' && p.title === lesson.passages[0]?.title);
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
   const selection = useRef(0);
-  const [done, setDone] = useState<string[]>(() => {
-    try {
-      return readWordProgress(contentId);
-    } catch {
-      return [];
-    }
+  const [marks, setMarks] = useState(() => {
+    const load = (id: string) => {
+      try {
+        return readWordProgress(id);
+      } catch {
+        return [];
+      }
+    };
+    return { original: load('original'), household: load('household') };
   });
-  const lesson = wordPractice.lessons.find((item) => item.id === lessonId)!;
-  const lessonIndex = wordPractice.lessons.indexOf(lesson);
+  const done = marks[contentId];
+  function completed(activity: WordMode) {
+    const source =
+      activity === 'recite' ? (reading.original ? 'original' : 'household') : activeSource;
+    return marks[source].includes(practiceKey(lesson.id, activity));
+  }
+  const lessonIndex = wordPractice.lessons.indexOf(entry);
   const [voice] = useState(
     () => new WordPlayback((id, signal) => audioPlayer.playPrivate(id, signal)),
   );
@@ -101,12 +145,26 @@ export function WordPractice({
   function selectLesson(id: string) {
     reset();
     setLessonId(id);
+    setExtension(false);
+    if (mode === 'write' && !wordPractice.lessons.find((l) => l.id === id)?.write.length)
+      setMode('read');
   }
   const target = lesson.write[index];
   const selected =
     lesson.read.find((word) => word.audioId === playback.playingId) ??
     lesson.read.find((word) => word.text === selectedText) ??
     lesson.read[0]!;
+  const word = lesson.read.indexOf(selected);
+  useEffect(() => {
+    rememberPosition({
+      last: mode === 'recite' ? 'texts' : 'word-practice',
+      book: lessonId,
+      extension,
+      word,
+      dictation: index,
+      writing: mode === 'write',
+    });
+  }, [mode, lessonId, extension, word, index]);
   useReadingFollow(wordPane, `${mode}:${lessonId}:${selected.text}`, '[aria-pressed="true"]');
   useReadingFollow(
     passagePane,
@@ -114,7 +172,6 @@ export function WordPractice({
     '[aria-current="true"]',
   );
   useEffect(() => {
-    if (wordPane.current) wordPane.current.scrollTop = 0;
     if (passagePane.current) passagePane.current.scrollTop = 0;
   }, [lessonId, mode]);
   const available =
@@ -123,16 +180,10 @@ export function WordPractice({
       : mode === 'write'
         ? lesson.write.length > 0
         : lesson.passages.length > 0;
-  const dictationLesson =
-    !target && mode === 'write'
-      ? [
-          ...wordPractice.lessons.slice(lessonIndex + 1),
-          ...wordPractice.lessons.slice(0, lessonIndex),
-        ].find((item) => item.write.length)
-      : undefined;
   function chooseMode(next: WordMode) {
     reset();
     setMode(next);
+    onReadingChange(next === 'recite');
     if (guidanceEnabled && (next !== 'write' || lesson.write.length)) voice.play(`word-ui-${next}`);
   }
   const selectedKey = practiceKey(lesson.id, mode);
@@ -225,7 +276,7 @@ export function WordPractice({
           voice.stop();
           onBack();
         }}
-        title="词语天天练"
+        title={mode === 'recite' ? '课文' : '词语天天练'}
       >
         <ContextHelp label="玩法与提示">
           <p>{wordPractice.ui[mode]}</p>
@@ -276,17 +327,33 @@ export function WordPractice({
         />
       </CourseNavigation>
       <nav className="word-modes" aria-label="练习分类">
-        {modes.map((item) => (
-          <button key={item.id} aria-pressed={mode === item.id} onClick={() => chooseMode(item.id)}>
-            {item.id === 'recite' && isOriginal ? '拓展朗读' : item.title}
-            <span
-              className="word-mode-mark"
-              aria-hidden={!done.includes(practiceKey(lesson.id, item.id))}
+        {modes
+          .filter((item) => item.id !== 'write' || lesson.write.length)
+          .map((item) => (
+            <button
+              key={item.id}
+              aria-pressed={mode === item.id}
+              onClick={() => chooseMode(item.id)}
             >
-              {done.includes(practiceKey(lesson.id, item.id)) ? ' ✓' : '\u00a0'}
-            </span>
+              {item.id === 'recite' && isOriginal ? '拓展朗读' : item.title}
+              <span className="word-mode-mark" aria-hidden={!completed(item.id)}>
+                {completed(item.id) ? ' ✓' : '\u00a0'}
+              </span>
+            </button>
+          ))}
+        {mode === 'recite' && (
+          <button
+            id="entry-poetry"
+            aria-label="进入古诗词积累"
+            onClick={() => {
+              voice.stop();
+              if (poem) rememberPoem(poem.id);
+              onPoetry();
+            }}
+          >
+            {poem ? '古诗解读' : '古诗词'}
           </button>
-        ))}
+        )}
       </nav>
       {mode === 'read' && (
         <div className="word-reading-layout">
@@ -326,69 +393,52 @@ export function WordPractice({
           </div>
         </div>
       )}
-      {mode === 'write' &&
-        (target ? (
-          <article className="word-dictation">
-            <div className="word-dictation-main">
-              <p>
-                第 {index + 1} / {lesson.write.length} 个词
-              </p>
-              {playbackControls}
-              <p className="word-answer" aria-live="polite">
-                <span className={revealed ? undefined : 'word-invisible'} aria-hidden={!revealed}>
-                  <PhoneticText text={target.text} pinyin={target.pinyin} />
-                </span>
-                {!revealed && <span className="word-answer-placeholder">听一听，在纸上写一写</span>}
-              </p>
-              <div className="word-dictation-controls">
-                <button
-                  aria-label="上一个"
-                  disabled={index === 0}
-                  onClick={() => {
-                    voice.stop();
-                    setIndex(index - 1);
-                    setRevealed(false);
-                  }}
-                >
-                  ‹ 上一词
-                </button>
-                <button className="word-reveal" onClick={() => setRevealed(!revealed)}>
-                  {revealed ? '收起答案' : '揭晓答案'}
-                </button>
-                <button
-                  aria-label="下一个"
-                  disabled={index === lesson.write.length - 1}
-                  onClick={() => {
-                    voice.stop();
-                    setIndex(index + 1);
-                    setRevealed(false);
-                  }}
-                >
-                  下一词 ›
-                </button>
-              </div>
-              {audioStatus}
-              <small>请和大人核对纸上书写，本练习不自动评分。</small>
-            </div>
-            <WordImage word={target} concealed={!revealed} />
-          </article>
-        ) : (
-          <div className="word-empty word-empty-actions">
-            <p>{wordPractice.ui.emptyWrite}</p>
-            <button onClick={() => chooseMode('read')}>回到词语拼读</button>
-            {dictationLesson && (
+      {mode === 'write' && target && (
+        <article className="word-dictation">
+          <div className="word-dictation-main">
+            <p>
+              第 {index + 1} / {lesson.write.length} 个词
+            </p>
+            {playbackControls}
+            <p className="word-answer" aria-live="polite">
+              <span className={revealed ? undefined : 'word-invisible'} aria-hidden={!revealed}>
+                <PhoneticText text={target.text} pinyin={target.pinyin} />
+              </span>
+              {!revealed && <span className="word-answer-placeholder">听一听，在纸上写一写</span>}
+            </p>
+            <div className="word-dictation-controls">
               <button
-                className="word-play-primary"
+                aria-label="上一个"
+                disabled={index === 0}
                 onClick={() => {
-                  selectLesson(dictationLesson.id);
-                  if (guidanceEnabled) voice.play(dictationLesson.audioId);
+                  voice.stop();
+                  setIndex(index - 1);
+                  setRevealed(false);
                 }}
               >
-                去听写《{dictationLesson.title}》 →
+                ‹ 上一词
               </button>
-            )}
+              <button className="word-reveal" onClick={() => setRevealed(!revealed)}>
+                {revealed ? '收起答案' : '揭晓答案'}
+              </button>
+              <button
+                aria-label="下一个"
+                disabled={index === lesson.write.length - 1}
+                onClick={() => {
+                  voice.stop();
+                  setIndex(index + 1);
+                  setRevealed(false);
+                }}
+              >
+                下一词 ›
+              </button>
+            </div>
+            {audioStatus}
+            <small>请和大人核对纸上书写，本练习不自动评分。</small>
           </div>
-        ))}
+          <WordImage word={target} concealed={!revealed} />
+        </article>
+      )}
       {mode === 'recite' && (
         <section className="word-recite-workspace">
           <div className="word-recite-toolbar">
@@ -420,6 +470,18 @@ export function WordPractice({
                 <header>
                   <div>
                     <h2>{passage.title}</h2>
+                    {isOriginal && <small>自编短文 · </small>}
+                    {reading.family && (
+                      <button
+                        className="switch-passage"
+                        onClick={() => {
+                          reset();
+                          setExtension(!extension);
+                        }}
+                      >
+                        {isOriginal ? '读教材原文' : '读拓展短文'}
+                      </button>
+                    )}
                     <small>
                       {passage.required
                         ? '材料要求背诵'
@@ -510,7 +572,7 @@ export function WordPractice({
               const next = [...new Set([...done, selectedKey])];
               try {
                 await saveWordProgress(next, contentId);
-                setDone(next);
+                setMarks((old) => ({ ...old, [contentId]: next }));
                 if (current === selection.current) setNotice('已记录本次练习。');
               } catch {
                 if (current === selection.current)

@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 import { openGameSettings } from '../support/interaction';
@@ -15,7 +16,7 @@ test('HOME-01/02: compact home, independent settings, keyboard, saved choices an
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   const forest = page.locator('.game-sound');
   const boat = page.locator('.game-tone');
   await expect(page.getByRole('button', { name: '开始森林跑酷' })).toBeEnabled();
@@ -48,15 +49,13 @@ test('HOME-01/02: compact home, independent settings, keyboard, saved choices an
   await summary.focus();
   await page.keyboard.press('Space');
   await expect(page.getByLabel('森林跑酷难度')).not.toBeVisible();
-  await page.getByRole('button', { name: '返回首页' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await page.reload();
   await openGameSettings(page, '森林跑酷');
   await expect(page.getByLabel('森林跑酷难度')).toHaveValue('challenge');
   await expect(page.getByLabel('森林跑酷速度')).toHaveValue('fast');
   await expect(page.getByLabel('森林跑酷每关题量')).toHaveValue('3');
   await page.getByLabel('森林跑酷关卡').selectOption('runner-02');
-  await page.getByRole('button', { name: '返回首页' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await page.reload();
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -95,7 +94,7 @@ test('HOME-01/02: compact home, independent settings, keyboard, saved choices an
   expect(session.gameSettings.speed).toBe('fast');
   await expect(page.locator('.adventure-canvas')).toBeVisible();
   await page.getByRole('button', { name: '保存并退出游戏' }).click();
-  await expect(page.getByRole('heading', { name: '拼音游戏乐园' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '拼音游戏' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -114,7 +113,7 @@ test('HOME-02: loading and failed real clock status disable starts and retry rec
     await gate;
     await route.abort('failed').catch(() => {});
   });
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   await expect(page.getByLabel('游戏时长约定')).toContainText('正在确认');
   for (const game of games.games)
     await expect(page.getByRole('button', { name: `开始${game.title}` })).toBeDisabled();

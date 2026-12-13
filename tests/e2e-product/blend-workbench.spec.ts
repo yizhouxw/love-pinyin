@@ -30,6 +30,7 @@ test('BLEND-01: real spoken preview, undo, reload, failed confirmation and singl
     (r) => r.url().endsWith('/reviews/k-initial-b/sessions') && r.request().method() === 'POST',
   );
   await page.route('**/api/v1/voice/prompt-*', (route) => route.abort('failed'));
+  await page.locator('#entry-pinyin').click();
   await page.getByRole('region', { name: '今日推荐复习' }).getByRole('button').click();
   const session = await (await created).json();
   const question = curriculum.exercises.find((q) => q.id === session.tasks[0].exercise.id)!;

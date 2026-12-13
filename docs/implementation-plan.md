@@ -103,3 +103,5 @@ SPEC-013的DOCKER-05/06补充Windows x86-64宿主的linux/amd64部署及CPU Whis
 2026-12-13 [SPEC-028](specs/SPEC-028-learning-foundation.md) 先统一设备存储与播放，再按家庭学习路径审计体验和补充回归。
 
 2026-12-13 [SPEC-028 第二轮](specs/SPEC-028-learning-foundation.md) 按 [ADR-0047](adr/0047-teaching-boundaries.md) 分离会话与教学界面，统一存储、声音及[教学控件](engineering/teaching-controls.md)。[连续学习与走查](engineering/learning-foundation-acceptance.md) 纳入真实服务回归，实验匹配器在独立作业检查。
+
+[SPEC-029](specs/SPEC-029-focused-apps.md) 学习三主线、续学与独立拼音游戏，见 [ADR-0048](adr/0048-focused-apps.md)。

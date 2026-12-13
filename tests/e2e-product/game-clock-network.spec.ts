@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 
@@ -14,7 +15,7 @@ for (const guest of [false, true]) {
       await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
       await page.getByRole('button', { name: '连接家庭' }).click();
     }
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     await page.getByRole('button', { name: '开始节奏鼓岛' }).click();
     await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click();
     await page.getByRole('button', { name: '听拼音', exact: true }).click();
@@ -39,6 +40,6 @@ for (const guest of [false, true]) {
     await start.click();
     await expect(page.locator('button[data-option-id]').first()).toBeEnabled({ timeout: 10000 });
     await page.getByRole('button', { name: '保存并退出游戏' }).click();
-    await expect(page.getByRole('heading', { name: '拼音游戏乐园', exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: '拼音游戏', exact: true })).toBeVisible();
   });
 }

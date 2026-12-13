@@ -64,3 +64,15 @@ it('does not report success or replace the cached marks if the native host refus
   await expect(saveWordProgress(['next'], 'original')).rejects.toThrow('MAC_STORAGE_FAILED');
   expect(readWordProgress('original')).toEqual(['old']);
 });
+
+it('restores the selected reading item across Mac ports and ignores corrupt resume data', async () => {
+  const { readPosition, rememberPosition } = await import('../../src/platform/study-position');
+  const defaults = { resume: '{"last":"texts","extension":"false"}' };
+  launch(defaults);
+  expect(readPosition()).toEqual({});
+  const place = { last: 'daily-reading', day: 'day-02', section: 'vowels', item: 'third' } as const;
+  rememberPosition(place);
+  await Promise.resolve();
+  launch(defaults);
+  expect(readPosition()).toEqual(place);
+});

@@ -12,7 +12,8 @@ test('DAILY-10: all fourteen materials show accurate categories; comparisons and
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   const api = await (await page.request.get(`${appUrl}/api/v1/guest/daily-reading`)).json();
   expect(
     api.days.flatMap((d: { sections: { items: unknown[] }[] }) =>
@@ -50,7 +51,8 @@ test('DAILY-10: reviewed word tails lead to real sentences with character pairs,
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   const reader = page.getByLabel('当前跟读内容', { exact: true });
   for (const [number, wordCount, lastWord, sentence] of [
     [11, 26, '柳条', '喵喵喵，小猫叫。'],

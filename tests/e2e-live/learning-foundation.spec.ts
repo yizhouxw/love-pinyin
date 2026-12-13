@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect, type Locator } from '@playwright/test';
 import { test } from '../support/real-server';
 import { pairForHouseholdMaterial } from '../support/household-material';
@@ -34,6 +35,7 @@ test('CORE-03 poem clips can stop, recover from errors and cannot resume on page
 }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
+  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   const first = page.locator('.poetry-meaning').first();
   await page.route('**/poetry/*-meaning.wav', (route) => route.fulfill({ status: 503 }));
@@ -61,7 +63,7 @@ test('UX-01/02 course picker and working dictation remain reachable after rotati
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
   await page.locator('#entry-word-practice').click();
-  await page.getByRole('button', { name: '词语听写', exact: true }).click();
+  await expect(page.getByRole('button', { name: '词语听写' })).toHaveCount(0);
   const picker = page.locator('.word-course-trigger');
   for (const [width, height] of [
     [320, 568],
@@ -77,10 +79,12 @@ test('UX-01/02 course picker and working dictation remain reachable after rotati
     await page.keyboard.press('Escape');
     await expect(picker).toBeFocused();
   }
-  await page.getByRole('button', { name: /去听写/ }).click();
+  await page.getByRole('button', { name: '下一课', exact: true }).click();
+  await page.getByRole('button', { name: '词语听写' }).click();
   await expect(page.locator('.word-answer-placeholder')).toBeVisible();
   await expect(page.locator('.word-dictation img')).toBeHidden();
   await page.getByRole('button', { name: '返回首页' }).click();
+  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   await touchControls(page.locator('.poetry-meaning'));
 });
@@ -117,10 +121,11 @@ test('UX-03 family learning controls across phone, landscape and desktop', async
         await page.screenshot({ path: info.outputPath(screen + '-' + width + '.png') });
     }
   }
-  await check('home', '.practice-entries > button');
-  await page.locator('#entry-games').click();
+  await check('home', '.study-tracks > button');
+  await openPlay(page);
   await check('games', '.game-zone-heading > button,.game-zone-nav summary');
-  await home.click();
+  await page.goto(appUrl);
+  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.locator('.daily-sections button').first().click();
   await check(
@@ -128,7 +133,7 @@ test('UX-03 family learning controls across phone, landscape and desktop', async
     '.daily-section-arrow,.daily-actions > button,.daily-actions summary,.daily-next > button',
   );
   await home.click();
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await check('writing', '.writing-step-toggle,.writing-controls[aria-label="笔顺播放"] > button');
   await home.click();

@@ -6,7 +6,11 @@ import type { LearningSettingsProps } from './settings-types';
 import playback from '../../content/playback.json';
 import type { AudioRequirement, Bootstrap, Json, Lesson } from '../domain/learning-api';
 import { api } from '../platform/api-client';
-import { GameSettings } from './game-settings';
+import { lazy, Suspense } from 'react';
+import { playPinyin } from '../platform/product';
+const GameSettings = lazy(async () => ({
+  default: (await import('./game-settings')).GameSettings,
+}));
 import { KnowledgeProgress } from './knowledge-progress';
 import { PlaybackGapControl } from './playback-gap-control';
 import { ReleaseHistory } from './release-history';
@@ -100,14 +104,18 @@ export function ParentPanel({
             </button>
           </div>
         </div>
-        <GameSettings
-          progress={progress}
-          curriculum={curriculum}
-          busy={busy}
-          disabled={!isParent}
-          act={act}
-          refresh={refresh}
-        />
+        {playPinyin && (
+          <Suspense>
+            <GameSettings
+              progress={progress}
+              curriculum={curriculum}
+              busy={busy}
+              disabled={!isParent}
+              act={act}
+              refresh={refresh}
+            />
+          </Suspense>
+        )}
         <details className="parent-section">
           <summary>声音与播放设置</summary>
           <div className="parent-setting">

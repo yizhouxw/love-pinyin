@@ -72,3 +72,16 @@ xcodebuild -project deploy/ios/LovePinyin.xcodeproj -scheme LovePinyin \
 使用目标设备的 ID 设置 `LP_IOS_DEVICE_ID`。每次运行指定一个新的结果路径。Debug 测试使用独立 SQLite 与临时 WebKit 存储。测试检查可触达的主要按钮、听题后可作答、旋转保留当前题、重开恢复第二题和只保存一条作答。Xcode 测试报告保留首页、横屏和恢复后的截图。
 
 在「家长管理 → 此设备学习记录」可通过系统「文件」导出和恢复当前课程版本的 iOS 学习档案。导入会显示来源、日期、版本和记录数，确认后替换；可在 iPhone 与 iPad 之间手动迁移。家长应将备份保存到 App 沙盒之外。Web/macOS 的家庭备份是独立格式。
+
+### 独立拼音游戏
+
+准备一次同版本资源后，沿用上述工程和 scheme，单独构建游戏版。下面是未签名构建检查，设备安装另需为独立 ID 签名。
+
+```sh
+xcodebuild -project deploy/ios/LovePinyin.xcodeproj -scheme LovePinyin \
+  -destination 'generic/platform=iOS' -derivedDataPath build/ios/PlayXcode \
+  PRODUCT_BUNDLE_IDENTIFIER=app.lovepinyin.ios.play INFOPLIST_KEY_CFBundleDisplayName=拼音游戏 \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+游戏和小卖部的 UI 测试直接启动独立包 app.lovepinyin.ios.play。运行这组测试前需在测试设备安装已签名的 Debug 游戏版，测试使用独立的临时档案。

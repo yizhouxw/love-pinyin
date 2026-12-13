@@ -11,6 +11,7 @@ test('DAILY-20: day 14 directory and reading layout adapt to available width', a
 }, info) => {
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
+  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 14);
   await expect(page.locator('.daily-sections button')).toHaveCount(7);

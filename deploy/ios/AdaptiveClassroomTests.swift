@@ -22,6 +22,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         reveal(source, in: app)
         source.tap()
         labeled("旧版家庭素材", in: app).tap()
+        openTrack("拼音 ·", in: app)
         let entry = app.buttons["进入天天练拼音"]
         XCTAssertTrue(entry.waitForExistence(timeout: 15), app.debugDescription)
         entry.tap()
@@ -50,6 +51,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()
+        openTrack("拼音 ·", in: app)
         let entry = app.buttons["进入天天练拼音"]
         XCTAssertTrue(entry.waitForExistence(timeout: 25))
         entry.tap()
@@ -74,7 +76,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         XCTAssertTrue(app.buttons["上一节"].isEnabled)
         addScreenshot("天天练横屏切节")
         app.buttons["返回首页"].tap()
-        XCTAssertTrue(entry.waitForExistence(timeout: 10))
+        XCTAssertTrue(labeled("继续上次学习", in: app).waitForExistence(timeout: 10))
     }
 
     @MainActor
@@ -85,6 +87,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         XCUIDevice.shared.orientation = .portrait
         defer { XCUIDevice.shared.orientation = .portrait }
         app.launch()
+        openTrack("课文 ·", in: app)
         let entry = app.buttons["进入古诗词积累"]
         XCTAssertTrue(entry.waitForExistence(timeout: 25))
         reveal(entry, in: app)
@@ -127,7 +130,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
         XCUIDevice.shared.orientation = .portrait
         app.launch()
-        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "进入词语天天练")).firstMatch
+        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "词语 ·")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 25), app.debugDescription)
         entry.tap()
         let settings = labeled("播放设置", in: app)
@@ -161,7 +164,7 @@ final class AdaptiveClassroomTests: XCTestCase {
 
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "开始今天的练习")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 25), app.debugDescription)
-        for label in ["课堂学习", "进入天天练拼音", "进入词语天天练", "进入游戏乐园", "家长管理"] {
+        for label in ["拼音 ·", "词语 ·", "课文 ·", "家长管理"] {
             let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
             XCTAssertTrue(entry.isHittable, app.debugDescription)
             assertTouchTarget(entry, within: app)
@@ -171,8 +174,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         addScreenshot("学习首页")
 
         for (label, back) in [
-            ("进入天天练拼音", "返回首页"), ("进入词语天天练", "返回首页"),
-            ("进入游戏乐园", "返回首页"),
+            ("拼音 ·", "返回首页"), ("词语 ·", "返回首页"), ("课文 ·", "返回首页"),
         ] {
             let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
             entry.tap()
@@ -235,7 +237,7 @@ final class AdaptiveClassroomTests: XCTestCase {
     @MainActor
     private func runOnDeviceQwenShop(seeded: Bool) {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication(bundleIdentifier: "app.lovepinyin.ios.play")
         XCUIDevice.shared.orientation = .portrait
         app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
         app.launchEnvironment["LP_UI_TEST_RECOGNITION_SAMPLE"] = "1"
@@ -275,10 +277,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         for _ in 0..<4 where !back.isHittable { app.swipeDown(velocity: .fast) }
         XCTAssertTrue(back.isHittable, app.debugDescription)
         back.tap()
-        let hub = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "进入游戏乐园")).firstMatch
-        XCTAssertTrue(hub.waitForExistence(timeout: 15), app.debugDescription)
-        reveal(hub, in: app)
-        hub.tap()
+        XCTAssertTrue(app.buttons["进入拼音小卖部"].waitForExistence(timeout: 30), app.debugDescription)
         let shop = app.buttons["进入拼音小卖部"]
         XCTAssertTrue(shop.waitForExistence(timeout: 15), app.debugDescription)
         reveal(shop, in: app)
@@ -301,13 +300,11 @@ final class AdaptiveClassroomTests: XCTestCase {
     @MainActor
     func testFlightDragOnPhysicalDevice() {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication(bundleIdentifier: "app.lovepinyin.ios.play")
         app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
         XCUIDevice.shared.orientation = .portrait
         app.launch()
-        let hub = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "进入游戏乐园")).firstMatch
-        XCTAssertTrue(hub.waitForExistence(timeout: 30), app.debugDescription)
-        hub.tap()
+        XCTAssertTrue(app.buttons["进入拼音小卖部"].waitForExistence(timeout: 30), app.debugDescription)
         let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "开始星际投递")).firstMatch
         XCTAssertTrue(start.waitForExistence(timeout: 20))
         reveal(start, in: app)
@@ -335,15 +332,13 @@ final class AdaptiveClassroomTests: XCTestCase {
     @MainActor
     func testActionGamesOnPhysicalDevice() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication(bundleIdentifier: "app.lovepinyin.ios.play")
         let device = XCUIDevice.shared
         app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
         device.orientation = .portrait
         defer { device.orientation = .portrait }
         app.launch()
-        let hub = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "进入游戏乐园")).firstMatch
-        XCTAssertTrue(hub.waitForExistence(timeout: 30), app.debugDescription)
-        hub.tap()
+        XCTAssertTrue(app.buttons["进入拼音小卖部"].waitForExistence(timeout: 30), app.debugDescription)
         for (title, prefix) in [("森林跑酷", "摘 "), ("节奏鼓岛", "敲响 "), ("星际投递", "投递到 ")] {
             let start = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "开始" + title)).firstMatch
             XCTAssertTrue(start.waitForExistence(timeout: 20), app.debugDescription)
@@ -414,7 +409,7 @@ final class AdaptiveClassroomTests: XCTestCase {
     @MainActor
     func testOfflineGameScenes() throws {
         continueAfterFailure = false
-        let app = XCUIApplication()
+        let app = XCUIApplication(bundleIdentifier: "app.lovepinyin.ios.play")
         let device = XCUIDevice.shared
         device.orientation = .portrait
         defer { device.orientation = .portrait }
@@ -422,11 +417,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         app.launch()
         waitForRotation(app, landscape: false)
 
-        let hub = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "进入游戏乐园")).firstMatch
-        XCTAssertTrue(hub.waitForExistence(timeout: 25), app.debugDescription)
-        reveal(hub, in: app)
-        assertTouchTarget(hub, within: app)
-        hub.tap()
+        XCTAssertTrue(app.buttons["进入拼音小卖部"].waitForExistence(timeout: 30), app.debugDescription)
 
         for (title, actionLabel) in [
             ("森林跑酷", "跳起来 ↑"), ("河湾划船", "停船"),
@@ -510,7 +501,7 @@ final class AdaptiveClassroomTests: XCTestCase {
         defer { device.orientation = .portrait }
         app.launchEnvironment["LP_UI_TEST_PROFILE"] = UUID().uuidString
         app.launch()
-        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "进入词语天天练")).firstMatch
+        let entry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "词语 ·")).firstMatch
         XCTAssertTrue(entry.waitForExistence(timeout: 25))
         reveal(entry, in: app)
         entry.tap()
@@ -659,6 +650,14 @@ final class AdaptiveClassroomTests: XCTestCase {
             if bytes[offset] < 160 && bytes[offset + 1] > 170 && bytes[offset + 2] > 170 { return lane }
         }
         return nil
+    }
+
+    @MainActor
+    private func openTrack(_ label: String, in app: XCUIApplication) {
+        let track = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", label)).firstMatch
+        XCTAssertTrue(track.waitForExistence(timeout: 25), app.debugDescription)
+        reveal(track, in: app)
+        track.tap()
     }
 
     @MainActor

@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -42,7 +43,7 @@ test.use({
 async function guest(page: Page, url: string) {
   await page.goto(url);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await expect(page.getByRole('button', { name: '进入游戏乐园', exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: '课堂学习', exact: false })).toBeVisible();
 }
 
 async function openHarness(page: Page, devUrl: string, query = '') {
@@ -56,7 +57,7 @@ test('SHOP-04/06: eight shelves, 96 unique pictures/prices, global guidance, key
   appUrl,
 }) => {
   await guest(page, new URL('/?shopRecognition=mock', appUrl).href);
-  await page.getByRole('button', { name: '进入游戏乐园', exact: false }).click();
+  await openPlay(page);
   const backdrop = page.waitForResponse(
     (response) => response.url().endsWith('/shop/store-interior.jpg') && response.ok(),
   );
@@ -105,7 +106,7 @@ test('SHOP-04/06: eight shelves, 96 unique pictures/prices, global guidance, key
   await expect(page.getByText('结算总金额', { exact: true })).toBeVisible();
   await expect(page.locator('.shop-total strong')).toHaveText('¥0.00');
   await page.getByRole('button', { name: '休息，回游戏乐园', exact: false }).click();
-  await page.getByRole('button', { name: '返回首页', exact: false }).click();
+  await page.getByRole('button', { name: /进入拼音小卖部/ }).click();
   await expect(page.getByRole('checkbox', { name: '语音引导', exact: true })).not.toBeChecked();
 });
 
@@ -313,7 +314,7 @@ test('SHOP-22: short sentences, optional Chinese text and stable checkout withou
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部' }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
   await expect
@@ -415,7 +416,7 @@ test('SHOP-10: manual confirmation requires an explicit action for each item', a
     Object.defineProperty(window.crypto, 'randomUUID', { value: undefined, configurable: true });
   });
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入游戏乐园', exact: false }).click();
+  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部', exact: false }).click();
   expect(await page.evaluate(() => navigator.mediaDevices)).toBeUndefined();
   expect(await page.evaluate(() => typeof window.crypto.randomUUID)).toBe('undefined');
@@ -442,7 +443,7 @@ test('SHOP-10: manual confirmation requires an explicit action for each item', a
 
 test('SHOP-10: audible manual instructions and explicit confirmation', async ({ page, appUrl }) => {
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入游戏乐园', exact: false }).click();
+  await openPlay(page);
   const intro = page.waitForResponse(
     (response) => response.url().includes('/voice/ui-shop_manual_welcome') && response.ok(),
   );
@@ -500,7 +501,7 @@ for (const mode of ['syllable', 'sentence'] as const) {
       [...audio],
     );
     await guest(page, appUrl);
-    await page.getByRole('button', { name: '进入游戏乐园', exact: false }).click();
+    await openPlay(page);
     await page.getByRole('button', { name: '进入拼音小卖部', exact: false }).click();
     await expect(page.getByText('本地语音识别', { exact: true })).toBeVisible();
     await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
@@ -547,7 +548,7 @@ test('SHOP-24/26: shelves, full basket and both simulated payments fit every scr
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined }),
   );
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入游戏乐园', exact: true }).click();
+  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部', exact: true }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
   for (let i = 0; i < 6; i++) {
@@ -602,7 +603,7 @@ test('SHOP-25: Alipay keyboard confirmation, reduced motion and cancelled paymen
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined }),
   );
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入游戏乐园', exact: true }).click();
+  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部', exact: true }).click();
   await page.locator('.shop-product').first().click();
   await page.getByRole('button', { name: '读完了，加入购物车' }).click();

@@ -26,12 +26,18 @@ test('UX-14: family learning and management screens fit a desktop window', async
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await measure('parent');
   await page.getByRole('button', { name: '返回首页' }).click();
-  for (const id of ['entry-games', 'entry-word-practice', 'entry-poetry', 'entry-daily-reading']) {
+  await page.goto(appUrl + '/play.html');
+  await page.locator('.game-zone').waitFor();
+  await measure('games');
+  await page.goto(appUrl);
+  for (const id of ['entry-word-practice', 'entry-texts', 'entry-poetry', 'entry-daily-reading']) {
+    if (id === 'entry-poetry') await page.locator('#entry-texts').click();
+    if (id === 'entry-daily-reading') await page.locator('#entry-pinyin').click();
     await page.locator('#' + id).click();
     await measure(id);
     await page.getByRole('button', { name: '返回首页' }).click();
   }
-  await page.getByRole('button', { name: '课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
   await measure('lesson');
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await measure('writing');

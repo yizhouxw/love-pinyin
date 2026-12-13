@@ -1,3 +1,4 @@
+import { rememberPosition } from '../platform/study-position';
 import { TeachingHeader } from './teaching-controls';
 import { audioPlayer } from '../platform/audio/browser-audio-player';
 import { usePlaybackInterruption } from './use-playback-interruption';
@@ -33,6 +34,9 @@ export function Poetry({ onBack }: { onBack: () => void }) {
       poems.find((item) => item.id === lastId) ?? poems.find((item) => item.category === '课内')!
     ).id;
   });
+  useEffect(() => {
+    rememberPosition({ last: 'poetry' });
+  }, []);
   const [hidden, hide] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLAudioElement>(null);

@@ -4,7 +4,8 @@ import WebKit
 @MainActor
 final class OfflineAssets: NSObject, WKURLSchemeHandler {
     static let scheme = "lovepinyin"
-    static let entry = URL(string: "lovepinyin://bundle/index.html")!
+    private static let document = Bundle.main.bundleIdentifier == "app.lovepinyin.ios.play" ? "play.html" : "index.html"
+    static let entry = URL(string: "lovepinyin://bundle/\(document)")!
 
     private struct Clip: Decodable {
         let file: String
@@ -27,7 +28,7 @@ final class OfflineAssets: NSObject, WKURLSchemeHandler {
         webFiles = Set(try decoder.decode(
             [String].self, from: Data(contentsOf: data.appendingPathComponent("web-files.json"))
         ))
-        guard webFiles.contains("index.html") else { throw CocoaError(.fileNoSuchFile) }
+        guard webFiles.contains(Self.document) else { throw CocoaError(.fileNoSuchFile) }
     }
 
     func responseData(_ name: String) throws -> Any {

@@ -90,7 +90,8 @@ test('READ-01: real consecutive audio observes the gap and stopping cancels the 
     (item) => item.audioIds[0],
   );
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const reader = page.getByLabel('当前跟读内容');
   await reader.getByRole('button', { name: '连播本节', exact: false }).click();
@@ -160,7 +161,8 @@ test('READ-05: real word syllables share one compact clip and word waits include
   await page.getByRole('button', { name: '保存间隔' }).click();
   await expect(page.getByText('当前间隔：3.0秒')).toBeVisible();
   await page.getByRole('button', { name: '返回首页', exact: true }).click();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   if (await page.getByRole('button', { name: '换练习', exact: true }).isVisible())
     await page.getByRole('button', { name: '换练习', exact: true }).click();
   await selectDailyMaterial(page, 4);
@@ -242,7 +244,8 @@ test('READ-05: short and long real Chinese sentences wait for their spoken sylla
 }) => {
   await observeReadingMedia(page);
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await saveQuickGap(page.getByRole('region', { name: '天天练拼音', exact: true }), '0.1');
   const reader = page.getByLabel('当前跟读内容');
   const sentenceEvents = () =>
@@ -296,7 +299,8 @@ test('READ-06: guest quick settings work by keyboard on narrow screens and cance
   await page.setViewportSize({ width: 390, height: 844 });
   await observeReadingMedia(page);
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   const daily = page.getByRole('region', { name: '天天练拼音', exact: true });
   await openSection(page, '播放设置');
   await daily.locator('.daily-gap-trigger').focus();
@@ -450,7 +454,8 @@ test('READ-06: a real learning device remembers its own gap without parent write
         .device.isParent,
     ).toBe(false);
     await expect(learning.getByRole('button', { name: '家长管理' })).toHaveCount(0);
-    await learning.getByRole('button', { name: '进入天天练拼音' }).click();
+    await learning.locator('#entry-pinyin').click();
+    await learning.locator('#entry-daily-reading').click();
     const daily = learning.getByRole('region', { name: '天天练拼音', exact: true });
     await openSection(learning, '播放设置');
     await expect(daily.locator('.daily-gap-trigger')).toHaveAccessibleName(
@@ -478,7 +483,8 @@ test('READ-06: a real learning device remembers its own gap without parent write
     await learning.getByRole('button', { name: '返回首页', exact: false }).click();
     await expect(learning.locator('#entry-daily-reading')).toBeVisible();
     await learning.reload();
-    await learning.getByRole('button', { name: '进入天天练拼音' }).click();
+    await learning.locator('#entry-pinyin').click();
+    await learning.locator('#entry-daily-reading').click();
     await openSection(learning, '播放设置');
     await expect(daily.locator('.daily-gap-trigger')).toHaveAccessibleName(
       '间隔设置，基础间隔0.4秒',
@@ -513,7 +519,8 @@ test('READ-07: compact controls preview drafts, dismiss safely and fit narrow vi
   await page.setViewportSize({ width: 1280, height: 900 });
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   const daily = page.getByRole('region', { name: '天天练拼音', exact: true });
   await openSection(page, '播放设置');
   const trigger = daily.locator('.daily-gap-trigger');
@@ -636,7 +643,8 @@ test('READ-03/04: folded examples speak on opening, and Chinese sentences highli
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   if (await page.getByRole('button', { name: '换练习', exact: true }).isVisible())
     await page.getByRole('button', { name: '换练习', exact: true }).click();
   await selectDailyMaterial(page, 3);
@@ -698,7 +706,8 @@ for (const source of ['original', 'household'] as const) {
     } else {
       await guest(page, appUrl);
     }
-    await page.getByRole('button', { name: '进入天天练拼音' }).click();
+    await page.locator('#entry-pinyin').click();
+    await page.locator('#entry-daily-reading').click();
     const examples = source === 'original' ? ['班级', '钢笔'] : ['白云', '老鹰'];
     for (const [index, word] of examples.entries()) {
       const switchDay = page.getByRole('button', { name: '换练习', exact: true });

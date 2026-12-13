@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import type { Json, Option } from '../domain/learning-api';
-import { useLearningSection } from './use-learning-section';
+
 import { learningAnswer, learningSession } from '../platform/learning-snapshot';
 import { api } from '../platform/api-client';
 import { isNativeApp } from '../platform/ios-app';
@@ -19,7 +19,7 @@ import { useLearningVoice } from './learning-voice';
 import type { useClassroom } from './use-classroom';
 export function useExercise(
   classroom: ReturnType<typeof useClassroom>,
-  section: ReturnType<typeof useLearningSection>,
+
   {
     parentOpen,
     parentGateOpen,
@@ -249,7 +249,7 @@ export function useExercise(
     setBlendDraft(null);
     setAnswer(null);
     setHint(null);
-    section.open('games');
+
     await refresh();
   }
 

@@ -1,6 +1,6 @@
 import type { PendingAnswer, Session } from '../domain/learning-api';
 import { api } from './api-client';
-import { isGuest } from './guest';
+import { isGuest, guestPrefix } from './guest';
 
 export const idempotencyKey = () =>
   typeof crypto.randomUUID === 'function'
@@ -10,7 +10,7 @@ export const idempotencyKey = () =>
       ).join('');
 
 const pendingAnswerKey = (instanceId: string) =>
-  `lp.${isGuest() ? 'guest.' : ''}pending-answer.${instanceId}`;
+  `${isGuest() ? guestPrefix : 'lp.'}pending-answer.${instanceId}`;
 
 export function readPendingAnswer(instanceId: string): PendingAnswer | null {
   try {

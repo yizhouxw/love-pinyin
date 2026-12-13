@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { openGameSettings } from '../support/interaction';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
@@ -20,7 +21,7 @@ for (const game of catalog.games) {
     await page.goto(appUrl);
     await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await page.getByRole('button', { name: '进入游戏乐园' }).click();
+    await openPlay(page);
     await openGameSettings(page, game.title);
     await page.getByLabel(`${game.title}难度`).selectOption('gentle');
     await page.getByLabel(`${game.title}速度`).selectOption('fast');
@@ -106,7 +107,7 @@ test('SCENE-05: an unconfirmed collision stays frozen and reload replays only th
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   const created = page.waitForResponse(
     (r) => r.url().endsWith('/sessions') && r.request().method() === 'POST',
   );

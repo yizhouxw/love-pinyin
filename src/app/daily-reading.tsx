@@ -1,3 +1,4 @@
+import { readPosition, rememberPosition } from '../platform/study-position';
 import { TeachingHeader, CourseNavigation, PracticeSettings } from './teaching-controls';
 import { ReadingSession } from './daily-session';
 import { useReadingMode } from './use-playback-settings';
@@ -54,8 +55,13 @@ export function DailyReadingPage({
   );
   const [data, setData] = useState<DailyReading | null>(null);
   const [error, setError] = useState(false);
-  const [dayId, setDayId] = useState('day-01');
-  const [sectionId, setSectionId] = useState<string | null>(null);
+  const [saved] = useState(readPosition);
+  const [dayId, setDayId] = useState(
+    () => offline?.days.find((d) => d.id === saved.day)?.id ?? 'day-01',
+  );
+  const [sectionId, setSectionId] = useState<string | null>(() =>
+    saved.source === contentId ? (saved.section ?? null) : null,
+  );
   const [choosingDay, setChoosingDay] = useState(false);
   const [characterReading, setCharacterReading] = useState(false);
   const [readingMode, setReadingMode] = useReadingMode('dailyMode');
@@ -107,6 +113,16 @@ export function DailyReadingPage({
   const dayIndex = day && data ? data.days.indexOf(day) : -1;
   const section = day?.sections.find((value) => value.id === sectionId);
   const sectionIndex = day?.sections.findIndex((value) => value.id === sectionId) ?? -1;
+  useEffect(() => {
+    if (day && !section)
+      rememberPosition({
+        last: 'daily-reading',
+        day: day.id,
+        section: undefined,
+        item: undefined,
+        source: contentId,
+      });
+  }, [day, section, contentId]);
   function chooseSection(id: string) {
     if (id === sectionId) return;
     audioPlayer.stop();
@@ -329,6 +345,7 @@ export function DailyReadingPage({
           )}
           {section && (
             <ReadingSession
+              source={contentId}
               key={section.id}
               canRecognize={data.assessment.available}
               choosingDay={choosingDay}

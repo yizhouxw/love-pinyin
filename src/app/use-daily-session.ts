@@ -1,3 +1,4 @@
+import { readPosition, rememberPosition } from '../platform/study-position';
 import { usePlaybackInterruption } from './use-playback-interruption';
 import { useReadingFollow } from './use-reading-follow';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -21,6 +22,7 @@ import { playSpelling } from '../platform/audio/spelling-playback';
 
 export type ReadingSessionProps = {
   day: DailyDay;
+  source: string;
   guidanceEnabled: boolean;
   gapSeconds: number;
   onGuidanceChange: (enabled: boolean) => void;
@@ -39,6 +41,8 @@ export type ReadingSessionProps = {
   onMark: (id: string, mark: ReadingMark) => void;
 };
 export function useDailySession({
+  day,
+  source,
   guidanceEnabled,
   gapSeconds,
   section,
@@ -50,7 +54,15 @@ export function useDailySession({
   choosingDay,
   onMark,
 }: ReadingSessionProps) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => {
+    const pos = readPosition();
+    return pos.day === day.id && pos.section === section.id && pos.source === source
+      ? Math.max(
+          0,
+          section.items.findIndex((i) => i.id === pos.item),
+        )
+      : 0;
+  });
   const [phase, setPhase] = useState<'ready' | 'playing' | 'follow' | 'finished'>('ready');
   const [waiting, setWaiting] = useState<{ seconds: number; id: string } | null>(null);
   const [highlight, setHighlight] = useState(-1);
@@ -74,6 +86,17 @@ export function useDailySession({
   const replay = useRef<HTMLAudioElement | null>(null);
   const listRef = useRef<HTMLElement | null>(null);
   const item = section.items[index]!;
+  useEffect(
+    () =>
+      rememberPosition({
+        last: 'daily-reading',
+        source,
+        day: day.id,
+        section: section.id,
+        item: item.id,
+      }),
+    [source, day.id, section.id, item.id],
+  );
   const groups = readingNavigation(section);
   useReadingFollow(listRef, item.id, '[aria-current="step"]');
   useEffect(() => {

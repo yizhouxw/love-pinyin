@@ -25,6 +25,8 @@ Get-ChildItem $resources -Directory -Recurse -Filter '__pycache__' | Remove-Item
 $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 $launcher = Join-Path $bundle 'LovePinyin.exe'
 & $csc /nologo /codepage:65001 /target:winexe /platform:x64 /reference:System.Windows.Forms.dll "/out:$launcher" "/win32icon:$(Join-Path $PSScriptRoot 'AppIcon.ico')" (Join-Path $PSScriptRoot 'Launcher.cs')
+$launcher = Join-Path $bundle 'PlayPinyin.exe'
+& $csc /define:PLAY_PINYIN /nologo /codepage:65001 /target:winexe /platform:x64 /reference:System.Windows.Forms.dll "/out:$launcher" "/win32icon:$(Join-Path $PSScriptRoot 'AppIcon.ico')" (Join-Path $PSScriptRoot 'Launcher.cs')
 & (Join-Path $bundle 'python/python.exe') deploy/windows/smoke.py
 $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6/ISCC.exe'
 $innoVersion = (Get-ItemProperty 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Inno Setup 6_is1').DisplayVersion

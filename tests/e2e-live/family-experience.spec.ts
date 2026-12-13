@@ -17,9 +17,12 @@ test('SPEC016 VERSION-01: local history opens on pairing and learning and return
   await expect(dialog).not.toBeVisible();
   await expect(version).toBeFocused();
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
+  await expect(version).toHaveCount(0);
+  await page.getByRole('button', { name: '家长管理' }).click();
+  await page.getByRole('button', { name: '我是家长，继续' }).click();
   await version.click();
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText('教学内容版本');
+  await expect(dialog).toContainText('产品版本');
   for (const width of [390, 320]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(dialog.getByRole('button', { name: '关闭', exact: true })).toBeInViewport();

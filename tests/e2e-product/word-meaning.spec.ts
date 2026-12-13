@@ -23,6 +23,7 @@ test('WORD-01: all 84 real picture cards speak, decode and leave no practice eve
   // Inject before the first image load: WebKit may reuse its decoded image cache on later visits.
   await page.route('**/illustrations/v1-rice.svg*', (r) => r.abort('failed'));
   for (const [id, item] of Object.entries(illustrations.items)) {
+    await page.locator('#entry-pinyin').click();
     await openSection(page, '查看全部课程');
     await page
       .getByRole('button', { name: new RegExp(`^${item.lessonId.split('-')[1]} `) })
@@ -101,6 +102,7 @@ test('WORD-01: all 84 real picture cards speak, decode and leave no practice eve
     expect(item.duration).toBeGreaterThan(0.1);
     expect(item.audible).toBe(true);
   }
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
   await page.getByRole('button', { name: /^03 / }).click();
   await page.setViewportSize({ width: 320, height: 850 });

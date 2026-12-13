@@ -12,6 +12,8 @@ from pathlib import Path
 
 bundle = Path(sys.argv[1] if len(sys.argv) > 1 else "build/windows/app").resolve()
 root = bundle / "app"
+for launcher in ("LovePinyin.exe", "PlayPinyin.exe"):
+    assert (bundle / launcher).is_file()
 python = bundle / "python/python.exe"
 subprocess.run([str(python), "-c", "import numpy; import pywhispercpp.model"], check=True)
 with tempfile.TemporaryDirectory() as directory:
@@ -49,6 +51,8 @@ with tempfile.TemporaryDirectory() as directory:
                     assert response.status == 200
                 with opener.open(f"http://127.0.0.1:{port}/", timeout=1) as response:
                     assert b"<!doctype html>" in response.read().lower()
+                with opener.open(f"http://127.0.0.1:{port}/play.html", timeout=1) as response:
+                    assert b'data-product="play"' in response.read()
                 break
             except (OSError, urllib.error.URLError):
                 time.sleep(0.2)

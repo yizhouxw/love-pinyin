@@ -24,7 +24,8 @@ test('DAILY-01/02: all PDF demonstrations decode and the real reading page follo
   });
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await expect(page.getByRole('heading', { name: '天天练拼音', exact: true })).toBeVisible();
   const status = await page.request.get(`${appUrl}/api/v1/guest/daily-reading`);
   const data = await status.json();
@@ -70,7 +71,8 @@ test('DAILY-01/02: all PDF demonstrations decode and the real reading page follo
   await expect(page.getByRole('button', { name: '访客体验', exact: true })).toBeVisible();
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const current = page.getByLabel('当前跟读内容');
   await expect(current.getByLabel('ā', { exact: true })).toBeVisible();
@@ -115,7 +117,8 @@ test('DAILY-03: microphone refusal stays separate from learning marks and permit
   });
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   if (
     !(await page.getByRole('button', { name: '录下我的跟读', exact: false }).isVisible()) &&
@@ -133,7 +136,7 @@ test('DAILY-03: microphone refusal stays separate from learning marks and permit
     '家长：再练',
   );
   await page.getByRole('button', { name: '返回首页' }).click();
-  await expect(page.getByRole('button', { name: '进入天天练拼音' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '继续上次学习' })).toBeVisible();
 });
 
 test('SHOP-09: daily recording offers manual confirmation or optional local Qwen matching', async ({
@@ -152,7 +155,8 @@ test('SHOP-09: daily recording offers manual confirmation or optional local Qwen
   // This proves the capture/PCM/API/model/UI chain, not a real child's accuracy.
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   await page.getByRole('button', { name: '开始跟读', exact: false }).click();
   await expect(page.getByLabel('当前跟读内容').getByRole('status')).toHaveText(
@@ -333,7 +337,8 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await page.getByRole('button', { name: '返回首页', exact: true }).click();
   const shortcut = page.getByRole('checkbox', { name: '语音引导', exact: true });
   await expect(shortcut).not.toBeChecked();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const reader = page.getByLabel('当前跟读内容');
   await openSection(page, '播放设置');
@@ -384,7 +389,8 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await expect(page.getByRole('checkbox', { name: '自动朗读题目', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await expect(shortcut).toBeChecked();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await openSection(page, '播放设置');
   await expect(shortcut).toBeChecked();
 });
@@ -396,7 +402,8 @@ test('UX-04/05: practice keeps material choices and recording out of the main fl
   await observeReadingMedia(page);
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const reader = page.getByLabel('当前跟读内容');
   await expect(page.getByRole('dialog', { name: '选择练习' })).toHaveCount(0);
@@ -426,7 +433,8 @@ test('DAILY-12I: direct reading plays one whole syllable for ze, ce and se', asy
   await observeReadingMedia(page);
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 7);
   await page.getByRole('button', { name: /^读一读/ }).click();
   const items = page.getByLabel('第7份本节内容').getByRole('button');
@@ -454,7 +462,8 @@ test('DAILY-12J: word spelling keeps original ma and plays the extracted po afte
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 3);
   await page.getByRole('button', { name: /^读词语/ }).click();
   await openSection(page, '播放设置');

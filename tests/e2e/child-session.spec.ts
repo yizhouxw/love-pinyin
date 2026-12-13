@@ -487,8 +487,8 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  await openSection(page, '我的拼音花园 · 0 片叶子');
-  await page.getByRole('img', { name: '拼音花园已长出 0 片叶子' }).evaluate((garden) => {
+  await expect(page.getByText(/拼音花园/)).toHaveCount(0);
+  await page.locator('.study-tracks').evaluate((garden) => {
     const text = garden.parentElement?.querySelectorAll('h2, p, strong');
     text?.forEach((element) => {
       const node = element as HTMLElement;
@@ -499,8 +499,8 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
-  await openSection(page, '我的拼音花园 · 0 片叶子');
-  await page.getByRole('img', { name: '拼音花园已长出 0 片叶子' }).evaluate((garden) => {
+
+  await page.locator('.study-tracks').evaluate((garden) => {
     garden.parentElement
       ?.querySelectorAll<HTMLElement>('[data-original-font-size]')
       .forEach((node) => {
@@ -509,6 +509,7 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
       });
   });
   if (originalHomeViewport) await page.setViewportSize(originalHomeViewport);
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
   const currentLessonTile = page.locator('.lesson-tile').first();
   if (isMobile) await currentLessonTile.tap();
@@ -520,6 +521,7 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
   await page.getByRole('button', { name: '练一练', exact: true }).click();
   await expect(page.getByRole('button', { name: '开始本课练习' })).toBeEnabled();
   await page.getByRole('button', { name: '返回首页' }).click();
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
   await page.locator('.lesson-tile').nth(1).click();
   await expect(page.getByText('第 2 课 · 课程知识卡')).toBeVisible();
@@ -551,7 +553,11 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
     () => document.documentElement.scrollWidth <= window.innerWidth,
   );
   expect(noOverflow).toBe(true);
-  await page.getByRole('button', { name: '开始今天的练习' }).click();
+  await page.locator('#entry-pinyin').click();
+  await openSection(page, '查看全部课程');
+  await page.locator('.lesson-tile').first().click();
+  await page.getByRole('button', { name: '练一练', exact: true }).click();
+  await page.getByRole('button', { name: '开始本课练习' }).click();
   await expect(page.getByRole('heading', { name: 'b 和 ā 连起来是哪一个音节？' })).toBeVisible();
   await expect(page.locator('.adult-hint')).toHaveCount(0);
   await expect(page.getByText(/暂时没有标准音频/)).toHaveCount(0);
@@ -639,11 +645,12 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
   await expect(page.getByLabel('本次练习小结')).toContainText('独立答对：1 题');
   await expect(page.getByLabel('本次练习小结')).toContainText('跳过：1 题');
   await page.getByRole('button', { name: '返回首页' }).click();
-  await expect(page.getByRole('heading', { name: '今天学拼音' })).toBeVisible();
-  await openSection(page, '我的拼音花园 · 1 片叶子');
-  await expect(page.getByRole('img', { name: '拼音花园已长出 1 片叶子' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /接着学|今天学什么/ })).toBeVisible();
+  await expect(page.getByText(/拼音花园/)).toHaveCount(0);
+
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
-  await expect(page.getByRole('img', { name: '拼音花园已长出 1 片叶子' })).toBeVisible();
+
   await expect(page.locator('.lesson-tile').first()).toContainText('已掌握');
   await expect(page.getByText('到期复习 · 1 项')).toBeVisible();
   await page.getByRole('button', { name: '家长管理' }).click();
@@ -703,7 +710,9 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
   await page.getByRole('button', { name: '确认撤销' }).click();
   await expect(page.getByText('平板', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: '返回首页' }).click();
-  await page.getByRole('button', { name: '开始今天的练习' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.getByRole('button', { name: '练一练', exact: true }).click();
+  await page.getByRole('button', { name: '开始本课练习' }).click();
   await page.getByRole('button', { name: /bā/ }).click();
   await page.getByRole('button', { name: '确认拼读', exact: true }).click();
   await page.getByRole('button', { name: '继续 →' }).click();
@@ -713,9 +722,9 @@ test('配对后可选择合法拼读候选、跳过并查看练习小结', async
   await expect(page.getByRole('heading', { name: '连续完成两轮啦！' })).toBeVisible();
   await expect(page.getByRole('button', { name: '结束今天的练习' })).toBeFocused();
   await page.getByRole('button', { name: '休息好了，继续学习' }).click();
-  await expect(page.getByRole('button', { name: '开始今天的练习' })).toBeVisible();
-  await openSection(page, '我的拼音花园 · 2 片叶子');
-  await expect(page.getByRole('img', { name: '拼音花园已长出 2 片叶子' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '继续上次学习' })).toBeVisible();
+  await expect(page.getByText(/拼音花园/)).toHaveCount(0);
+
   await enterParentArea(page);
   const resetButton = page.getByRole('button', { name: '重置家庭档案' });
   await expect(resetButton).toBeDisabled();
@@ -1002,6 +1011,7 @@ test('孩子可从知识卡开始并完成两题到期复习', async ({ page }) 
   });
 
   await page.goto('/');
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
   await page.locator('.lesson-tile').first().click();
   await openSection(page, '知识与教学提示');
@@ -1017,8 +1027,9 @@ test('孩子可从知识卡开始并完成两题到期复习', async ({ page }) 
   await expect(page.getByRole('heading', { name: '今天的探索完成啦！' })).toBeVisible();
   await expect(page.getByLabel('本次练习小结')).toContainText('独立答对：2 题');
   await page.getByRole('button', { name: '返回首页' }).click();
-  await expect(page.getByRole('heading', { name: '今天学拼音' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: '今日推荐复习' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /接着学|今天学什么/ })).toBeVisible();
+  await page.locator('#entry-pinyin').click();
+  await expect(page.getByRole('heading', { name: '再练一练' })).toBeVisible();
   await page.getByRole('button', { name: '开始复习 →' }).click();
   await expect(page.getByText('拼音小岛 · 两题复习')).toBeVisible();
   expect(answers).toEqual(['first-tone', 'first-tone']);

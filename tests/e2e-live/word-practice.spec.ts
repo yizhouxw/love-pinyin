@@ -67,7 +67,7 @@ test('WORD-01/02/03: real voices, hidden dictation, text highlights and device p
   await page.getByRole('button', { name: '这部分我练习过了', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('已记录');
   await page.reload();
-  await chooseLesson(page, '金木水火土');
+  await expect(page.getByRole('button', { name: '选择课程，当前金木水火土' })).toBeVisible();
   await expect(page.getByRole('button', { name: '课文背诵 ✓', exact: true })).toBeVisible();
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole('button', { name: '课文背诵 ✓', exact: true }).click();
@@ -108,11 +108,7 @@ test('WORD-03: blocked storage is retryable without claiming saved marks', async
   await page.getByRole('button', { name: '这部分我练习过了', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('未保存');
   await expect(page.getByRole('button', { name: '这部分我练习过了', exact: true })).toBeEnabled();
-  await page.getByRole('button', { name: '词语听写', exact: true }).click();
-  await expect(
-    page.getByText('这课材料没有听写任务，可以去练习词语拼读。', { exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole('button', { name: '这部分我练习过了', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: '词语听写' })).toHaveCount(0);
 });
 
 test('WORD-04/05/06: shared guidance, finite continuous words and stable playing/error layout', async ({
@@ -131,15 +127,15 @@ test('WORD-04/05/06: shared guidance, finite continuous words and stable playing
   page.on('request', (request) => {
     if (request.url().includes('/voice/word-ui-')) instructions++;
   });
-  await page.getByRole('button', { name: '词语听写', exact: true }).click();
+  await expect(page.getByRole('button', { name: '词语听写' })).toHaveCount(0);
   await page.getByRole('button', { name: '词语拼读', exact: true }).click();
   expect(instructions).toBe(0);
   if (!(await guidance.isVisible())) await page.getByLabel('播放设置', { exact: true }).click();
   await guidance.setChecked(true);
   await page.getByRole('button', { name: '完成', exact: true }).click();
   // Only a lesson with actual dictation should announce dictation instructions.
-  await page.getByRole('button', { name: '词语听写', exact: true }).click();
-  await expect(page.getByRole('button', { name: /去听写/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: '词语听写' })).toHaveCount(0);
+
   expect(instructions).toBe(0);
   await page.getByRole('button', { name: '下一课', exact: true }).click();
   const automatic = page.waitForResponse(
@@ -156,6 +152,8 @@ test('WORD-04/05/06: shared guidance, finite continuous words and stable playing
   await expect(page.getByRole('checkbox', { name: '语音引导', exact: true })).not.toBeChecked();
   await page.getByRole('button', { name: '进入词语天天练 →' }).click();
   await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.locator('.word-course-trigger')).toContainText('金木水火土');
+  await page.getByRole('button', { name: '上一课', exact: true }).click();
   const gridY = () =>
     page.locator('.word-grid').evaluate((node) => node.getBoundingClientRect().top + scrollY);
   const initial = await gridY();
@@ -226,21 +224,15 @@ test('WORD-07/08/09: touch course units, selected pictures and home entry order'
   await page.setViewportSize({ width: 375, height: 812 });
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await expect(page.locator('.practice-entries strong')).toHaveText([
-    '天天练拼音',
-    '词语天天练',
-    '古诗词积累',
-    '拼音游戏乐园',
-  ]);
+  await expect(page.locator('.study-tracks strong')).toHaveText(['拼音', '词语', '课文']);
+
   for (const width of [320, 375, 820, 1280]) {
     await page.setViewportSize({ width, height: 680 });
     for (const entry of [
       '开始今天的练习',
-      '课堂学习',
-      '进入天天练拼音',
-      '进入词语天天练 →',
-      '进入古诗词积累',
-      '进入游戏乐园',
+      '拼音 · 课堂学习',
+      '词语 · 进入词语天天练 →',
+      '课文 · 朗读与背诵',
     ]) {
       const button = page.getByRole('button', { name: entry, exact: true });
       const frame = (await button.boundingBox())!;
@@ -510,7 +502,8 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
 
   await page.getByRole('button', { name: '返回首页' }).click();
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 3);
   await page.getByRole('button', { name: /读词语/ }).click();
   await page.getByLabel('播放设置', { exact: true }).click();

@@ -1,3 +1,4 @@
+import { openPlay } from '../support/open-play';
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
 test.use({ selectedPinyinSource: true });
@@ -8,7 +9,7 @@ test('KEY-01: two-dimensional boat navigation, pause, native buttons and voice k
   await page.goto(appUrl);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.getByRole('button', { name: '进入游戏乐园' }).click();
+  await openPlay(page);
   await page.getByRole('button', { name: '开始河湾划船' }).click();
   await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click();
   const stage = page.locator('.adventure-canvas');

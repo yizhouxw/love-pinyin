@@ -78,7 +78,7 @@ test('MATCH-16: course demonstration and local-only replay are separate', async 
   await expect(replay).toHaveCount(0);
   await expect(record).toBeHidden();
   await page.getByRole('button', { name: '返回首页' }).click();
-  await expect(page.getByRole('button', { name: '开始今天的练习' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: '继续上次学习' })).toBeEnabled();
   expect(uploads).toEqual([]);
 });
 
@@ -89,7 +89,8 @@ test('SHOP-09: daily capture is local and can be confirmed by a parent before mo
   await installCapture(page);
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await page.locator('#entry-pinyin').click();
+  await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   await page.getByLabel('播放设置', { exact: true }).click();
   await page.getByRole('checkbox', { name: '语音引导' }).uncheck();

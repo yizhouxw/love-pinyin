@@ -6,6 +6,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScript
     var web: WKWebView!
     var server: Process?
     var port: UInt16 = 0
+    let play = Bundle.main.bundleIdentifier == "app.lovepinyin.play"
     let instanceID = UUID().uuidString
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -26,7 +27,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScript
         guard bound == 0 else { fail("无法分配本机端口，请重新打开应用。") ; return }
         port = UInt16(bigEndian: address.sin_port)
         let root = Bundle.main.resourceURL!.appendingPathComponent("app")
-        let data = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("LovePinyin")
+        let data = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent(play ? "PlayPinyin" : "LovePinyin")
         do { try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true) }
         catch { fail("无法创建应用数据目录：\(error.localizedDescription)"); return }
         let process = Process()
@@ -48,7 +49,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScript
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "爱拼音"
+        window.title = play ? "拼音游戏 · Play Pinyin" : "爱拼音"
         window.contentView = web
         window.center()
         window.makeKeyAndOrderFront(nil)
@@ -74,9 +75,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScript
               origin.host == "127.0.0.1", origin.port == Int(port),
               let body = message.body as? [String: String],
               let key = body["key"], let value = body["value"],
-              ["guidance", "gap", "dailyMode", "wordMode", "poem", "words.household", "words.original",
+              ["resume", "guidance", "gap", "dailyMode", "wordMode", "poem", "words.household", "words.original",
                "scene.sound", "scene.shape", "scene.tone", "scene.blend"].contains(key),
-              value.utf8.count <= (key.hasPrefix("words.") ? 16384 : 256) else {
+              value.utf8.count <= (key.hasPrefix("words.") ? 16384 : key == "resume" ? 1024 : 256) else {
             replyHandler(false, nil)
             return
         }
@@ -95,14 +96,14 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScript
             let payload = data.flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
             DispatchQueue.main.async {
                 if (response as? HTTPURLResponse)?.statusCode == 200 && payload?["instanceId"] as? String == self.instanceID {
-                    self.web.load(URLRequest(url: URL(string: "http://127.0.0.1:\(self.port)/")!))
+                    self.web.load(URLRequest(url: URL(string: "http://127.0.0.1:\(self.port)/\(self.play ? "play.html" : "")")!))
                 } else if attempt < 100 {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { self.awaitReady(attempt: attempt + 1) }
                 } else { self.fail("本地服务未能就绪，请重新打开应用。") }
             }
         }.resume()
     }
-    func fail(_ message: String) { let alert = NSAlert(); alert.messageText = "爱拼音无法启动"; alert.informativeText = message; alert.runModal(); NSApp.terminate(nil) }
+    func fail(_ message: String) { let alert = NSAlert(); alert.messageText = play ? "拼音游戏无法启动" : "爱拼音无法启动"; alert.informativeText = message; alert.runModal(); NSApp.terminate(nil) }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
     func applicationWillTerminate(_ notification: Notification) { if server?.isRunning == true { server?.terminate(); server?.waitUntilExit() } }
 }

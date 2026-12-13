@@ -60,6 +60,7 @@ test('WRITE-04: combination names its written letters before strokes; marked tar
   await observeReadingMedia(page);
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
+  await page.locator('#entry-pinyin').click();
   await openSection(page, '查看全部课程');
   await page.getByRole('button', { name: /^11 / }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();
