@@ -77,7 +77,7 @@
     "daily-ze1": {
       "sourceId": "daily-ze2",
       "sourceSha256": "4d1f9980fd170c1f085dc88e3d07ea8c0debda3cde3c52ffb573db0918246e07",
-      "method": "tracked-psola-v1",
+      "method": "tracked-psola-v2",
       "sampleRate": 16000,
       "sourceHzEvery20Ms": [
         232, 228, 232, 238, 244, 255, 271, 287, 292, 298, 323, 329, 342, 359, 355
@@ -89,7 +89,7 @@
     "daily-ce1": {
       "sourceId": "daily-ce4",
       "sourceSha256": "ecae80443f5eb03c8bd2642e1427b77824904c6422e30d5c14193909a5c30b60",
-      "method": "tracked-psola-v1",
+      "method": "tracked-psola-v2",
       "sampleRate": 16000,
       "sourceHzEvery20Ms": [361, 369, 362, 330, 297, 272, 234],
       "targetHz": 305,
@@ -99,7 +99,7 @@
     "daily-se1": {
       "sourceId": "daily-se4",
       "sourceSha256": "96d965bb9c0da7ec993777a2d23a26e8800cf330b36dd3a32732540c56809ec4",
-      "method": "tracked-psola-v1",
+      "method": "tracked-psola-v2",
       "sampleRate": 16000,
       "sourceHzEvery20Ms": [366, 356, 358, 347, 333, 308, 283, 260, 242],
       "targetHz": 305,

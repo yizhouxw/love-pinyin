@@ -47,6 +47,41 @@ def vowel_anchor(samples: list[float], rate: int) -> int:
     raise ValueError("Missing vowel onset")
 
 
+def fractional_sample(samples: list[float], position: float, base: int = 0) -> float:
+    """Cubic interpolation avoids snapping each pitch pulse to an integer sample."""
+    i = math.floor(position)
+    t = position - i
+    i += base
+    a, b, c, d = samples[i - 1 : i + 3]
+    return b + 0.5 * t * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * (b - c) + d - a)))
+
+
+def clean_vowel(samples: list[float], period: float) -> list[float]:
+    """Suppress inter-harmonic noise without averaging the unvoiced consonant."""
+    # A symmetric sliding mean over one period isolates local DC.
+    radius = round(period / 2)
+    centered = samples.copy()
+    for n in range(radius, len(samples) - radius):
+        centered[n] -= sum(samples[n - radius : n + radius + 1]) / (2 * radius + 1)
+    # Keep the attack and taper into a triangular pitch-synchronous average.
+    # Each output period still follows the changing waveform of this vowel.
+    result = samples.copy()
+    width = 6
+    edge = math.ceil(width * period)
+    centered.extend([0.0] * edge)
+    for n in range(edge, len(samples)):
+        value = (
+            sum(
+                (width - abs(k)) * fractional_sample(centered, n + k * period)
+                for k in range(1 - width, width)
+            )
+            / width**2
+        )
+        mix = min(1, (n - edge) / edge)
+        result[n] += mix * (value - result[n])
+    return result
+
+
 def tracked_tone(samples: list[float], recipe: dict) -> list[float]:
     """Use the pinned syllable's own glottal pulses, including the voiced transition."""
     rate = recipe["sampleRate"]
@@ -94,11 +129,13 @@ def tracked_tone(samples: list[float], recipe: dict) -> list[float]:
         mix = (source - left) / (right - left) if right != left else 0
         for n in range(max(0, math.ceil(cursor - period)), min(length, math.ceil(cursor + period))):
             weight = 0.5 + 0.5 * math.cos(math.pi * (n - cursor) / period)
-            offset = start + n - round(cursor)
+            offset = n - cursor
             output[start + n] += weight * (
-                (1 - mix) * samples[offset + left] + mix * samples[offset + right]
+                (1 - mix) * fractional_sample(samples, offset, start + left)
+                + mix * fractional_sample(samples, offset, start + right)
             )
         cursor += period
+    output[start:] = clean_vowel(output[start:], period)
     for n in range(length):
         blend = min(1, n / (rate * 0.012))
         fade = min(1, (length - n - 1) / (rate * 0.08))
@@ -211,7 +248,7 @@ def prepare(assets: list[dict], workspace: Path) -> dict:
         source = sources[recipe["sourceId"]]
         rate = recipe["sampleRate"]
         samples = decode_source(source, recipe["sourceSha256"], rate, workspace)
-        if recipe["method"] == "tracked-psola-v1":
+        if recipe["method"] == "tracked-psola-v2":
             leveled = tracked_tone(samples, recipe)
             metrics = {"targetHz": recipe["targetHz"], "voicedSeconds": recipe["vowelMs"] / 1000}
         elif recipe["method"] == "td-psola-v1":

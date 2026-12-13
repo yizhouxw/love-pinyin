@@ -8,7 +8,7 @@ import math
 import pytest
 from fastapi import HTTPException
 
-from scripts.build_first_tones import level_tone, pitch_period, tracked_tone
+from scripts.build_first_tones import clean_vowel, level_tone, pitch_period, tracked_tone
 from scripts.daily_reading_rules import unique_items
 from scripts.validate_daily_reading import validate_normalization
 from server import daily_pronunciation, daily_reading, source_audio
@@ -171,7 +171,7 @@ def test_psola_levels_periods_without_changing_duration_or_unvoiced_edges():
 @pytest.mark.parametrize("name", ["ze", "ce", "se"])
 def test_whole_syllable_preserves_attack_and_ignores_decoder_padding(name):
     recipe = daily_pronunciation.policy()["derivedFirstTones"][f"daily-{name}1"]
-    assert recipe["method"] == "tracked-psola-v1"
+    assert recipe["method"] == "tracked-psola-v2"
     assert "finalId" not in recipe
     prefix = [0.01, -0.01] * 1600
     phase = 0.0
@@ -188,3 +188,23 @@ def test_whole_syllable_preserves_attack_and_ignores_decoder_padding(name):
         assert max(abs(x) for x in result[i : i + 160]) > 0.08
     with pytest.raises(ValueError, match="Missing vowel"):
         tracked_tone([0.0] * 8000, recipe)
+
+
+def test_first_tone_noise_reduction_preserves_harmonics_and_attack():
+    rate = 16000
+    period = rate / 305
+    clean = [
+        0.2 * math.sin(2 * math.pi * n / period) + 0.1 * math.sin(6 * math.pi * n / period)
+        for n in range(5400)
+    ]
+    noisy = [
+        value + 0.02 + 0.03 * math.cos(2 * math.pi * 1370 * n / rate)
+        for n, value in enumerate(clean)
+    ]
+    result = clean_vowel(noisy, period)
+    assert result[:300] == noisy[:300]
+    # Compare to the original clean signal, so muting the vowel cannot pass.
+    region = range(800, 4600)
+    assert sum((result[i] - clean[i]) ** 2 for i in region) < 0.01 * sum(
+        (noisy[i] - clean[i]) ** 2 for i in region
+    )
