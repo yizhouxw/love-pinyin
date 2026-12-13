@@ -403,7 +403,7 @@ test('UX-04/05: practice keeps material choices and recording out of the main fl
   await expect(page.getByRole('dialog', { name: '选择练习' })).toBeVisible();
 });
 
-test('DAILY-12D: day seven plays the recorded finals for ze, ce and se', async ({
+test('DAILY-12F: direct reading plays one whole syllable for ze, ce and se', async ({
   page,
   appUrl,
 }) => {
@@ -426,6 +426,6 @@ test('DAILY-12D: day seven plays the recorded finals for ze, ce and se', async (
     await expect(page.locator('.daily-target')).toHaveAccessibleName(syllable);
     await expect
       .poll(() => playedReading(page, 'daily-audio'), { timeout: 20000 })
-      .toContain(`daily-${syllable}1`);
+      .toEqual([`daily-${syllable}1`]);
   }
 });

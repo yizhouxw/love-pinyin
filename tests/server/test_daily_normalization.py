@@ -8,7 +8,7 @@ import math
 import pytest
 from fastapi import HTTPException
 
-from scripts.build_first_tones import level_tone, pitch_period, recorded_final
+from scripts.build_first_tones import level_tone, pitch_period, tracked_tone
 from scripts.daily_reading_rules import unique_items
 from scripts.validate_daily_reading import validate_normalization
 from server import daily_pronunciation, daily_reading, source_audio
@@ -169,16 +169,22 @@ def test_psola_levels_periods_without_changing_duration_or_unvoiced_edges():
 
 
 @pytest.mark.parametrize("name", ["ze", "ce", "se"])
-def test_recorded_final_keeps_real_vowel_variation_and_ignores_decoder_padding(name):
+def test_whole_syllable_preserves_attack_and_ignores_decoder_padding(name):
     recipe = daily_pronunciation.policy()["derivedFirstTones"][f"daily-{name}1"]
-    assert recipe["method"] == "recorded-final-v1"
-    assert recipe["finalId"] == "daily-e1"
-    consonant = [0.01, -0.01] * 1600 + [0.12] * 320
-    vowel = [0.0] * 800 + [0.2 * math.sin(i * 0.13 + i**2 * 1e-6) for i in range(6400)]
-    expected = recorded_final(consonant, vowel, recipe)
-    padded = recorded_final([0.0] * 192 + consonant, [0.0] * 384 + vowel, recipe)
-    assert padded[192:] == expected
-    assert expected[:2000] == [v * recipe["onsetGain"] for v in consonant[:2000]]
-    assert expected[-6000:] == [v * recipe["finalGain"] for v in vowel[-6000:]]
+    assert recipe["method"] == "tracked-psola-v1"
+    assert "finalId" not in recipe
+    prefix = [0.01, -0.01] * 1600
+    phase = 0.0
+    voice = []
+    for hz in recipe["sourceHzEvery20Ms"]:
+        for _ in range(320):
+            phase += 2 * math.pi * hz / recipe["sampleRate"]
+            voice.append(0.2 * math.sin(phase))
+    original = prefix + voice
+    result = tracked_tone(original, recipe)
+    assert tracked_tone([0.0] * 192 + original, recipe)[192:] == result
+    assert result[:3100] == [x * recipe["gain"] for x in prefix[:3100]]
+    for i in range(3200, 7600, 160):
+        assert max(abs(x) for x in result[i : i + 160]) > 0.08
     with pytest.raises(ValueError, match="Missing vowel"):
-        recorded_final(consonant, [0.0] * 8000, recipe)
+        tracked_tone([0.0] * 8000, recipe)

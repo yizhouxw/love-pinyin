@@ -1,6 +1,6 @@
 """Explicit local first-tone derivation; recordings remain private with their original licence.
 
-Use recorded finals or pitch-synchronous overlap-add on the pinned source clips.
+Use pitch-synchronous overlap-add on the pinned source clips.
 No model, TTS, network, or runtime audio processing is involved.
 """
 
@@ -47,20 +47,65 @@ def vowel_anchor(samples: list[float], rate: int) -> int:
     raise ValueError("Missing vowel onset")
 
 
-def recorded_final(onset: list[float], final: list[float], recipe: dict) -> list[float]:
+def tracked_tone(samples: list[float], recipe: dict) -> list[float]:
+    """Use the pinned syllable's own glottal pulses, including the voiced transition."""
     rate = recipe["sampleRate"]
-    step = rate // 1000
-    stop = vowel_anchor(onset, rate) + recipe["onsetEndOffsetMs"] * step
-    start = vowel_anchor(final, rate) - 8 * step
-    width = recipe["overlapMs"] * step
-    if not 1 < width < stop <= len(onset) or not 0 <= start < len(final) - width:
-        raise ValueError("Invalid recorded final boundaries")
-    prefix = [x * recipe["onsetGain"] for x in onset[:stop]]
-    vowel = [x * recipe["finalGain"] for x in final[start:]]
-    for i in range(width):
-        blend = i / (width - 1)
-        vowel[i] = prefix[i - width] * (1 - blend) + vowel[i] * blend
-    return prefix[:-width] + vowel
+    start = vowel_anchor(samples, rate)
+    track = recipe["sourceHzEvery20Ms"]
+    step = rate // 50
+    span = step * (len(track) - 1)
+    length = recipe["vowelMs"] * rate // 1000
+    period = rate / recipe["targetHz"]
+    # Track each pulse within a narrow window around the expected period. The
+    # second harmonic can be stronger than the fundamental in these vowels.
+    marks = []
+    pos = 0.0
+    while pos < span:
+        index, frac = divmod(pos / step, 1)
+        i = int(index)
+        hz = track[i] * (1 - frac) + track[i + 1] * frac
+        # Match adjacent periods by their full waveform so a stronger
+        # second harmonic cannot cause a half-period jump.
+        center = round(pos)
+        if marks:
+            last = marks[-1]
+            radius = round(rate / hz / 2)
+
+            def distance(delta: int, last=last, center=center, radius=radius) -> float:
+                return sum(
+                    (samples[start + last + k] - samples[start + center + delta + k]) ** 2
+                    for k in range(-radius, radius)
+                )
+
+            search = round(rate / hz * 0.13)
+            center += min(range(-search, search + 1), key=distance)
+        marks.append(center)
+        pos = center + rate / hz
+
+    # Crossfade successive pitch-synchronous frames. Keep the original
+    # frication and first voiced milliseconds and taper before the falling tail.
+    output = samples[:start] + [0.0] * length
+    cursor = float(marks[0])
+    while cursor < length + period:
+        source = cursor * span / length
+        at = bisect.bisect_left(marks, source)
+        left = marks[max(0, at - 1)]
+        right = marks[min(at, len(marks) - 1)]
+        mix = (source - left) / (right - left) if right != left else 0
+        for n in range(max(0, math.ceil(cursor - period)), min(length, math.ceil(cursor + period))):
+            weight = 0.5 + 0.5 * math.cos(math.pi * (n - cursor) / period)
+            offset = start + n - round(cursor)
+            output[start + n] += weight * (
+                (1 - mix) * samples[offset + left] + mix * samples[offset + right]
+            )
+        cursor += period
+    for n in range(length):
+        blend = min(1, n / (rate * 0.012))
+        fade = min(1, (length - n - 1) / (rate * 0.08))
+        if blend < 1:
+            output[start + n] = (1 - blend) * samples[start + n] + blend * output[start + n]
+        output[start + n] *= fade
+    return [v * recipe["gain"] for v in output] + [0.0] * (rate // 10)
 
 
 def level_tone(samples: list[float], rate: int, target: float) -> tuple[list[float], dict]:
@@ -166,12 +211,9 @@ def prepare(assets: list[dict], workspace: Path) -> dict:
         source = sources[recipe["sourceId"]]
         rate = recipe["sampleRate"]
         samples = decode_source(source, recipe["sourceSha256"], rate, workspace)
-        if recipe["method"] == "recorded-final-v1":
-            final = decode_source(
-                sources[recipe["finalId"]], recipe["finalSha256"], rate, workspace
-            )
-            leveled = recorded_final(samples, final, recipe)
-            metrics = {"finalId": recipe["finalId"], "finalSha256": recipe["finalSha256"]}
+        if recipe["method"] == "tracked-psola-v1":
+            leveled = tracked_tone(samples, recipe)
+            metrics = {"targetHz": recipe["targetHz"], "voicedSeconds": recipe["vowelMs"] / 1000}
         elif recipe["method"] == "td-psola-v1":
             leveled, metrics = level_tone(samples, rate, recipe["targetHz"])
         else:
