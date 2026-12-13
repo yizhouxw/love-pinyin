@@ -1,3 +1,4 @@
+import { onPlaybackInterruption } from '../platform/audio/interruption';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gameCatalog, type GameClock } from '../domain/games';
 import { api } from '../platform/api-client';
@@ -91,22 +92,13 @@ export function useGameClock(enabled: boolean, stopVoice: () => void) {
     const check = window.setInterval(() => {
       if (!hold.current && performance.now() >= deadline.current) pause(expiryReason.current);
     }, 100);
-    const visible = () => {
-      if (document.hidden) pause('GAME_PAUSED');
-      // Returning to the tab still requires an explicit renewal before answering.
-    };
-    const interrupted = () => pause('GAME_PAUSED');
-    document.addEventListener('visibilitychange', visible);
-    window.addEventListener('lp-ios-audio-interrupted', interrupted);
-    window.addEventListener('lp-native-audio-interrupted', interrupted);
+    const unsubscribe = onPlaybackInterruption(() => pause('GAME_PAUSED'));
     return () => {
       epoch.current += 1;
       request.current?.abort();
       window.clearInterval(renew);
       window.clearInterval(check);
-      document.removeEventListener('visibilitychange', visible);
-      window.removeEventListener('lp-ios-audio-interrupted', interrupted);
-      window.removeEventListener('lp-native-audio-interrupted', interrupted);
+      unsubscribe();
       if (isNativeApp()) void api('/games/pause', { method: 'POST' }).catch(() => undefined);
     };
   }, [enabled, pause, resume]);

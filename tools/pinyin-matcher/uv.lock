@@ -233,6 +233,7 @@ dev = [
     { name = "pypinyin" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "scikit-learn" },
 ]
 train = [
     { name = "librosa" },
@@ -257,6 +258,7 @@ dev = [
     { name = "pypinyin", specifier = "==0.55.0" },
     { name = "pytest", specifier = "==9.1.1" },
     { name = "ruff", specifier = "==0.17.1" },
+    { name = "scikit-learn", specifier = "==1.9.1" },
 ]
 train = [
     { name = "librosa", specifier = "==1.0.0" },

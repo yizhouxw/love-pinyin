@@ -62,7 +62,7 @@
   margin-bottom: 6px;
 }
 .shop-cabinets button {
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding: 2px;
   border: 1px solid #dbc19e;
   border-radius: 10px;
@@ -222,7 +222,7 @@
   border-radius: 14px;
 }
 .shop-reading-modes button {
-  min-height: 44px;
+  min-height: var(--touch-target);
   border: 0;
   border-radius: 10px;
   padding-inline: 4px;
@@ -243,7 +243,7 @@
   font-size: 0.8rem;
 }
 .shop-confirmation button {
-  min-height: 44px;
+  min-height: var(--touch-target);
   inline-size: 9em;
   padding-inline: 4px;
 }
@@ -258,7 +258,7 @@
   margin-top: 4px;
 }
 .shop-demonstration button {
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding-inline: 4px;
 }
 .shop-choice {
@@ -503,7 +503,7 @@ body:has(.pinyin-shop, .scene-page) .guest-banner {
 }
 .shop-cart-bar button {
   width: auto;
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding: 4px 8px;
 }
 .shop-basket {
@@ -545,7 +545,7 @@ body:has(.pinyin-shop, .scene-page) .guest-banner {
   .shop-return-shelf {
     display: inline-block;
     margin-bottom: 4px;
-    min-height: 44px;
+    min-height: var(--touch-target);
     padding-block: 4px;
   }
   .shop-shelves {
@@ -922,7 +922,7 @@ body:has(.pinyin-shop, .scene-page) .guest-banner {
   }
   .shop-basket .shop-phone {
     margin-block: 5px;
-    min-height: 44px;
+    min-height: var(--touch-target);
   }
 }
 @media (max-height: 470px) and (min-width: 540px) {
@@ -959,7 +959,7 @@ body:has(.pinyin-shop, .scene-page) .guest-banner {
   }
   .shop-basket > .quiet {
     grid-column: 2;
-    min-height: 44px;
+    min-height: var(--touch-target);
   }
   .shop-basket > small {
     grid-column: 1 / -1;
@@ -968,4 +968,22 @@ body:has(.pinyin-shop, .scene-page) .guest-banner {
 
 .shop-register {
   overflow: hidden;
+}
+
+/* Keep the checkout in reach after enlarging shelf and mode controls. */
+@media (max-height: 850px) {
+  .shop-layout {
+    padding-bottom: 8px;
+  }
+}
+@media (max-height: 590px) {
+  .shop-layout {
+    padding-block: 3px 5px;
+  }
+  .shop-cart-bar {
+    padding-block: 3px;
+  }
+  .shop-pages {
+    margin-top: 6px;
+  }
 }

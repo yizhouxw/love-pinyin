@@ -1,3 +1,4 @@
+import { usePlaybackInterruption } from './use-playback-interruption';
 import { useEffect, useRef, useState } from 'react';
 import { gameCatalog } from '../domain/games';
 import type { GameSettings, Scene } from '../domain/scene-game';
@@ -181,16 +182,10 @@ export function SceneGame(props: Props) {
     hit,
     props.taskId,
   ]);
-  useEffect(() => {
-    const hide = () => {
-      if (document.hidden) {
-        setPaused(true);
-        voice.stop();
-      }
-    };
-    document.addEventListener('visibilitychange', hide);
-    return () => document.removeEventListener('visibilitychange', hide);
-  }, [voice]);
+  usePlaybackInterruption(() => {
+    setPaused(true);
+    voice.stop();
+  });
   function focusStage() {
     document.querySelector<HTMLElement>('.adventure-canvas')?.focus({ preventScroll: true });
   }

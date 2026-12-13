@@ -35,7 +35,7 @@ def decode(py):
     return unicodedata.normalize("NFC", "".join(out)), tone
 
 
-assets = {x["filename"]: x["id"] for x in d["assets"]}
+asset_ids = {asset["id"] for asset in d["assets"]}
 targets = []
 for py in sorted(set(items) | set(texts)):
     base, tone = decode(py)
@@ -57,9 +57,9 @@ for py in sorted(set(items) | set(texts)):
     slug = "".join(ch if ch != "ü" else "v" for ch in base) + str(tone)
     if form == "initial-reading":
         slug = "initial-" + base
-    filename = (
-        base.replace("ü", "v") + (str(tone) if tone and form != "initial-reading" else "") + ".mp3"
-    )
+    # The curriculum owns the audio IDs. File names and recording sources may change.
+    suffix = str(tone) if tone and form != "initial-reading" else ""
+    audio_id = "daily-" + base.replace("ü", "v") + suffix
     target = {
         "id": "pm-" + slug,
         "pinyin": py,
@@ -69,7 +69,7 @@ for py in sorted(set(items) | set(texts)):
         "rime": rime,
         "tone": tone,
         "ttsText": texts.get(py),
-        "standardAudioId": assets.get(filename),
+        "standardAudioId": audio_id if audio_id in asset_ids else None,
         "sourceItemId": items.get(py, {}).get("sourceItemId"),
         "pilot": py in pilot,
     }

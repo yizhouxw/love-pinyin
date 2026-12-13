@@ -19,7 +19,7 @@ train = [
     "scikit-learn==1.9.1",
     "soundfile==0.14.0",
 ]
-dev = ["pytest==9.1.1", "ruff==0.17.1", "pypinyin==0.55.0"]
+dev = ["pytest==9.1.1", "ruff==0.17.1", "pypinyin==0.55.0", "scikit-learn==1.9.1"]
 
 [tool.uv]
 package = false

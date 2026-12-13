@@ -1,3 +1,4 @@
+import { usePlaybackInterruption } from './use-playback-interruption';
 import { QuickSettings, CloseQuickSettings, SettingsGlyph } from './quick-settings';
 import { useEffect, useId, useRef, useState } from 'react';
 import {
@@ -135,19 +136,8 @@ export function WritingWorkshop({
     setRunning(false);
     setStep(null);
   }
-  useEffect(() => {
-    const stop = () => {
-      if (document.hidden) {
-        queue.current?.abort();
-        setRunning(false);
-      }
-    };
-    document.addEventListener('visibilitychange', stop);
-    return () => {
-      queue.current?.abort();
-      document.removeEventListener('visibilitychange', stop);
-    };
-  }, [lessonId]);
+  usePlaybackInterruption(stopSequence);
+  useEffect(() => () => queue.current?.abort(), [lessonId]);
   const stopVoice = voice.stop;
   useEffect(() => {
     queue.current?.abort();

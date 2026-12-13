@@ -128,7 +128,7 @@
 }
 .adventure-caption button {
   padding: 4px 12px;
-  min-height: 44px;
+  min-height: var(--touch-target);
 }
 .adventure-rhythm {
   padding: 10px 0 0;
@@ -203,7 +203,7 @@
     grid-template-columns: minmax(0, 1fr) 190px;
   }
   .adventure-run-controls > button {
-    min-height: 44px;
+    min-height: var(--touch-target);
   }
 }
 .adventure-run-controls > button {

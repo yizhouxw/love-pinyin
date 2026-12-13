@@ -101,3 +101,5 @@ SPEC-013的DOCKER-05/06补充Windows x86-64宿主的linux/amd64部署及CPU Whis
 2026-12-13 新增 [SPEC-027](specs/SPEC-027-offline-pronunciation.md) PRON-01～07。确认已知目标、发音规范性与具体纠正、单音/分步/连续拼读、允许本地训练和全端离线目标。先统一题面、示范与评测步骤，再验证开放读法和真实儿童纠错。见 [ADR-0045](adr/0045-target-pronunciation.md) 和[前置实验](research/target-reading-diagnostic.md)。本次为方案和基线诊断，旧 ASR 与研究模型启用状态不变。
 
 2026-12-13 [SPEC-028](specs/SPEC-028-learning-foundation.md) 先统一设备存储与播放，再按家庭学习路径审计体验和补充回归。
+
+2026-12-13 [SPEC-028 第二轮](specs/SPEC-028-learning-foundation.md) 按 [ADR-0047](adr/0047-teaching-boundaries.md) 分离会话与教学界面，统一存储、声音及[教学控件](engineering/teaching-controls.md)。[连续学习与走查](engineering/learning-foundation-acceptance.md) 纳入真实服务回归，实验匹配器在独立作业检查。

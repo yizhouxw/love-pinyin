@@ -149,3 +149,11 @@ export type Narration = {
   ui: Record<string, { text: string }>;
   exercises: Record<string, { text: string; visualCue?: string; options: Record<string, string> }>;
 };
+
+export type LearningAudio = {
+  narration: Record<string, boolean>;
+  lessons: Record<
+    string,
+    { audioId: string; title: string; available: boolean; sourceType: string }
+  >;
+};

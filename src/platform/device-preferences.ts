@@ -1,3 +1,4 @@
+import type { PracticeSource } from '../domain/practice-packs';
 import type { ReadingMode } from '../domain/pinyin-spelling';
 import { isGuest } from './guest';
 import { isMacApp } from './mac-app';
@@ -62,8 +63,52 @@ export function savePreference(
 }
 
 export function readMode(key: ModeKey): ReadingMode {
-  return isMacApp() && host().devicePreferences?.[key] === 'spelling' ? 'spelling' : 'direct';
+  try {
+    return readDevice(key, 'love-pinyin.' + key) === 'spelling' ? 'spelling' : 'direct';
+  } catch {
+    return 'direct';
+  }
 }
 export function saveMode(key: ModeKey, mode: ReadingMode) {
-  if (isMacApp()) savePreference(key, key, mode);
+  savePreference(key, 'love-pinyin.' + key, mode);
+}
+
+// Zoom and hints belong to the current tab, independent of persistent difficulty.
+function sceneViewKey(id: string) {
+  return (isGuest() ? 'lp.guest.pref.scene-view.' : 'love-pinyin.scene-view.') + id;
+}
+export function readSceneView(id: string) {
+  return sessionStorage.getItem(sceneViewKey(id));
+}
+export function saveSceneView(id: string, value: string) {
+  sessionStorage.setItem(sceneViewKey(id), value);
+}
+
+const sourceKey = 'love-pinyin-ios-practice-source';
+const backupDateKey = 'love-pinyin.ios.last-backup';
+export function readPracticeSource(): PracticeSource {
+  try {
+    return localStorage.getItem(sourceKey) === 'household' ? 'household' : 'original';
+  } catch {
+    return 'original';
+  }
+}
+export function savePracticeSource(source: PracticeSource) {
+  // Reloading after a failed write would silently switch back to the wrong material.
+  localStorage.setItem(sourceKey, source);
+}
+export function readBackupDate() {
+  try {
+    const date = Date.parse(localStorage.getItem(backupDateKey) ?? '');
+    return Number.isFinite(date) ? date : null;
+  } catch {
+    return null;
+  }
+}
+export function rememberBackup(date: Date) {
+  try {
+    localStorage.setItem(backupDateKey, date.toISOString());
+  } catch {
+    /* The exported file is already safe. */
+  }
 }

@@ -1,7 +1,8 @@
+import { TeachingHeader } from './teaching-controls';
+import { audioPlayer } from '../platform/audio/browser-audio-player';
 import { usePlaybackInterruption } from './use-playback-interruption';
 import { readPoemId, rememberPoem } from '../platform/poetry-preference';
 import { PracticeCoursePicker } from './practice-course-picker';
-import { HomeButton } from './home-button';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import poems from '../../content/poetry.json';
 import './poetry.css';
@@ -35,14 +36,14 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   const [hidden, hide] = useState(false);
   const [failed, setFailed] = useState(false);
   const player = useRef<HTMLAudioElement>(null);
-  const clip = useRef<HTMLAudioElement | null>(null);
+  const clip = useRef<AbortController | null>(null);
   const [active, setActive] = useState(-1);
   const [showNotes, setShowNotes] = useState(false);
   const [clipId, setClipId] = useState<string | null>(null);
   const [clipError, setClipError] = useState(false);
 
   function stopClip() {
-    clip.current?.pause();
+    clip.current?.abort();
     clip.current = null;
     setClipId(null);
     setActive(-1);
@@ -58,36 +59,34 @@ export function Poetry({ onBack }: { onBack: () => void }) {
     stopClip();
     setClipId(nextId);
     setClipError(false);
-    const audio = new Audio(`./poetry/${id}-${index + 1}${explain ? '-meaning' : ''}.wav`);
-    clip.current = audio;
-    audio.onplaying = () => {
-      if (clip.current === audio) setActive(index);
-    };
-    audio.onerror = () => {
-      if (clip.current === audio) {
-        stopClip();
-        setClipError(true);
-      }
-    };
-    audio.onended = () => {
-      if (clip.current === audio) stopClip();
-    };
-    void audio.play().catch(() => {
-      if (clip.current === audio) {
-        stopClip();
-        setClipError(true);
-      }
-    });
+    const request = new AbortController();
+    clip.current = request;
+    void audioPlayer
+      .playClip(`/poetry/${id}-${index + 1}${explain ? '-meaning' : ''}.wav`, request.signal, {
+        onStart: () => {
+          if (clip.current === request) setActive(index);
+        },
+      })
+      .then(
+        () => {
+          if (clip.current === request) stopClip();
+        },
+        (error: unknown) => {
+          if (clip.current !== request) return;
+          stopClip();
+          if (!(error instanceof Error && error.name === 'AbortError')) setClipError(true);
+        },
+      );
   }
   usePlaybackInterruption(() => {
     player.current?.pause();
     stopClip();
   });
   useEffect(() => {
-    const audio = player.current;
+    const detach = player.current && audioPlayer.registerExternalMedia(player.current);
     return () => {
-      audio?.pause();
-      clip.current?.pause();
+      detach?.();
+      clip.current?.abort();
       clip.current = null;
     };
   }, [id]);
@@ -121,9 +120,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   }
   return (
     <main className="home-page poetry" id="page-poetry" tabIndex={-1}>
-      <header className="poetry-toolbar learning-header">
-        <HomeButton onClick={onBack} />
-        <h1>古诗词积累</h1>
+      <TeachingHeader className="poetry-toolbar" onBack={onBack} title="古诗词积累">
         <PracticeCoursePicker
           label={`选择篇目，当前${poem.title} · ${poem.author}`}
           title="选择篇目"
@@ -132,7 +129,11 @@ export function Poetry({ onBack }: { onBack: () => void }) {
           selected={poem.title}
           instruction="先选课内或课外，再点诗题进入。"
           onOpenChange={(open) => {
-            if (open) setCategory(poem.category);
+            if (open) {
+              player.current?.pause();
+              stopClip();
+              setCategory(poem.category);
+            }
           }}
         >
           {(close) => (
@@ -172,7 +173,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
             </>
           )}
         </PracticeCoursePicker>
-      </header>
+      </TeachingHeader>
       <article>
         <div className="poetry-byline">
           <h2 aria-label={poem.title}>

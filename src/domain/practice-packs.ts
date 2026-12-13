@@ -1,4 +1,4 @@
-import type { LearningAudio } from '../app/learning-voice';
+import type { LearningAudio } from './learning-api';
 import type { DailyReading } from './daily-reading';
 import type { WordPracticeContent } from './word-practice';
 

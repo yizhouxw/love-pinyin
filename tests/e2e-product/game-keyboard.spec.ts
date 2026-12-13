@@ -34,6 +34,7 @@ test('KEY-01: two-dimensional boat navigation, pause, native buttons and voice k
   await target.focus();
   await page.keyboard.press('Enter');
   await expect
-    .poll(async () => await stage.getAttribute('data-world-hit'), { timeout: 15000 })
-    .not.toBe('');
+    // A correct hit can advance to the next task after 100 ms.
+    .poll(() => stage.getAttribute('data-world-hit'), { timeout: 15000, intervals: [25] })
+    .toMatch(/^\d+$/);
 });

@@ -1,6 +1,6 @@
 import type { Level, Speed } from '../domain/scene-game';
 import { gameCatalog } from '../domain/games';
-import { readDevice, savePreference } from './device-preferences';
+import { readDevice, savePreference, readSceneView, saveSceneView } from './device-preferences';
 export type ScenePreference = {
   difficulty: Level | 'auto';
   speed: Speed | 'auto';
@@ -46,7 +46,7 @@ export function saveScenePreference(id: string, preference: ScenePreference) {
 export type SceneDisplay = { enlarged: boolean; assist: boolean };
 export function readSceneDisplay(id: string): SceneDisplay {
   try {
-    const value = JSON.parse(sessionStorage.getItem(`love-pinyin.scene-view.${id}`) ?? '{}');
+    const value = JSON.parse(readSceneView(id) ?? '{}');
     return {
       enlarged: value.enlarged === true,
       assist: typeof value.assist === 'boolean' ? value.assist : false,
@@ -57,7 +57,7 @@ export function readSceneDisplay(id: string): SceneDisplay {
 }
 export function saveSceneDisplay(id: string, value: SceneDisplay) {
   try {
-    sessionStorage.setItem(`love-pinyin.scene-view.${id}`, JSON.stringify(value));
+    saveSceneView(id, JSON.stringify(value));
   } catch {
     /* Optional view preference. */
   }

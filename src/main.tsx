@@ -1,3 +1,4 @@
+import { onPlaybackInterruption } from './platform/audio/interruption';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { audioPlayer } from './platform/audio/browser-audio-player';
@@ -13,9 +14,8 @@ if (isNativeApp()) {
     if (target instanceof Element && target.closest('input, textarea, select')) return;
     event.preventDefault();
   });
-  window.addEventListener('lp-ios-audio-interrupted', () => audioPlayer.stop());
-  window.addEventListener('lp-native-audio-interrupted', () => audioPlayer.stop());
 }
+onPlaybackInterruption(() => audioPlayer.stop());
 const root = document.getElementById('root');
 if (!root) throw new Error('缺少应用挂载节点');
 createRoot(root).render(

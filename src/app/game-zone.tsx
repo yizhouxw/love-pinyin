@@ -1,4 +1,4 @@
-import { HomeButton } from './home-button';
+import { TeachingHeader } from './teaching-controls';
 import { QuickSettings, CloseQuickSettings, ContextHelp } from './quick-settings';
 import { PinyinShop } from './pinyin-shop';
 import { shopRules } from '../domain/pinyin-shop';
@@ -141,8 +141,7 @@ export function GameZone({
     );
   return (
     <section className="game-zone" aria-label="拼音游戏乐园">
-      <header className="game-zone-heading learning-header">
-        <HomeButton onClick={onBack} />
+      <TeachingHeader className="game-zone-heading" onBack={onBack}>
         <div>
           <h1>拼音游戏乐园</h1>
           <p>选一款喜欢的游戏，听清拼音就出发。</p>
@@ -168,7 +167,7 @@ export function GameZone({
             )}
           </ContextHelp>
         </nav>
-      </header>
+      </TeachingHeader>
       <VoiceFailure voice={voice} />
       <aside className="game-budget" aria-label="游戏时长约定" aria-busy={loading}>
         <div className="game-budget-status">

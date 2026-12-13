@@ -22,10 +22,6 @@ jobs:
       - run: uv sync --locked
       - run: npm run verify
       - run: npm run verify:server
-      - run: uv sync --project tools/pinyin-matcher --locked --group dev
-      - run: tools/pinyin-matcher/.venv/bin/python -m pytest tests/matcher -q
-      # Actual matcher weights stay on the family Mac. CI checks boundaries and
-      # content compilation; it does not claim trained-model/child accuracy.
       - run: npm run licenses
       - run: git diff --exit-code -- docs/engineering/dependency-inventory.json
       - run: npx playwright install --with-deps chromium firefox webkit
@@ -40,6 +36,19 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+
+  pronunciation-research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: '0.12.5'
+          enable-cache: true
+      - run: uv sync --project tools/pinyin-matcher --locked --group dev
+      - run: tools/pinyin-matcher/.venv/bin/python -m pytest tests/matcher -q
+      # Actual matcher weights stay on the family Mac. CI checks boundaries and
+      # content compilation; it does not claim trained-model/child accuracy.
 
   ios-contract:
     runs-on: macos-15

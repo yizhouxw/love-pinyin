@@ -189,7 +189,7 @@
   }
 
   .word-header.learning-header .context-help > summary {
-    min-width: 48px;
+    min-width: var(--touch-target);
     padding-inline: 6px;
   }
 
@@ -207,9 +207,26 @@
 }
 
 .writing-step-toggle {
-  min-height: 48px;
+  min-height: var(--touch-target);
   padding-block: 12px;
   cursor: pointer;
   color: var(--green);
   font-weight: 650;
+}
+
+/* Shared course navigation and keyboard targets, including long material titles. */
+.learning-header > .quiet,
+.word-course-bar > button,
+.practice-settings > summary {
+  min-block-size: var(--touch-target);
+  min-inline-size: var(--touch-target);
+}
+.learning-header h1,
+.lesson-header h2 {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+:is(.word-course-bar, .learning-header, .daily-sections, .word-modes) button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
 }

@@ -1,5 +1,5 @@
 import type { Answer, Bootstrap, Curriculum, Progress, Session } from '../domain/learning-api';
-import type { LearningAudio } from '../app/learning-voice';
+import type { LearningAudio } from '../domain/learning-api';
 import { api } from './api-client';
 import { replayPendingAnswer } from './pending-answer';
 

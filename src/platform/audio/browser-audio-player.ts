@@ -70,11 +70,11 @@ export class BrowserAudioPlayer implements AudioPlayer {
     observer?: PlaybackObserver,
     spellingPauses?: readonly number[],
   ): Promise<void> {
+    if (signal?.aborted) return Promise.reject(aborted());
     this.stop();
     if (typeof document !== 'undefined' && document.hidden) return Promise.reject(aborted());
     if (!clips.length || clips.some(({ id }) => !id.trim()))
       return Promise.reject(new Error('AUDIO_ID_INVALID'));
-    if (signal?.aborted) return Promise.reject(aborted());
     return this.playBufferedReading(
       clips.map(({ kind, id }) => learningAssetUrl(kind, id)),
       signal,
@@ -95,10 +95,10 @@ export class BrowserAudioPlayer implements AudioPlayer {
     signal?: AbortSignal,
     observer?: PlaybackObserver,
   ) {
+    if (signal?.aborted || document.hidden) return Promise.reject(aborted());
     this.stop();
     if (!audioId.trim() || !timings.length)
       return Promise.reject(new Error('AUDIO_TIMELINE_INVALID'));
-    if (signal?.aborted || document.hidden) return Promise.reject(aborted());
     return this.playBufferedReading(
       [learningAssetUrl('voice', audioId)],
       signal,
@@ -159,11 +159,10 @@ export class BrowserAudioPlayer implements AudioPlayer {
     signal?: AbortSignal,
     observer?: PlaybackObserver,
   ): Promise<void> {
+    if (signal?.aborted) return Promise.reject(aborted());
     this.stop();
     if (typeof document !== 'undefined' && document.hidden) return Promise.reject(aborted());
     if (!audioId.trim()) return Promise.reject(new Error('AUDIO_ID_INVALID'));
-    if (signal?.aborted) return Promise.reject(aborted());
-
     const source = learningAssetUrl(kind, audioId);
     if (
       isNativeApp() ||
@@ -171,6 +170,25 @@ export class BrowserAudioPlayer implements AudioPlayer {
       (kind === 'voice' && audioId.startsWith('daily-'))
     )
       return this.playBufferedReading([source], signal, observer);
+    return this.playMedia(source, signal, observer);
+  }
+
+  playClip(
+    source: `/poetry/${string}.wav` | `/shop/${string}.wav`,
+    signal: AbortSignal,
+    observer?: PlaybackObserver,
+  ) {
+    if (signal.aborted || (typeof document !== 'undefined' && document.hidden))
+      return Promise.reject(aborted());
+    this.stop();
+    return this.playMedia(source, signal, observer);
+  }
+
+  private playMedia(
+    source: string,
+    signal?: AbortSignal,
+    observer?: PlaybackObserver,
+  ): Promise<void> {
     // Narration and standard demonstrations share the activated learning element.
     // A queued standard sample can follow its prompt after the original tap.
     const audio = (this.privateMedia ??= new Audio(source));

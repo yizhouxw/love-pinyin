@@ -31,7 +31,7 @@
 .scene-view-actions button,
 .scene-tools button,
 .scene-quick-audio button {
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding: 4px 9px;
 }
 .scene-view-actions [aria-pressed='true'],
@@ -195,7 +195,7 @@
   color: white;
 }
 .scene-curtain button {
-  min-height: 44px;
+  min-height: var(--touch-target);
   padding: 4px 12px;
   border: 0;
   border-radius: 12px;
@@ -216,7 +216,7 @@
 }
 .game-preferences select {
   width: 100%;
-  min-height: 44px;
+  min-height: var(--touch-target);
   border: 1px solid #d8dfcc;
   border-radius: 10px;
   padding: 8px;
@@ -420,8 +420,8 @@
   position: absolute;
   width: 13%;
   height: 23%;
-  min-width: 44px;
-  min-height: 44px;
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
   padding: 0;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -625,7 +625,7 @@
   }
   .adventure-run-controls button {
     font-size: 0.8rem;
-    min-height: 44px;
+    min-height: var(--touch-target);
   }
   .adventure-caption {
     position: absolute;
@@ -658,7 +658,7 @@
     font-size: 1.4rem;
   }
   .adventure-rhythm > button {
-    min-height: 44px;
+    min-height: var(--touch-target);
     padding: 4px;
   }
   .rhythm-pads {
@@ -736,7 +736,7 @@
     margin: 0;
   }
   .flight-controls button {
-    min-height: 44px;
+    min-height: var(--touch-target);
     padding: 2px;
   }
   .flight-controls button:nth-child(2) {

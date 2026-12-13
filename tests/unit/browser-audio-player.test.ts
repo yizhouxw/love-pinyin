@@ -389,3 +389,27 @@ it('does not attach or play an obsolete combined word after cancellation during 
   expect(FakeAudio.instances[0]!.paused).toBe(true);
   player.releaseReading();
 });
+
+it('shares a single channel across prompts, poems and checkout and ignores stale requests', async () => {
+  vi.stubGlobal('Audio', FakeAudio);
+  const player = new BrowserAudioPlayer();
+  const clip = new AbortController();
+  const poem = player.playClip('/poetry/11-1.wav', clip.signal);
+  const interrupted = expect(poem).rejects.toMatchObject({ name: 'AbortError' });
+  const next = player.playPrivate('ui-start');
+  await interrupted;
+  clip.abort();
+  await expect(player.play('audio-final-a', clip.signal)).rejects.toMatchObject({
+    name: 'AbortError',
+  });
+  const media = FakeAudio.instances[0]!;
+  expect(media.paused).toBe(false);
+  const replaced = expect(next).rejects.toMatchObject({ name: 'AbortError' });
+  const receipt = player.playClip('/shop/wechat-receipt.wav', new AbortController().signal);
+  await replaced;
+  expect(media.src).toContain('wechat-receipt');
+  media.dispatchEvent(new Event('ended'));
+  await receipt;
+  expect(media.src).toBe('');
+  expect(media.paused).toBe(true);
+});

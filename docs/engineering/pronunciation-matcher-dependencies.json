@@ -1,9 +1,18 @@
 {
   "version": 1,
-  "date": "2026-10-25",
+  "date": "2026-12-13",
   "scope": "direct dependencies; all transitive packages and wheel hashes are pinned in the two tool uv.lock files",
   "applicationDependenciesChanged": false,
   "packages": [
+    {
+      "name": "scikit-learn",
+      "version": "1.9.1",
+      "officialSource": "https://pypi.org/project/scikit-learn/1.9.1/",
+      "projectUrl": "https://scikit-learn.org",
+      "license": "BSD-3-Clause",
+      "usedBy": ["tools/pinyin-matcher/pyproject.toml (dev and train groups)"],
+      "installation": "Reused the locked training wheel in the isolated Python 3.12 dev environment on macOS arm64 for Gaussian mixture reference tests. No teaching runtime dependency."
+    },
     {
       "name": "swift-f0",
       "version": "0.3.0",

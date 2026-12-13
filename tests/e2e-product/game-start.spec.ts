@@ -70,17 +70,21 @@ for (const game of catalog.games) {
         .poll(async () => Number(await stage.getAttribute('data-world-distance')))
         .toBeGreaterThan(distance + 10);
       for (const key of ['Space', 'ArrowUp']) {
-        await expect.poll(async () => Number(await stage.getAttribute('data-world-y'))).toBe(330);
+        await expect
+          .poll(async () => Number(await stage.getAttribute('data-world-y')), { intervals: [32] })
+          .toBe(330);
         await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
         await page.keyboard.press(key);
         await expect
-          .poll(async () => Number(await stage.getAttribute('data-world-y')))
+          .poll(async () => Number(await stage.getAttribute('data-world-y')), { intervals: [32] })
           .toBeLessThan(300);
       }
-      await expect.poll(async () => Number(await stage.getAttribute('data-world-y'))).toBe(330);
+      await expect
+        .poll(async () => Number(await stage.getAttribute('data-world-y')), { intervals: [32] })
+        .toBe(330);
       await page.getByRole('button', { name: '跳起来 ↑', exact: true }).click();
       await expect
-        .poll(async () => Number(await stage.getAttribute('data-world-y')))
+        .poll(async () => Number(await stage.getAttribute('data-world-y')), { intervals: [32] })
         .toBeLessThan(300);
       await page.getByRole('button', { name: 'Ⅱ 暂停', exact: true }).click();
       const y = await stage.getAttribute('data-world-y');

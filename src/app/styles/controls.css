@@ -5,7 +5,7 @@
 .danger-button,
 .guest-banner button,
 .knowledge-attempt-history summary {
-  min-height: 48px;
+  min-height: var(--touch-target);
 }
 button {
   transition:
@@ -17,7 +17,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 summary:focus-visible {
-  outline: 3px solid #c67e32;
+  outline: var(--focus-ring);
   outline-offset: 4px;
 }
 button:not(:disabled):active {
@@ -108,7 +108,7 @@ button:not(:disabled):active {
   align-items: center;
 }
 .inline-control select {
-  min-height: 48px;
+  min-height: var(--touch-target);
   min-width: 0;
   max-width: 100%;
 }
@@ -158,7 +158,7 @@ button:not(:disabled):active {
   min-width: 0;
 }
 input:not([type='checkbox']):not([type='radio']) {
-  min-height: 48px;
+  min-height: var(--touch-target);
   padding: 10px 12px;
   border: 1px solid #cbd7c8;
   border-radius: 12px;
@@ -202,7 +202,7 @@ input[type='file']::file-selector-button {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  min-height: 48px;
+  min-height: var(--touch-target);
   max-width: 100%;
   padding: 8px 12px;
   border: 1px solid #cadbcd;
@@ -244,7 +244,7 @@ summary {
   cursor: pointer;
 }
 .practice-settings > summary {
-  min-height: 48px;
+  min-height: var(--touch-target);
   padding-block: 12px;
   color: #426351;
   font-weight: 600;
@@ -257,7 +257,7 @@ summary {
   background: var(--card);
 }
 .management-section > summary {
-  min-height: 48px;
+  min-height: var(--touch-target);
   display: flex;
   align-items: center;
   font-weight: 700;
@@ -266,4 +266,35 @@ summary {
 
 body:has(dialog[open]) {
   overflow: hidden;
+}
+
+.pair-page details > summary,
+.word-vocabulary > summary,
+.word-about > summary {
+  min-block-size: var(--touch-target);
+  padding-block: 12px;
+  cursor: pointer;
+}
+
+.word-course-dialog > header > button {
+  flex: none;
+  min-inline-size: var(--touch-target);
+  min-block-size: var(--touch-target);
+}
+
+/* WebKit caps native pop-up menu height despite min-height. Keep native select semantics. */
+.parent-panel .inline-control select {
+  appearance: none;
+  height: var(--touch-target);
+  min-height: calc(1.6em + 16px);
+  padding-inline-end: 2em;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--green) 50%) right 16px center / 6px 6px no-repeat,
+    linear-gradient(135deg, var(--green) 50%, transparent 50%) right 10px center / 6px 6px no-repeat,
+    white;
+}
+@media (forced-colors: active) {
+  .parent-panel .inline-control select {
+    appearance: auto;
+  }
 }

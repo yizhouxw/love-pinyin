@@ -75,7 +75,9 @@ test('GAME-01/03: spoken game, first-answer evidence, corrections, skips and fro
   expect(restored.tasks).toEqual(session.tasks);
   expect(restored.gameId).toBe('shape');
   await page.route('**/api/v1/audio/*', (route) => route.abort('failed'));
+  await page.getByRole('button', { name: '▶ 开始游戏', exact: true }).click();
   for (let i = 1; i < session.tasks.length; i++) {
+    await expect(page.locator('.scene-nav')).toContainText(`任务 ${i + 1} /`);
     await page.getByRole('button', { name: '听拼音', exact: true }).click();
     await page.getByRole('button', { name: '先跳过这题' }).click();
   }
@@ -185,11 +187,15 @@ test('SCENE-04: missed space delivery retries without learning errors and real s
   const stage = page.locator('.adventure-canvas');
   await stage.focus();
   const box = (await stage.boundingBox())!;
-  // A short central pull intentionally falls short of every planet.
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.6);
-  await page.mouse.down();
-  await page.mouse.up();
-  await expect(page.locator('.adventure-motor-note')).toContainText('包裹回来');
+  // ACTION-03 uses vertical flight. Move outside all lane centers, then trigger a real miss.
+  await page.mouse.click(box.x + box.width * 0.04, box.y + box.height * 0.85);
+  await expect(stage).toHaveAttribute('data-world-x', '25');
+  await page.getByRole('button', { name: /发射.*空格/ }).click();
+  await expect(stage).toHaveAttribute('data-in-flight', 'true');
+  await expect(stage).toHaveAttribute('data-in-flight', 'false');
+  await expect(stage).toHaveAttribute('data-world-hit', '');
+  await expect(stage).toHaveAttribute('data-motor-misses', '0');
+  await expect(action).toBeEnabled();
   const backup = await (await page.request.get(`${appUrl}/api/v1/profiles/export`)).json();
   expect(backup.attempts).toHaveLength(0);
   await page.getByRole('button', { name: '保存并退出游戏' }).click();

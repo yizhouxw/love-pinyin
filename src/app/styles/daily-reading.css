@@ -496,7 +496,8 @@
     line-height: 1.45;
   }
   .daily-reading-content .daily-status-strip {
-    min-height: max(2.5rem, calc(2lh + 7px));
+    /* Two lines, 6px padding, 2px gap and the 8px playback track. */
+    min-height: max(2.5rem, calc(2lh + 16px));
     row-gap: 2px;
     padding: 3px 6px;
     margin-block: 4px;

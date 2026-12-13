@@ -9,16 +9,7 @@ import { api } from '../platform/api-client';
 import { ModelSettings } from './model-settings';
 import { ReleaseHistory } from './release-history';
 
-const backupDateKey = 'love-pinyin.ios.last-backup';
-function readBackupDate() {
-  try {
-    const date = Date.parse(localStorage.getItem(backupDateKey) ?? '');
-    return Number.isFinite(date) ? date : null;
-  } catch {
-    return null;
-  }
-}
-
+import { readBackupDate, rememberBackup } from '../platform/device-preferences';
 export function IOSClassroomSettings({
   lessons,
   contentVersion,
@@ -57,11 +48,7 @@ export function IOSClassroomSettings({
       } else if (state === 'exported') {
         const date = new Date();
         setLastBackup(date.valueOf());
-        try {
-          localStorage.setItem(backupDateKey, date.toISOString());
-        } catch {
-          // The file has already been saved even if preferences are unavailable.
-        }
+        rememberBackup(date);
         setBackupStatus('已保存备份。');
       }
     } catch (error) {

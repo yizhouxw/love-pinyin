@@ -34,6 +34,7 @@ test('WRITE-04: names single targets, repeats the introduction during continuous
   const stopped = await started();
   await page.waitForTimeout(1800);
   expect(await started()).toEqual(stopped);
+  await openSection(page, '播放设置');
   await page.getByRole('checkbox', { name: '连读', exact: true }).uncheck();
   await clearReadingMedia(page);
   await page.getByRole('button', { name: '▶ 播放笔顺' }).click();
@@ -44,6 +45,7 @@ test('WRITE-04: names single targets, repeats the introduction during continuous
   await expect
     .poll(async () => (await started()).slice(-2), { timeout: 15000 })
     .toEqual(['writing-ui-start', 'original-audio-final-e']);
+  await openSection(page, '播放设置');
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
   await clearReadingMedia(page);
   await page.getByRole('button', { name: '▶ 播放笔顺' }).click();
@@ -73,11 +75,11 @@ test('WRITE-04: combination names its written letters before strokes; marked tar
     .poll(started, { timeout: 35000 })
     .toEqual([
       'writing-ui-start',
-      'audio-final-ao',
+      'original-audio-final-ao',
       'writing-ui-composition',
-      'audio-final-a',
+      'original-audio-final-a',
       'writing-ui-and',
-      'audio-final-o',
+      'original-audio-final-o',
       'writing-ui-joined',
       'writing-v1-a-placement',
     ]);
@@ -103,7 +105,7 @@ test('WRITE-04: an unavailable target name stops the explanation; retry starts w
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
   await page.getByRole('button', { name: '课堂学习' }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();
-  await page.route('**/audio/audio-final-e', (route) => route.abort('failed'));
+  await page.route('**/audio/original-audio-final-e', (route) => route.abort('failed'));
   await clearReadingMedia(page);
   await page.getByRole('button', { name: '观察 e 的书写', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('声音没有播放成功');
@@ -115,7 +117,7 @@ test('WRITE-04: an unavailable target name stops the explanation; retry starts w
         .map((e) => e.source.split('/').at(-1)),
     ),
   ).toEqual(['writing-ui-start']);
-  await page.unroute('**/audio/audio-final-e');
+  await page.unroute('**/audio/original-audio-final-e');
   await clearReadingMedia(page);
   await page.getByRole('button', { name: '▶ 播放笔顺' }).click();
   await expect
@@ -128,5 +130,5 @@ test('WRITE-04: an unavailable target name stops the explanation; retry starts w
         ),
       { timeout: 15000 },
     )
-    .toEqual(['writing-ui-start', 'audio-final-e', 'writing-v1-e-placement']);
+    .toEqual(['writing-ui-start', 'original-audio-final-e', 'writing-v1-e-placement']);
 });

@@ -32,11 +32,7 @@ export function leaveGuest() {
   sessionStorage.removeItem('lp.guest.playback-gap');
   leaving = true;
   for (const key of Object.keys(sessionStorage)) {
-    if (
-      key.startsWith('lp.guest.pending-answer.') ||
-      key.startsWith('lp.guest.pref.') ||
-      key.startsWith('love-pinyin.scene-view.')
-    )
+    if (key.startsWith('lp.guest.pending-answer.') || key.startsWith('lp.guest.pref.'))
       sessionStorage.removeItem(key);
   }
   window.location.reload();

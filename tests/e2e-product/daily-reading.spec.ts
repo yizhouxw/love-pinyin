@@ -65,6 +65,12 @@ test('DAILY-01/02: all PDF demonstrations decode and the real reading page follo
     { assets: [...reading.assets.map((a) => a.id), ...reading.derivedAssets], voices },
   );
   expect(decoded).toHaveLength(607 + 10 + 42);
+  // The visitor directory starts with a/o/e. Use the PDF material for the four tones.
+  await page.getByRole('button', { name: '清除并退出访客' }).click();
+  await expect(page.getByRole('button', { name: '访客体验', exact: true })).toBeVisible();
+  await pairForHouseholdMaterial(page, appUrl);
+  await useHouseholdMaterial(page);
+  await page.getByRole('button', { name: '进入天天练拼音' }).click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const current = page.getByLabel('当前跟读内容');
   await expect(current.getByLabel('ā', { exact: true })).toBeVisible();
@@ -237,8 +243,9 @@ test('DAILY-04: guidance can be skipped, remembered and restored while target au
   await observeReadingMedia(page);
   const voices = () => playedReading(page, 'voice');
   const targets = () => playedReading(page, 'daily-audio');
+  await pairForHouseholdMaterial(page, appUrl);
+  await useHouseholdMaterial(page);
   await page.goto(`${appUrl}/#daily-reading`);
-  await page.getByRole('button', { name: '访客体验', exact: true }).click();
   await openSection(page, '播放设置');
   const guidance = page.getByRole('checkbox', { name: '语音引导' });
   await expect(guidance).toBeChecked();
@@ -286,6 +293,7 @@ test('DAILY-04: guidance can be skipped, remembered and restored while target au
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   await openSection(page, '播放设置');
   await guidance.check();
+  await current.getByRole('button', { name: '完成', exact: true }).click();
   await clearReadingMedia(page);
   await current.getByRole('button', { name: 'ā', exact: true }).click();
   await expect(current.getByRole('status')).toHaveText('轮到你读啦，读完点下一条。', {
@@ -315,6 +323,7 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   const code = (await page.locator('.pair-code').innerText()).match(/[A-Z2-9]{8}/)?.[0];
   await page.getByLabel('家长配对码').fill(code!);
   await page.getByRole('button', { name: '连接家庭' }).click();
+  await useHouseholdMaterial(page);
   await page.getByRole('button', { name: '家长管理' }).click();
   await page.getByRole('button', { name: '我是家长，继续' }).click();
   await page.getByText('声音与播放设置', { exact: true }).click();
@@ -332,9 +341,12 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await page.getByRole('button', { name: '开始跟读', exact: false }).click();
   await expect(reader.getByRole('status')).toHaveText('轮到你读啦，读完点下一条。');
   expect(await instructions()).toEqual([]);
+  await openSection(reader, '播放设置');
   await shortcut.check();
+  await reader.getByRole('button', { name: '完成', exact: true }).click();
   await reader.getByRole('button', { name: 'ā', exact: true }).click();
   await expect.poll(async () => (await instructions()).length).toBeGreaterThan(0);
+  await openSection(reader, '播放设置');
   await shortcut.uncheck();
   await expect(page.getByRole('button', { name: '停止示范' })).toHaveCount(0);
   await expect(reader.getByRole('alert')).toHaveCount(0);
@@ -344,13 +356,16 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
       value: { getUserMedia: () => Promise.reject(new DOMException('denied', 'NotAllowedError')) },
     });
   });
+  await openSection(reader, '播放设置');
   await shortcut.check();
+  await reader.getByRole('button', { name: '完成', exact: true }).click();
   if (
     !(await page.getByRole('button', { name: '录下我的跟读', exact: false }).isVisible()) &&
     !(await page.getByRole('button', { name: '重新录音', exact: false }).isVisible())
   )
     await page.getByText('录音比较（可选）', { exact: true }).click();
   await page.getByRole('button', { name: '录下我的跟读' }).click();
+  await openSection(reader, '播放设置');
   await shortcut.uncheck();
   await expect(reader.getByRole('alert')).toContainText('麦克风没有开启');
   await page.screenshot({
@@ -370,6 +385,7 @@ test('DAILY-05: parent opt-out reaches daily practice and nearby shortcuts share
   await page.getByRole('button', { name: '返回首页', exact: true }).click();
   await expect(shortcut).toBeChecked();
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await openSection(page, '播放设置');
   await expect(shortcut).toBeChecked();
 });
 

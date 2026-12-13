@@ -1,3 +1,5 @@
+import { TeachingHeader } from './teaching-controls';
+import { usePlaybackInterruption } from './use-playback-interruption';
 import { HomeButton } from './home-button';
 import { ContextHelp } from './quick-settings';
 import { CoursePronunciationPractice } from './pronunciation-practice';
@@ -11,7 +13,7 @@ import { IOSLessonAudio } from './ios-lesson-audio';
 import { isNativeApp } from '../platform/ios-app';
 import { WordCards } from './illustrations';
 import { categoryLabels } from './labels';
-import { type LearningAudio } from './learning-voice';
+import { type LearningAudio } from '../domain/learning-api';
 import { WritingWorkshop } from './writing';
 
 export function LessonDetail({
@@ -77,17 +79,8 @@ export function LessonDetail({
     if (media) return audioPlayer.registerExternalMedia(media);
   }, [activity, familyAudio?.audioId, lesson?.id]);
 
-  useEffect(() => {
-    const stopWhenHidden = () => {
-      if (document.hidden) stopPlayback();
-    };
-    document.addEventListener('visibilitychange', stopWhenHidden);
-    return () => {
-      document.removeEventListener('visibilitychange', stopWhenHidden);
-      releasePlayback();
-    };
-  }, [releasePlayback, stopPlayback]);
-
+  usePlaybackInterruption(stopPlayback);
+  useEffect(() => releasePlayback, [releasePlayback]);
   if (!lesson)
     return (
       <section className="lesson-detail" role="status">
@@ -97,15 +90,14 @@ export function LessonDetail({
     );
   return (
     <section className="lesson-detail">
-      <header className="learning-header lesson-header">
-        <HomeButton onClick={onBack} className="quiet lesson-back" />
+      <TeachingHeader className="lesson-header" onBack={onBack} backClass="quiet lesson-back">
         <div>
           <p className="eyebrow">第 {lesson.order} 课 · 课程知识卡</p>
           <h2 ref={activityAnchor} id={`lesson-heading-${lesson.id}`} tabIndex={-1}>
             {lesson.title}
           </h2>
         </div>
-      </header>
+      </TeachingHeader>
       <div className="lesson-activities" role="group" aria-label="选择本课活动">
         {(
           [

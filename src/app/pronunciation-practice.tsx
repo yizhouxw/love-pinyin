@@ -1,3 +1,5 @@
+import { onPlaybackInterruption } from '../platform/audio/interruption';
+import { usePlaybackInterruption } from './use-playback-interruption';
 import { isNativeApp } from '../platform/ios-app';
 import practice from '../../content/pronunciation-practice.json';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -130,17 +132,14 @@ export function PronunciationResults({
         if (!controller.signal.aborted) setBusy(false);
       }
     })();
-    const hide = () => {
-      if (document.hidden) {
-        controller.abort();
-        setBusy(false);
-        setResult(null);
-      }
-    };
-    document.addEventListener('visibilitychange', hide);
+    const unsubscribe = onPlaybackInterruption(() => {
+      controller.abort();
+      setBusy(false);
+      setResult(null);
+    });
     return () => {
       controller.abort();
-      document.removeEventListener('visibilitychange', hide);
+      unsubscribe();
     };
   }, [audioUrl, targetId, requestId, attempt, service]);
 
@@ -250,21 +249,10 @@ function RecordedPractice({ guidanceEnabled }: { guidanceEnabled: boolean }) {
     setUrl(null);
     setPhase('idle');
   }
+  usePlaybackInterruption(clear);
   useEffect(() => {
     const capture = recorder.current;
-    const hidden = () => {
-      if (document.hidden) {
-        releaseInput.current?.();
-        releaseInput.current = null;
-        active.current?.abort();
-        capture.discard();
-        setUrl(null);
-        setPhase('idle');
-      }
-    };
-    document.addEventListener('visibilitychange', hidden);
     return () => {
-      document.removeEventListener('visibilitychange', hidden);
       releaseInput.current?.();
       releaseInput.current = null;
       active.current?.abort();

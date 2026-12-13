@@ -13,6 +13,8 @@ bundle = Path("build/macos/爱拼音.app/Contents/Resources").resolve()
 root = bundle / "app"
 python = bundle / "python/bin/python3"
 assert not list(root.rglob("*.safetensors"))
+for experiment in ("research", "pinyin_matcher", "tools/pinyin-matcher", "tools/pinyin-pretrained"):
+    assert not (root / experiment).exists(), experiment
 subprocess.run(
     [str(python), "-c", "from server.qwen_recognition import supported; assert supported()"],
     cwd=root,

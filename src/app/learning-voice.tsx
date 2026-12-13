@@ -1,15 +1,8 @@
+import { playQueue } from '../platform/audio/playback-queue';
 import { usePlaybackInterruption } from './use-playback-interruption';
 import { isNativeApp } from '../platform/ios-app';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioPlayer } from '../platform/audio/browser-audio-player';
-
-export type LearningAudio = {
-  narration: Record<string, boolean>;
-  lessons: Record<
-    string,
-    { audioId: string; title: string; available: boolean; sourceType: string }
-  >;
-};
 
 /** Playback failure stays separate from answers and never creates learning records. */
 export function useLearningVoice(scope: string | null) {
@@ -39,15 +32,17 @@ export function useLearningVoice(scope: string | null) {
       const controller = new AbortController();
       active.current = controller;
       setFailureId(null);
-      void (async () => {
-        for (const { id, kind, optional } of assets) {
-          if (controller.signal.aborted) break;
+      void playQueue({
+        items: assets,
+        from: 0,
+        signal: controller.signal,
+        play: async ({ id, kind, optional }) => {
           setPlayingId(id);
           try {
             if (kind === 'standard') await audioPlayer.play(id, controller.signal);
             else if (kind === 'daily') await audioPlayer.playDaily(id, controller.signal);
             else await audioPlayer.playPrivate(id, controller.signal);
-            if (active.current !== controller || controller.signal.aborted) break;
+            if (active.current !== controller || controller.signal.aborted) return;
             setCompleted((previous) => ({
               scope,
               ids: new Set(previous.scope === scope ? previous.ids : []).add(id),
@@ -62,20 +57,26 @@ export function useLearningVoice(scope: string | null) {
               active.current !== controller ||
               controller.signal.aborted ||
               (error instanceof Error && error.name === 'AbortError')
-            )
-              break;
+            ) {
+              controller.abort();
+              return;
+            }
             failedKind.current = kind;
             setFailureId(id);
             setFailedIds((previous) => new Set(previous).add(id));
-            if (!optional) break;
+            if (!optional) controller.abort();
           }
-        }
-      })().finally(() => {
-        if (active.current === controller) {
-          active.current = null;
-          setPlayingId(null);
-        }
-      });
+        },
+      })
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) throw error;
+        })
+        .finally(() => {
+          if (active.current === controller) {
+            active.current = null;
+            setPlayingId(null);
+          }
+        });
     },
     [release, scope],
   );

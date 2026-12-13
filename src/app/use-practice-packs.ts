@@ -1,3 +1,4 @@
+import { readPracticeSource, savePracticeSource } from '../platform/device-preferences';
 import { useEffect, useMemo, useState } from 'react';
 import {
   dailyForPractice,
@@ -11,15 +12,9 @@ import { nativeOperation, isNativeApp } from '../platform/ios-app';
 export function usePracticePacks(paired: boolean) {
   const [practicePacks, setPracticePacks] = useState<PracticePacks | null>(null);
   const [practiceLoadError, setPracticeLoadError] = useState(false);
-  const [practiceSource] = useState<PracticeSource>(() => {
-    try {
-      return localStorage.getItem('love-pinyin-ios-practice-source') === 'household'
-        ? 'household'
-        : 'original';
-    } catch {
-      return 'original';
-    }
-  });
+  const [practiceSource] = useState<PracticeSource>(() =>
+    isNativeApp() ? readPracticeSource() : 'original',
+  );
   const preferredSource = isNativeApp() ? practiceSource : practicePacks?.selected;
   const activePracticeSource: PracticeSource =
     preferredSource === 'household' && practicePacks?.household ? 'household' : 'original';
@@ -31,7 +26,7 @@ export function usePracticePacks(paired: boolean) {
   async function changePracticeSource(source: PracticeSource) {
     if (source === activePracticeSource) return;
     if (isNativeApp()) {
-      localStorage.setItem('love-pinyin-ios-practice-source', source);
+      savePracticeSource(source);
     } else {
       await api('/household/material-source', {
         method: 'PUT',

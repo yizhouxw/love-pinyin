@@ -98,7 +98,11 @@ test('READ-01: real consecutive audio observes the gap and stopping cancels the 
     page.evaluate(() =>
       window.readingMediaEvents.filter((e) => e.source.includes('/daily-audio/')),
     );
-  await expect.poll(async () => (await events()).filter((e) => e.type === 'start').length).toBe(2);
+  await expect
+    .poll(async () => (await events()).filter((e) => e.type === 'start').length, {
+      intervals: [25],
+    })
+    .toBe(2);
   const observed = await events();
   expect(observed.map((e) => [e.type, e.source.split('/').at(-1)]).slice(0, 3)).toEqual([
     ['start', ids[0]],
@@ -106,7 +110,9 @@ test('READ-01: real consecutive audio observes the gap and stopping cancels the 
     ['start', ids[1]],
   ]);
   expect(observed[2]!.time - observed[1]!.time).toBeGreaterThanOrEqual(950);
-  await expect.poll(async () => (await events()).filter((e) => e.type === 'end').length).toBe(2);
+  await expect
+    .poll(async () => (await events()).filter((e) => e.type === 'end').length, { intervals: [25] })
+    .toBe(2);
   await reader.getByRole('button', { name: '停止示范', exact: false }).click();
   await page.waitForTimeout(1250);
   expect((await events()).filter((e) => e.type === 'start')).toHaveLength(2);
@@ -347,7 +353,9 @@ test('READ-06: guest quick settings work by keyboard on narrow screens and cance
   settings = await quickGap(reader);
   await expect(settings.getByLabel('连播间隔（秒）')).toHaveValue('0.2');
   await expect(settings).toContainText('这条读完后，留0.7秒跟读');
-  await settings.getByLabel('连播间隔（秒）').fill('0.3');
+  const draftGap = settings.getByLabel('连播间隔（秒）');
+  await draftGap.press('ArrowUp');
+  await expect(draftGap).toHaveValue('0.3');
   await expect(settings.getByRole('button', { name: '应用间隔' })).toBeEnabled();
   await settings.getByRole('button', { name: '取消', exact: true }).click();
   // Hold the browser permission response to cover the recording-preparation boundary.

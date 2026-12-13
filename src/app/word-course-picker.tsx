@@ -7,10 +7,12 @@ export function WordCoursePicker({
   lessons,
   onSelect,
   onListen,
+  onPickerChange,
 }: {
   lesson: WordLesson;
   lessons: WordLesson[];
   onSelect: (id: string) => void;
+  onPickerChange: () => void;
   onListen: (id: string) => void;
 }) {
   const [unit, setUnit] = useState(lesson.unit);
@@ -22,6 +24,7 @@ export function WordCoursePicker({
       subtitle={`第${lesson.unit}单元 · ${lesson.unitTitle}`}
       selected={lesson.title}
       onOpenChange={(open) => {
+        onPickerChange();
         if (open) setUnit(lesson.unit);
       }}
     >

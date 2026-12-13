@@ -42,6 +42,8 @@
   --muted: #738177;
   --card: #fffefa;
   --line: #e5e9db;
+  --touch-target: 48px;
+  --focus-ring: 3px solid #a95b1c;
   --control-gap: 12px;
   --group-gap: 18px;
 }
@@ -61,7 +63,7 @@ select {
   font: inherit;
 }
 button {
-  min-height: 48px;
+  min-height: var(--touch-target);
   max-width: 100%;
   cursor: pointer;
   touch-action: manipulation;
@@ -69,7 +71,7 @@ button {
 button:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid #e49d54;
+  outline: var(--focus-ring);
   outline-offset: 3px;
 }
 button:disabled {

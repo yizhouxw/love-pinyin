@@ -1,7 +1,7 @@
+import { TeachingHeader, CourseNavigation, PracticeSettings } from './teaching-controls';
 import { usePlaybackInterruption } from './use-playback-interruption';
 import { useReadingMode } from './use-playback-settings';
-import { HomeButton } from './home-button';
-import { QuickSettings, CloseQuickSettings, SettingsGlyph, ContextHelp } from './quick-settings';
+import { ContextHelp } from './quick-settings';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   highlightWords,
@@ -10,8 +10,6 @@ import {
   type WordMode,
 } from '../domain/word-practice';
 import { readWordProgress, saveWordProgress } from '../platform/word-practice-progress';
-import { GuidanceSwitch } from './guidance-switch';
-import { QuickGapSettings } from './quick-gap-settings';
 import { WordPlayback } from '../platform/audio/word-playback';
 import { audioPlayer } from '../platform/audio/browser-audio-player';
 import { WordCoursePicker } from './word-course-picker';
@@ -139,36 +137,28 @@ export function WordPractice({
   }
   const selectedKey = practiceKey(lesson.id, mode);
   const playbackSettings = (
-    <QuickSettings className="word-settings practice-settings">
-      <summary aria-label="播放设置">
-        <SettingsGlyph />
-        <span className="quick-settings-label">播放设置</span>
-      </summary>
-      <div className="quick-settings-panel">
-        <CloseQuickSettings />
-        <div className="word-settings-controls">
-          <GuidanceSwitch enabled={guidanceEnabled} onChange={onGuidanceChange} />
-          <QuickGapSettings
-            seconds={gapSeconds}
-            onSave={(seconds) => {
-              voice.stop();
-              onGapChange(seconds);
-            }}
-          />
-          {mode === 'read' && (
-            <ReadingModeControl
-              mode={readingMode}
-              onChange={(nextMode) => {
-                if (nextMode === readingMode) return;
-                voice.stop();
+    <PracticeSettings
+      guidanceEnabled={guidanceEnabled}
+      onGuidanceChange={onGuidanceChange}
+      gapSeconds={gapSeconds}
+      words
+      onGapChange={(seconds) => {
+        voice.stop();
+        onGapChange(seconds);
+      }}
+    >
+      {mode === 'read' && (
+        <ReadingModeControl
+          mode={readingMode}
+          onChange={(nextMode) => {
+            if (nextMode === readingMode) return;
+            voice.stop();
 
-                setReadingMode(nextMode);
-              }}
-            />
-          )}
-        </div>
-      </div>
-    </QuickSettings>
+            setReadingMode(nextMode);
+          }}
+        />
+      )}
+    </PracticeSettings>
   );
   const playbackControls = (
     <div className="word-toolbar">
@@ -229,14 +219,14 @@ export function WordPractice({
   );
   return (
     <section className="word-practice">
-      <header className="word-header learning-header">
-        <HomeButton
-          onClick={() => {
-            voice.stop();
-            onBack();
-          }}
-        />
-        <h1>词语天天练</h1>
+      <TeachingHeader
+        className="word-header"
+        onBack={() => {
+          voice.stop();
+          onBack();
+        }}
+        title="词语天天练"
+      >
         <ContextHelp label="玩法与提示">
           <p>{wordPractice.ui[mode]}</p>
           {mode === 'read' && (
@@ -265,32 +255,26 @@ export function WordPractice({
             )}
           </details>
         </ContextHelp>
-      </header>
-      <nav className="word-course-bar" aria-label="选课">
-        <button
-          aria-label="上一课"
-          disabled={lessonIndex === 0}
-          onClick={() => selectLesson(wordPractice.lessons[lessonIndex - 1]!.id)}
-        >
-          ‹
-        </button>
+      </TeachingHeader>
+      <CourseNavigation
+        unit="课"
+        index={lessonIndex}
+        items={wordPractice.lessons}
+        onSelect={selectLesson}
+        extra={
+          <button aria-label="听本课课名" onClick={() => voice.play(lesson.audioId)}>
+            🔊
+          </button>
+        }
+      >
         <WordCoursePicker
           lessons={wordPractice.lessons}
           lesson={lesson}
           onSelect={selectLesson}
           onListen={voice.play}
+          onPickerChange={voice.stop}
         />
-        <button
-          aria-label="下一课"
-          disabled={lessonIndex === wordPractice.lessons.length - 1}
-          onClick={() => selectLesson(wordPractice.lessons[lessonIndex + 1]!.id)}
-        >
-          ›
-        </button>
-        <button aria-label="听本课课名" onClick={() => voice.play(lesson.audioId)}>
-          🔊
-        </button>
-      </nav>
+      </CourseNavigation>
       <nav className="word-modes" aria-label="练习分类">
         {modes.map((item) => (
           <button key={item.id} aria-pressed={mode === item.id} onClick={() => chooseMode(item.id)}>
