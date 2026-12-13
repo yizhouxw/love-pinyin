@@ -24,7 +24,15 @@ def load() -> dict:
     if len(asset_ids) != len(data["assets"]):
         raise ValueError("Duplicate daily audio")
     asset_ids.update(data.get("derivedAssets", []))
+    from server.materials import standard_manifest
+
+    bank = standard_manifest()
     for a in data["assets"]:
+        key = a.get("standardKey")
+        if key:
+            group = "clips" if key.startswith("audio-") else "spelling"
+            clip = bank[group][key]
+            a.update(filename=clip["file"], sha256=clip["sha256"], source="audio-cmn")
         if (
             not re.fullmatch(r"daily-[a-z0-9]+", a["id"])
             or not re.fullmatch(r"[a-f0-9]{64}", a["sha256"])
@@ -77,6 +85,10 @@ def registered(asset_id: str) -> tuple[Path, str]:
     asset = next((a for a in load()["assets"] if a["id"] == asset_id), None)
     if asset is None or not source_audio.installed():
         raise HTTPException(404, detail={"code": "DAILY_AUDIO_NOT_FOUND"})
+    if asset.get("source") == "audio-cmn":
+        from server.materials import STANDARD_AUDIO
+
+        return STANDARD_AUDIO / asset["filename"], asset["sha256"]
     root = source_audio.SOURCE_DIR.resolve()
     path = (root / "clips" / f"{asset['sha256']}.mp3").resolve()
     if root not in path.parents:

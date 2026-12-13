@@ -230,7 +230,7 @@ def household_content(*, offline: bool = False) -> dict:
     return {
         "daily": daily,
         "words": json.loads(WORD_SOURCE.read_text()),
-        "audioPrefix": "",
+        "audioPrefix": ORIGINAL_PREFIX,
         "lessons": learning_audio.learning_audio_status()["lessons"],
     }
 

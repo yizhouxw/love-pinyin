@@ -91,6 +91,16 @@ def validate_normalization(data: dict, ledger: dict, policy: dict, inventory: di
                 if s not in consonants
                 and not any(m in unicodedata.normalize("NFD", s) for m in MARKS)
             ]
+            if section["kind"] == "words":
+                unmarked = [
+                    n
+                    for n in unmarked
+                    if n > 0
+                    and any(
+                        mark in unicodedata.normalize("NFD", item["syllables"][n - 1])
+                        for mark in MARKS
+                    )
+                ]
             if section["kind"] in {"words", "sentences"}:
                 if positions != unmarked:
                     raise ValueError(f"Daily neutral tone positions: {item['id']}")
@@ -104,17 +114,28 @@ def validate_normalization(data: dict, ledger: dict, policy: dict, inventory: di
                 raise ValueError("Only neutral tones may use Chinese narration")
             if item["audioIds"] != expected_audio(item, policy, consonants):
                 raise ValueError(f"Daily demonstration tone mismatch: {item['id']}")
-            derived = any(a in policy["derivedFirstTones"] for a in item["audioIds"])
-            if bool(item.get("derivedAudio")) != derived:
-                raise ValueError("Daily derived audio attribution missing")
+            if item.get("derivedAudio"):
+                raise ValueError("Daily reading must use original audio")
     if seen_neutrals != set(neutrals):
         raise ValueError("Stale neutral tone exceptions")
-    if data["derivedAssets"] != list(policy["derivedFirstTones"]):
-        raise ValueError("Daily derived asset coverage")
-    assets = {a["id"]: a for a in data["assets"]}
-    for recipe in policy["derivedFirstTones"].values():
-        if assets[recipe["sourceId"]]["sha256"] != recipe["sourceSha256"]:
-            raise ValueError("Daily derived source digest")
+    exceptions = {"daily-" + key for key in policy["originalNeutralClips"]}
+    if (
+        data["derivedAssets"]
+        or {a["id"] for a in data["assets"] if not a.get("standardKey")} != exceptions
+    ):
+        raise ValueError("Missing original recordings")
+    for a in data["assets"]:
+        if a["id"] in exceptions:
+            continue
+        syllable = a["id"].removeprefix("daily-")
+        if a["standardKey"] not in {
+            syllable,
+            "final-" + syllable,
+            "audio-initial-" + syllable,
+            "audio-final-" + syllable,
+            policy["letterRecordings"].get(syllable),
+        }:
+            raise ValueError("Incorrect standard recording")
 
 
 def validate(release: bool = False) -> dict:

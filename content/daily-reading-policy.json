@@ -134,5 +134,10 @@
       "targetHz": 300,
       "sampleRate": 16000
     }
+  },
+  "originalNeutralClips": ["de", "le", "ma", "men", "ne"],
+  "letterRecordings": {
+    "w": "wu1",
+    "y": "yi1"
   }
 }

@@ -517,7 +517,7 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
   await page.getByRole('checkbox', { name: '语音引导' }).uncheck();
   await expect(page.locator('.daily-target')).toContainText('bà');
   const dailyComponent = page.waitForResponse(
-    (response) => response.url().endsWith('/audio/audio-initial-b') && response.ok(),
+    (response) => response.url().endsWith('/audio/original-audio-initial-b') && response.ok(),
   );
   await page.getByRole('button', { name: '拼读', exact: true }).click();
   await page.getByRole('button', { name: '完成', exact: true }).click();

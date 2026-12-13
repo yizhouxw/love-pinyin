@@ -98,3 +98,7 @@ Android 使用固定 sherpa-onnx 2.0.1（Apache-2.0）及其内含 ONNX Runtime�
 ## 古诗词积累
 
 古诗正文取自公版作品，课内选篇依据人教社 2024 年审定一年级上册语文教材，课外选篇和注音参照家庭提供的《一年级上课外古诗积累.pdf》。原 PDF 单独保留。逐句白话解读为本项目原创。public/poetry 下的整首朗读和解读由本机 Qwen3-TTS Serena 合成，点读音频截取自对应整首朗读，模型来源、版本与许可见 content/voice-build.json。
+
+DAILY-12I 家庭练习的十条补录同样来自上述 audio-cmn 王琛录音，沿用文件内标记的 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。resources/audio/ios-standard 中十条补录 WAV 按此许可提供。爱拼音对原始 MP3 做低频过滤、静音裁切、淡入淡出、音量和采样格式调整，未变调。来源文件与结果摘要见 resources/audio/ios-standard/manifest.json。此前的派生音仅保留历史工具，已退出课程。
+
+DAILY-12J 家庭素材及课堂采用同一份 audio-cmn 录音及其裁切片段。旧音库五条轻声保留原有许可。词语拼读缺少的轻声使用本地 Qwen3-TTS（版本与许可同上）生成含轻声的词，Qwen3-ForcedAligner 初步定位，按词内实际边界切分、淡入淡出及平衡音量。清单内 neutral 为模型输出，与王琛录音独立。

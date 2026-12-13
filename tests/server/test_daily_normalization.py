@@ -94,7 +94,7 @@ def test_light_tone_words_sentences_and_marked_tones_keep_original_audio():
     digest = hashlib.sha256(
         json.dumps(words, ensure_ascii=False, sort_keys=True).encode()
     ).hexdigest()
-    assert digest == "bb1ad72f15fdc774096e2b1e14f0fc848707120b1dd0e07c15d6934c6c2a4a32"
+    assert digest == "40631ec89069258633920d011390efff73c9104ef894b8ae3ae490b8eaed2609"
 
 
 def test_local_first_tone_registration_rejects_stale_recipes_and_disabled_source(
@@ -136,6 +136,13 @@ def test_derived_audio_range_digest_and_source_disable(paired_client, monkeypatc
     )
     monkeypatch.setattr(source_audio, "installed", lambda: True)
     url = f"/api/v1/daily-audio/{asset_id}"
+    # Even if an old installation still has a WAV, the course no longer serves it.
+    assert paired_client.get(url).status_code == 200
+    assert paired_client.get(url).headers["content-type"] == "audio/wav"
+    assert paired_client.get(url).content != payload
+    archived = copy.deepcopy(daily_reading.load())
+    archived["derivedAssets"] = [asset_id]
+    monkeypatch.setattr(daily_reading, "load", lambda: archived)
     response = paired_client.get(url, headers={"Range": "bytes=2-7"})
     assert response.status_code == 206
     assert response.headers["content-type"] == "audio/wav"
@@ -208,3 +215,47 @@ def test_first_tone_noise_reduction_preserves_harmonics_and_attack():
     assert sum((result[i] - clean[i]) ** 2 for i in region) < 0.01 * sum(
         (noisy[i] - clean[i]) ** 2 for i in region
     )
+
+
+def test_supplemental_first_tones_are_distinct_from_marked_originals():
+    data, ledger, policy, inventory = catalogues()
+    validate_normalization(data, ledger, policy, inventory)
+    assert data["derivedAssets"] == []
+    reading, groups = data["days"][6]["sections"][2:4]
+    assert reading["items"][21]["audioIds"] == ["daily-se1"]
+    assert groups["items"][12]["audioIds"] == ["daily-se4"]
+    recordings = [a for a in data["assets"] if a.get("source") == "audio-cmn"]
+    assert len(recordings) == 612
+    recordings[0].pop("standardKey")
+    with pytest.raises(ValueError, match="Missing original"):
+        validate_normalization(data, ledger, policy, inventory)
+
+
+def test_word_neutrals_are_available_as_independent_recordings():
+    from scripts.prepare_ios_standard import spelling_targets
+    from server.materials import STANDARD_AUDIO, standard_manifest
+
+    bank = standard_manifest()
+    targets = spelling_targets(set(bank["clips"]))
+    assert {"ze1", "ce1", "se1", "se4", "zi5", "ma5"} <= targets
+    assert not {"ze5", "ce5", "se5"} & targets
+    neutral = {key for key in targets if key.endswith("5")}
+    assert {"ba5", "bei5"} <= neutral
+    for key, clip in bank["spelling"].items():
+        if key.endswith("5"):
+            assert clip["source"] == "neutral"
+    for key in neutral:
+        clip = bank["spelling"][key]
+        assert clip["sha256"] != bank["spelling"].get(key[:-1] + "1", {}).get("sha256")
+        assert (
+            hashlib.sha256((STANDARD_AUDIO / clip["file"]).read_bytes()).hexdigest()
+            == clip["sha256"]
+        )
+        if clip["source"] == "neutral":
+            assert clip["sourceFile"].startswith("Qwen3-TTS/Serena/")
+            assert clip["file"].endswith(".wav")
+    for day in daily_reading.load()["days"]:
+        for section in day["sections"]:
+            if section["kind"] == "words":
+                for item in section["items"]:
+                    assert all(f"{s}5" in neutral for s in item["missingSyllables"])

@@ -7,6 +7,13 @@
       "license": "CC-BY-SA-3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
       "attribution": "zh_syllabs. Recordings: Chen Wang 王琛. Copyright © 2013 Wang Chen, Lopez Hugo, Vion Nicolas. Audio-cmn processing: Hugo Lopez, PLIDAM, INALCO."
+    },
+    "neutral": {
+      "url": "https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice",
+      "revision": "52f4770fd9726457eae3d3b6aa92047a25a10776",
+      "license": "Apache-2.0",
+      "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
+      "attribution": "轻声补音 · Qwen3-TTS Serena 本机生成词语，按字切分。"
     }
   },
   "clips": {
@@ -1684,14 +1691,6 @@
       "sha256": "5e3a3bc3419cb915f8816ef8677a5abe0f4a7d9456dbae289b16fd6b4718855c",
       "changes": "filename only"
     },
-    "a5": {
-      "source": "chen",
-      "sourceFile": "64k/syllabs/cmn-a5.mp3",
-      "sourceSha256": "a699cd628102986ea10e123f657524ab75bc5c691e06644d2ad053e02aacb018",
-      "file": "a699cd628102986ea10e123f657524ab75bc5c691e06644d2ad053e02aacb018.mp3",
-      "sha256": "a699cd628102986ea10e123f657524ab75bc5c691e06644d2ad053e02aacb018",
-      "changes": "filename only"
-    },
     "ai1": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-ai1.mp3",
@@ -1724,14 +1723,6 @@
       "sha256": "4029edc24af6ad5603e10385a5409b2751ca65a688879eb0d70eceb51cd9bfc4",
       "changes": "filename only"
     },
-    "ai5": {
-      "source": "chen",
-      "sourceFile": "64k/syllabs/cmn-ai5.mp3",
-      "sourceSha256": "94f4ed845c235e0005800191c988e74c2e0626b2f284fd12d62547dee0191a8a",
-      "file": "94f4ed845c235e0005800191c988e74c2e0626b2f284fd12d62547dee0191a8a.mp3",
-      "sha256": "94f4ed845c235e0005800191c988e74c2e0626b2f284fd12d62547dee0191a8a",
-      "changes": "filename only"
-    },
     "an1": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-an1.mp3",
@@ -1746,14 +1737,6 @@
       "sourceSha256": "25d298b566284f9617c92ea82086c9f417a67f285c4e3be3871210c776158c56",
       "file": "25d298b566284f9617c92ea82086c9f417a67f285c4e3be3871210c776158c56.mp3",
       "sha256": "25d298b566284f9617c92ea82086c9f417a67f285c4e3be3871210c776158c56",
-      "changes": "filename only"
-    },
-    "an5": {
-      "source": "chen",
-      "sourceFile": "64k/syllabs/cmn-an5.mp3",
-      "sourceSha256": "6aca2dcf709bf860d510ea22f5e25c1d0525a096c5e5ce3995642de1dc319a76",
-      "file": "6aca2dcf709bf860d510ea22f5e25c1d0525a096c5e5ce3995642de1dc319a76.mp3",
-      "sha256": "6aca2dcf709bf860d510ea22f5e25c1d0525a096c5e5ce3995642de1dc319a76",
       "changes": "filename only"
     },
     "ang1": {
@@ -1778,14 +1761,6 @@
       "sourceSha256": "2a3d50aca1c91247db5ff46452d3b0c1983e52dd990e24fad93c04888683e15e",
       "file": "2a3d50aca1c91247db5ff46452d3b0c1983e52dd990e24fad93c04888683e15e.mp3",
       "sha256": "2a3d50aca1c91247db5ff46452d3b0c1983e52dd990e24fad93c04888683e15e",
-      "changes": "filename only"
-    },
-    "ang5": {
-      "source": "chen",
-      "sourceFile": "64k/syllabs/cmn-ang5.mp3",
-      "sourceSha256": "c77e86f0c5079666403247793312509e059fd5ce602adc269cc8dd4fa529b86e",
-      "file": "c77e86f0c5079666403247793312509e059fd5ce602adc269cc8dd4fa529b86e.mp3",
-      "sha256": "c77e86f0c5079666403247793312509e059fd5ce602adc269cc8dd4fa529b86e",
       "changes": "filename only"
     },
     "ao1": {
@@ -1820,14 +1795,6 @@
       "sha256": "26824cef7b8880949ab8fb1c41e0e9fd8584c1431dc8051d8ad3993ec177f5b2",
       "changes": "filename only"
     },
-    "ao5": {
-      "source": "chen",
-      "sourceFile": "64k/syllabs/cmn-ao5.mp3",
-      "sourceSha256": "0eaf721d43d1805309f841c1669d87898c274cde0b03802fe2e3e6ce4828c08a",
-      "file": "0eaf721d43d1805309f841c1669d87898c274cde0b03802fe2e3e6ce4828c08a.mp3",
-      "sha256": "0eaf721d43d1805309f841c1669d87898c274cde0b03802fe2e3e6ce4828c08a",
-      "changes": "filename only"
-    },
     "ba1": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-ba1.mp3",
@@ -1850,14 +1817,6 @@
       "sourceSha256": "84dacefee66455ce86eb7782f919d37669858b00eed8959a0ae4da9fc6c5a220",
       "file": "84dacefee66455ce86eb7782f919d37669858b00eed8959a0ae4da9fc6c5a220.mp3",
       "sha256": "84dacefee66455ce86eb7782f919d37669858b00eed8959a0ae4da9fc6c5a220",
-      "changes": "filename only"
-    },
-    "ba5": {
-      "source": "chen",
-      "sourceFile": "64k/syllabs/cmn-ba5.mp3",
-      "sourceSha256": "788291e720ec90a70d716e4f64069b8c9b72866cc2054f7e816c1701f02857ff",
-      "file": "788291e720ec90a70d716e4f64069b8c9b72866cc2054f7e816c1701f02857ff.mp3",
-      "sha256": "788291e720ec90a70d716e4f64069b8c9b72866cc2054f7e816c1701f02857ff",
       "changes": "filename only"
     },
     "bai1": {
@@ -1970,14 +1929,6 @@
       "sourceSha256": "e43781a5548e3eb54a471b203be7115f1c01c009f904084ed58ca74c4338bf5a",
       "file": "e43781a5548e3eb54a471b203be7115f1c01c009f904084ed58ca74c4338bf5a.mp3",
       "sha256": "e43781a5548e3eb54a471b203be7115f1c01c009f904084ed58ca74c4338bf5a",
-      "changes": "filename only"
-    },
-    "bei5": {
-      "source": "chen",
-      "sourceFile": "64k/syllabs/cmn-bei5.mp3",
-      "sourceSha256": "03a0ec1c819db9bb7ab04a5c75742d501f05e917fcde2e0169fc78e7caddf64a",
-      "file": "03a0ec1c819db9bb7ab04a5c75742d501f05e917fcde2e0169fc78e7caddf64a.mp3",
-      "sha256": "03a0ec1c819db9bb7ab04a5c75742d501f05e917fcde2e0169fc78e7caddf64a",
       "changes": "filename only"
     },
     "ben1": {
@@ -7635,6 +7586,726 @@
       "file": "a392b48e9fd03cc1667ae831b815d903acab3a45cb04deb10d622060291ab430.wav",
       "sha256": "a392b48e9fd03cc1667ae831b815d903acab3a45cb04deb10d622060291ab430",
       "changes": "裁切 0.425–0.692 秒，短淡入淡出"
+    },
+    "can2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-can2.mp3",
+      "sourceSha256": "33685151228da8a5f995802319bfda836c713dd907e4b1b3d52a91ccf1276fc5",
+      "file": "33685151228da8a5f995802319bfda836c713dd907e4b1b3d52a91ccf1276fc5.mp3",
+      "sha256": "33685151228da8a5f995802319bfda836c713dd907e4b1b3d52a91ccf1276fc5",
+      "changes": "filename only"
+    },
+    "ce1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ce1.mp3",
+      "sourceSha256": "8e9c835f953f15eb7ae1135c2fb57e3a7c932dcbf0dd0d7f21991d44b993ff52",
+      "file": "ee96f378cdaa2062c4288727097b476986789d574652a86182207fc91a4fceba.wav",
+      "sha256": "ee96f378cdaa2062c4288727097b476986789d574652a86182207fc91a4fceba",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "de1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-de1.mp3",
+      "sourceSha256": "9d9aa6878d5e962042772318cbab699897996b565582f7aac651b7ad126f1370",
+      "file": "9d9aa6878d5e962042772318cbab699897996b565582f7aac651b7ad126f1370.mp3",
+      "sha256": "9d9aa6878d5e962042772318cbab699897996b565582f7aac651b7ad126f1370",
+      "changes": "filename only"
+    },
+    "ding1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ding1.mp3",
+      "sourceSha256": "dce9a623258b6885477d828eb4d681269513945f80acbdf4b6dfa26f9aa586ae",
+      "file": "dce9a623258b6885477d828eb4d681269513945f80acbdf4b6dfa26f9aa586ae.mp3",
+      "sha256": "dce9a623258b6885477d828eb4d681269513945f80acbdf4b6dfa26f9aa586ae",
+      "changes": "filename only"
+    },
+    "jiu1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-jiu1.mp3",
+      "sourceSha256": "071b2579750c902a46c0418e615228b121f24afa50ab2489943d7990291e7758",
+      "file": "071b2579750c902a46c0418e615228b121f24afa50ab2489943d7990291e7758.mp3",
+      "sha256": "071b2579750c902a46c0418e615228b121f24afa50ab2489943d7990291e7758",
+      "changes": "filename only"
+    },
+    "jue1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-jue1.mp3",
+      "sourceSha256": "7f5bc518bbf3344f60cc9a120ef88155b2c4d0a0d18700607310177e0070f0ce",
+      "file": "7f5bc518bbf3344f60cc9a120ef88155b2c4d0a0d18700607310177e0070f0ce.mp3",
+      "sha256": "7f5bc518bbf3344f60cc9a120ef88155b2c4d0a0d18700607310177e0070f0ce",
+      "changes": "filename only"
+    },
+    "le1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-le1.mp3",
+      "sourceSha256": "85cd77d211571c97e6737ec1ebda4f60945ae26c16c629f0a7a464af6f618ff7",
+      "file": "85cd77d211571c97e6737ec1ebda4f60945ae26c16c629f0a7a464af6f618ff7.mp3",
+      "sha256": "85cd77d211571c97e6737ec1ebda4f60945ae26c16c629f0a7a464af6f618ff7",
+      "changes": "filename only"
+    },
+    "li1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-li1.mp3",
+      "sourceSha256": "c965cb2653b6d2331f0fd7091004cbecc636e9b7e9d46f5562ade7f9dfd6512c",
+      "file": "c965cb2653b6d2331f0fd7091004cbecc636e9b7e9d46f5562ade7f9dfd6512c.mp3",
+      "sha256": "c965cb2653b6d2331f0fd7091004cbecc636e9b7e9d46f5562ade7f9dfd6512c",
+      "changes": "filename only"
+    },
+    "lu1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-lu1.mp3",
+      "sourceSha256": "03250ec00e08a65815a90dd5daaf3db7339bb607edfd8c1f6ecfd5e5c9c9dff3",
+      "file": "03250ec00e08a65815a90dd5daaf3db7339bb607edfd8c1f6ecfd5e5c9c9dff3.mp3",
+      "sha256": "03250ec00e08a65815a90dd5daaf3db7339bb607edfd8c1f6ecfd5e5c9c9dff3",
+      "changes": "filename only"
+    },
+    "lv1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-lv1.mp3",
+      "sourceSha256": "862b09313e1957dc61c039f32a0dde6d0da109047f370e5805779bf0f654249b",
+      "file": "4f12399f2ed8c61c5dfdb06e6e328a12a469263cc0d45dc7fcccb7520199d959.wav",
+      "sha256": "4f12399f2ed8c61c5dfdb06e6e328a12a469263cc0d45dc7fcccb7520199d959",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "lv2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-lv2.mp3",
+      "sourceSha256": "c428d2142a9b8591d628a5d02a74fea6352d3bfe206c04739e480986cb7d6d7b",
+      "file": "c428d2142a9b8591d628a5d02a74fea6352d3bfe206c04739e480986cb7d6d7b.mp3",
+      "sha256": "c428d2142a9b8591d628a5d02a74fea6352d3bfe206c04739e480986cb7d6d7b",
+      "changes": "filename only"
+    },
+    "miao1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-miao1.mp3",
+      "sourceSha256": "42846bec03f4561ea82644e666492920c661d0f9d0ed28b8b56a1cfea67155a2",
+      "file": "42846bec03f4561ea82644e666492920c661d0f9d0ed28b8b56a1cfea67155a2.mp3",
+      "sha256": "42846bec03f4561ea82644e666492920c661d0f9d0ed28b8b56a1cfea67155a2",
+      "changes": "filename only"
+    },
+    "miu1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-miu1.mp3",
+      "sourceSha256": "fd06edf60acbcc84a64a8e1430f5367ef726c696c0f72bcf4532b1b4518b9cee",
+      "file": "fd06edf60acbcc84a64a8e1430f5367ef726c696c0f72bcf4532b1b4518b9cee.mp3",
+      "sha256": "fd06edf60acbcc84a64a8e1430f5367ef726c696c0f72bcf4532b1b4518b9cee",
+      "changes": "filename only"
+    },
+    "na1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-na1.mp3",
+      "sourceSha256": "56fc3a689478eb3e7a0af7567ba34e07a5121bd9869b1d6c11a8bd69a9a6fe2c",
+      "file": "56fc3a689478eb3e7a0af7567ba34e07a5121bd9869b1d6c11a8bd69a9a6fe2c.mp3",
+      "sha256": "56fc3a689478eb3e7a0af7567ba34e07a5121bd9869b1d6c11a8bd69a9a6fe2c",
+      "changes": "filename only"
+    },
+    "ne1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ne1.mp3",
+      "sourceSha256": "2f594ab3539f76451fe233bdc2d3e511ac44d27d793a0c8088100deca3cdc81f",
+      "file": "2f594ab3539f76451fe233bdc2d3e511ac44d27d793a0c8088100deca3cdc81f.mp3",
+      "sha256": "2f594ab3539f76451fe233bdc2d3e511ac44d27d793a0c8088100deca3cdc81f",
+      "changes": "filename only"
+    },
+    "ni1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ni1.mp3",
+      "sourceSha256": "5f0389d8daf2c3d58a38cb2dc8c2961cc0a430487aeaff30835464df7890ad7f",
+      "file": "5f0389d8daf2c3d58a38cb2dc8c2961cc0a430487aeaff30835464df7890ad7f.mp3",
+      "sha256": "5f0389d8daf2c3d58a38cb2dc8c2961cc0a430487aeaff30835464df7890ad7f",
+      "changes": "filename only"
+    },
+    "niu1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-niu1.mp3",
+      "sourceSha256": "12991939c9efadf52a6155135120dddc1a7835e0f8286ae0a1bd3b67a1d5bea0",
+      "file": "12991939c9efadf52a6155135120dddc1a7835e0f8286ae0a1bd3b67a1d5bea0.mp3",
+      "sha256": "12991939c9efadf52a6155135120dddc1a7835e0f8286ae0a1bd3b67a1d5bea0",
+      "changes": "filename only"
+    },
+    "niu3": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-niu3.mp3",
+      "sourceSha256": "89f1f1ed6a1596683bdf8d4aba031b168df33490e14333e09c1c922f05868bc6",
+      "file": "89f1f1ed6a1596683bdf8d4aba031b168df33490e14333e09c1c922f05868bc6.mp3",
+      "sha256": "89f1f1ed6a1596683bdf8d4aba031b168df33490e14333e09c1c922f05868bc6",
+      "changes": "filename only"
+    },
+    "nu1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-nu1.mp3",
+      "sourceSha256": "f481ac5bc615a9cedaa8036bce67fb0628cede33b223bc00bd9173bd5af4ab6b",
+      "file": "334e1e3bb3562143031ce9891962e47a1ba1e6873e886090734855c570cb81f2.wav",
+      "sha256": "334e1e3bb3562143031ce9891962e47a1ba1e6873e886090734855c570cb81f2",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "nu2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-nu2.mp3",
+      "sourceSha256": "62dc9c174eafa8c5ddb6a3e0ef02186a2fda839978ae260fd537dbd808c59540",
+      "file": "62dc9c174eafa8c5ddb6a3e0ef02186a2fda839978ae260fd537dbd808c59540.mp3",
+      "sha256": "62dc9c174eafa8c5ddb6a3e0ef02186a2fda839978ae260fd537dbd808c59540",
+      "changes": "filename only"
+    },
+    "nv1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-nv1.mp3",
+      "sourceSha256": "e9225049a23c018bb9d2bde6e74ce79447b89705e440e9f93b23a760ba495f63",
+      "file": "e0a6f4143b2b28db9193b66884a74c668b8989d4ab9260cd0e640fdd8bd2d49e.wav",
+      "sha256": "e0a6f4143b2b28db9193b66884a74c668b8989d4ab9260cd0e640fdd8bd2d49e",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "pi4": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-pi4.mp3",
+      "sourceSha256": "f9ca75e3c500517b8f28e007da2d4d76f8d604bec217d71aefab980ec2c1979d",
+      "file": "f9ca75e3c500517b8f28e007da2d4d76f8d604bec217d71aefab980ec2c1979d.mp3",
+      "sha256": "f9ca75e3c500517b8f28e007da2d4d76f8d604bec217d71aefab980ec2c1979d",
+      "changes": "filename only"
+    },
+    "qia1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-qia1.mp3",
+      "sourceSha256": "ca6cf396c51d10082953996298196ba3dff918d52c949e9ae3679ea969b0a421",
+      "file": "ca6cf396c51d10082953996298196ba3dff918d52c949e9ae3679ea969b0a421.mp3",
+      "sha256": "ca6cf396c51d10082953996298196ba3dff918d52c949e9ae3679ea969b0a421",
+      "changes": "filename only"
+    },
+    "re1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-re1.mp3",
+      "sourceSha256": "d48174f24a5ffc596bd67381595b3c575c5f7e4322068b5d884c643ceea23042",
+      "file": "cc180acbf240e781f4b88698cee0fea79fb7805e3607e7f9458bd354e4d2a8cc.wav",
+      "sha256": "cc180acbf240e781f4b88698cee0fea79fb7805e3607e7f9458bd354e4d2a8cc",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "re3": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-re3.mp3",
+      "sourceSha256": "dbd9a2a75a487615b9c321fd602bc665be0459f42302b41cb6c41534e1d56246",
+      "file": "dbd9a2a75a487615b9c321fd602bc665be0459f42302b41cb6c41534e1d56246.mp3",
+      "sha256": "dbd9a2a75a487615b9c321fd602bc665be0459f42302b41cb6c41534e1d56246",
+      "changes": "filename only"
+    },
+    "ri1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ri1.mp3",
+      "sourceSha256": "d2db6c56007be25d120ccb26cc0f0f3e754c3cfb3d94ec71837c775dd4fc18e0",
+      "file": "d2db6c56007be25d120ccb26cc0f0f3e754c3cfb3d94ec71837c775dd4fc18e0.mp3",
+      "sha256": "d2db6c56007be25d120ccb26cc0f0f3e754c3cfb3d94ec71837c775dd4fc18e0",
+      "changes": "filename only"
+    },
+    "ru1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ru1.mp3",
+      "sourceSha256": "0281792d32b92f5afff07a8501d94f9fba81456f9c28c3c1be24fe1ec30e6071",
+      "file": "7cca971ee2746ecf42623118f67e568718f28334436d614df67c2a1c8967b9f1.wav",
+      "sha256": "7cca971ee2746ecf42623118f67e568718f28334436d614df67c2a1c8967b9f1",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "ruo1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ruo1.mp3",
+      "sourceSha256": "852eeae282fcb3c8f8e700f047ca8c91152156d5927d38830e066742ccab6c5b",
+      "file": "2f5461904590dfe4317c5d9487f2fef9100ce38181bbc03f559193d69738aaf6.wav",
+      "sha256": "2f5461904590dfe4317c5d9487f2fef9100ce38181bbc03f559193d69738aaf6",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "ruo2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ruo2.mp3",
+      "sourceSha256": "4cdba868d2d0e5998bc1052ed48428f44344028be7c5e5cd682840709db87092",
+      "file": "4cdba868d2d0e5998bc1052ed48428f44344028be7c5e5cd682840709db87092.mp3",
+      "sha256": "4cdba868d2d0e5998bc1052ed48428f44344028be7c5e5cd682840709db87092",
+      "changes": "filename only"
+    },
+    "sao1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-sao1.mp3",
+      "sourceSha256": "8b3bffcc5aae6df1766d00c66f14d38255c9094f1486f2e229eaa1870f1b2cb7",
+      "file": "8b3bffcc5aae6df1766d00c66f14d38255c9094f1486f2e229eaa1870f1b2cb7.mp3",
+      "sha256": "8b3bffcc5aae6df1766d00c66f14d38255c9094f1486f2e229eaa1870f1b2cb7",
+      "changes": "filename only"
+    },
+    "se1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-se1.mp3",
+      "sourceSha256": "4645843538382eb7c45b58a4b5b62ae667cc93a582c51f2168b3a92ea3cfd7ff",
+      "file": "eebe312990a6eb6ba0859b881b793dd02fe2f3ee6f9265a46e3475e892b9b235.wav",
+      "sha256": "eebe312990a6eb6ba0859b881b793dd02fe2f3ee6f9265a46e3475e892b9b235",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "shao1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-shao1.mp3",
+      "sourceSha256": "fa0acd01acb64c67e6f74ad969bf866c2dc8059308b23470b73af48b9dcf65f2",
+      "file": "fa0acd01acb64c67e6f74ad969bf866c2dc8059308b23470b73af48b9dcf65f2.mp3",
+      "sha256": "fa0acd01acb64c67e6f74ad969bf866c2dc8059308b23470b73af48b9dcf65f2",
+      "changes": "filename only"
+    },
+    "she1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-she1.mp3",
+      "sourceSha256": "dbb6893257ddbb00f2ab251dfc43e2e229b2c1f8442e2328a63524721e80d861",
+      "file": "dbb6893257ddbb00f2ab251dfc43e2e229b2c1f8442e2328a63524721e80d861.mp3",
+      "sha256": "dbb6893257ddbb00f2ab251dfc43e2e229b2c1f8442e2328a63524721e80d861",
+      "changes": "filename only"
+    },
+    "shui4": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-shui4.mp3",
+      "sourceSha256": "5cbba51d3884ae27bec615dbbaaa0b19094dfc237cd789cf50433bcbce7541e5",
+      "file": "5cbba51d3884ae27bec615dbbaaa0b19094dfc237cd789cf50433bcbce7541e5.mp3",
+      "sha256": "5cbba51d3884ae27bec615dbbaaa0b19094dfc237cd789cf50433bcbce7541e5",
+      "changes": "filename only"
+    },
+    "sou1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-sou1.mp3",
+      "sourceSha256": "da071dabd648190cf87b6e07b56cfc458ec4114d485823ee33e89547a08c73be",
+      "file": "da071dabd648190cf87b6e07b56cfc458ec4114d485823ee33e89547a08c73be.mp3",
+      "sha256": "da071dabd648190cf87b6e07b56cfc458ec4114d485823ee33e89547a08c73be",
+      "changes": "filename only"
+    },
+    "te1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-te1.mp3",
+      "sourceSha256": "dae97e04da3b8092d4d914ddffdff1601b931f990dfe9afaf36185ee28a3e959",
+      "file": "dae97e04da3b8092d4d914ddffdff1601b931f990dfe9afaf36185ee28a3e959.mp3",
+      "sha256": "dae97e04da3b8092d4d914ddffdff1601b931f990dfe9afaf36185ee28a3e959",
+      "changes": "filename only"
+    },
+    "tu1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-tu1.mp3",
+      "sourceSha256": "2bba8448ca8f2ff73b430a09d1a83e2ef69ac790f4d3cc2c237adf497340ebb3",
+      "file": "2bba8448ca8f2ff73b430a09d1a83e2ef69ac790f4d3cc2c237adf497340ebb3.mp3",
+      "sha256": "2bba8448ca8f2ff73b430a09d1a83e2ef69ac790f4d3cc2c237adf497340ebb3",
+      "changes": "filename only"
+    },
+    "tui1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-tui1.mp3",
+      "sourceSha256": "5549e097c0c5472c9a01ca496b0af103d665b5b6a3b4c68a0a73e3ba7cd5673b",
+      "file": "5549e097c0c5472c9a01ca496b0af103d665b5b6a3b4c68a0a73e3ba7cd5673b.mp3",
+      "sha256": "5549e097c0c5472c9a01ca496b0af103d665b5b6a3b4c68a0a73e3ba7cd5673b",
+      "changes": "filename only"
+    },
+    "tuo2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-tuo2.mp3",
+      "sourceSha256": "44c2cf94b90663820ba99f4eef9e7996098a0cc97761fb1364d426026776e71e",
+      "file": "44c2cf94b90663820ba99f4eef9e7996098a0cc97761fb1364d426026776e71e.mp3",
+      "sha256": "44c2cf94b90663820ba99f4eef9e7996098a0cc97761fb1364d426026776e71e",
+      "changes": "filename only"
+    },
+    "yao1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-yao1.mp3",
+      "sourceSha256": "92cd4ce24e1c074ce98295a940360504b64f4bb573430c7472d102729ff8e31f",
+      "file": "92cd4ce24e1c074ce98295a940360504b64f4bb573430c7472d102729ff8e31f.mp3",
+      "sha256": "92cd4ce24e1c074ce98295a940360504b64f4bb573430c7472d102729ff8e31f",
+      "changes": "filename only"
+    },
+    "yao2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-yao2.mp3",
+      "sourceSha256": "f35487d2f1c75389a6859f5c00f6bf1dcd55469416738517d08c584176d7d1d9",
+      "file": "f35487d2f1c75389a6859f5c00f6bf1dcd55469416738517d08c584176d7d1d9.mp3",
+      "sha256": "f35487d2f1c75389a6859f5c00f6bf1dcd55469416738517d08c584176d7d1d9",
+      "changes": "filename only"
+    },
+    "yuan1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-yuan1.mp3",
+      "sourceSha256": "f5b2edb3f7f5b275aaac32d5910e1daf2e0284506d851b1a7035090c21a23c65",
+      "file": "f5b2edb3f7f5b275aaac32d5910e1daf2e0284506d851b1a7035090c21a23c65.mp3",
+      "sha256": "f5b2edb3f7f5b275aaac32d5910e1daf2e0284506d851b1a7035090c21a23c65",
+      "changes": "filename only"
+    },
+    "yun1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-yun1.mp3",
+      "sourceSha256": "13039ae5b92c39f1fca255cf2fab41a071f3852bfae0d4480f69643113a55231",
+      "file": "13039ae5b92c39f1fca255cf2fab41a071f3852bfae0d4480f69643113a55231.mp3",
+      "sha256": "13039ae5b92c39f1fca255cf2fab41a071f3852bfae0d4480f69643113a55231",
+      "changes": "filename only"
+    },
+    "zao1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-zao1.mp3",
+      "sourceSha256": "c011356cd7d4af20fbd6f0cbf0a2d58786ac21b8914945953623b9f6952c74c2",
+      "file": "c011356cd7d4af20fbd6f0cbf0a2d58786ac21b8914945953623b9f6952c74c2.mp3",
+      "sha256": "c011356cd7d4af20fbd6f0cbf0a2d58786ac21b8914945953623b9f6952c74c2",
+      "changes": "filename only"
+    },
+    "ze1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ze1.mp3",
+      "sourceSha256": "b44194f7bc3948c5831c9c700afe63e9c0906c6c20e77be0a50f62752548d6a9",
+      "file": "d94264579cc12f6613e02e0d185c7a520f006b463c2a06d9b4eb06e457a77d83.wav",
+      "sha256": "d94264579cc12f6613e02e0d185c7a520f006b463c2a06d9b4eb06e457a77d83",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "zhe1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-zhe1.mp3",
+      "sourceSha256": "fad62342360408a8feea4ad81fc3034efd93cb9992d84d68fa851d8e2888f976",
+      "file": "fad62342360408a8feea4ad81fc3034efd93cb9992d84d68fa851d8e2888f976.mp3",
+      "sha256": "fad62342360408a8feea4ad81fc3034efd93cb9992d84d68fa851d8e2888f976",
+      "changes": "filename only"
+    },
+    "zhou1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-zhou1.mp3",
+      "sourceSha256": "45d91b911abec7f4cd35e7c1bc7555b30671f42efa8330c28847001c0ec93636",
+      "file": "45d91b911abec7f4cd35e7c1bc7555b30671f42efa8330c28847001c0ec93636.mp3",
+      "sha256": "45d91b911abec7f4cd35e7c1bc7555b30671f42efa8330c28847001c0ec93636",
+      "changes": "filename only"
+    },
+    "zou1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-zou1.mp3",
+      "sourceSha256": "538b5312a8017abc96ba39038d975e78f8e9c7e3fc36c5599c30c6ea1de57ca7",
+      "file": "4e6a998169016ae5ba816ef8e4f33ab7502680b6147799d21d22bae9e233273c.wav",
+      "sha256": "4e6a998169016ae5ba816ef8e4f33ab7502680b6147799d21d22bae9e233273c",
+      "changes": "低频过滤、调整静音边界和音量，原声调"
+    },
+    "zuo1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-zuo1.mp3",
+      "sourceSha256": "835227ce324e26136c8ca325d2550ebbfe78c625b98308351efd95a944e690fd",
+      "file": "835227ce324e26136c8ca325d2550ebbfe78c625b98308351efd95a944e690fd.mp3",
+      "sha256": "835227ce324e26136c8ca325d2550ebbfe78c625b98308351efd95a944e690fd",
+      "changes": "filename only"
+    },
+    "bao5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/宝宝",
+      "sourceSha256": "39a7a73c26158d1d4f1f06f14dd7597950e2ccd4c402b4e7b68b86cb1856812d",
+      "file": "975c99b31c991fa84cae7a550811b07a759de2b48607fa77859c9e9ec333a7e5.wav",
+      "sha256": "975c99b31c991fa84cae7a550811b07a759de2b48607fa77859c9e9ec333a7e5",
+      "changes": "宝宝 · 提取 2205–2425 毫秒，淡入淡出及音量平衡"
+    },
+    "bo5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/萝卜",
+      "sourceSha256": "39a7a73c26158d1d4f1f06f14dd7597950e2ccd4c402b4e7b68b86cb1856812d",
+      "file": "cdb1380a735e7f8b287f9c60c9d0ea70bbf744144b110ba26e20b5e99301e2b8.wav",
+      "sha256": "cdb1380a735e7f8b287f9c60c9d0ea70bbf744144b110ba26e20b5e99301e2b8",
+      "changes": "萝卜 · 提取 5600–5780 毫秒，淡入淡出及音量平衡"
+    },
+    "bu5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/差不多",
+      "sourceSha256": "b10d4fb16b9b19e31006c83c6a9ecc69262298c0125dcd30b0571310bba0da13",
+      "file": "19c8b2c41b199411f771649ba3cc3e93fe8f8e15028ea03b3c7305a33d3fc55b.wav",
+      "sha256": "19c8b2c41b199411f771649ba3cc3e93fe8f8e15028ea03b3c7305a33d3fc55b",
+      "changes": "差不多 · 提取 395–530 毫秒，淡入淡出及音量平衡"
+    },
+    "chen5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/早晨",
+      "sourceSha256": "c6037e0ae079dcd3d5dc89da2115b24be684b0fd8608607484cb0856869e4fc5",
+      "file": "119304fb9426b2ef9b818e04fa761fe51daf6efd2647493caceaeeee33811489.wav",
+      "sha256": "119304fb9426b2ef9b818e04fa761fe51daf6efd2647493caceaeeee33811489",
+      "changes": "早晨 · 提取 540–835 毫秒，淡入淡出及音量平衡"
+    },
+    "de5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/我的",
+      "sourceSha256": "8f8dccee7c49a096520e0bf0a584ba75a606a6c00867a15098a0c16e67610fdf",
+      "file": "1ef2c8a4ae092a12757f50fa2ab2e4a9e40ad2311392b6889fe234dcac02204a.wav",
+      "sha256": "1ef2c8a4ae092a12757f50fa2ab2e4a9e40ad2311392b6889fe234dcac02204a",
+      "changes": "我的 · 提取 2710–3035 毫秒，淡入淡出及音量平衡"
+    },
+    "di5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/弟弟",
+      "sourceSha256": "c6037e0ae079dcd3d5dc89da2115b24be684b0fd8608607484cb0856869e4fc5",
+      "file": "806a788066b8f53f0c9d0d5423c57ab480f73207d7143059ed773e1bd9044884.wav",
+      "sha256": "806a788066b8f53f0c9d0d5423c57ab480f73207d7143059ed773e1bd9044884",
+      "changes": "弟弟 · 提取 1974–2134 毫秒，淡入淡出及音量平衡"
+    },
+    "duo5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/耳朵",
+      "sourceSha256": "c6037e0ae079dcd3d5dc89da2115b24be684b0fd8608607484cb0856869e4fc5",
+      "file": "3166458054fd2001d4139ba3f310ecea3759f1ffaf7ddc5517bef6dcbbe7ca63.wav",
+      "sha256": "3166458054fd2001d4139ba3f310ecea3759f1ffaf7ddc5517bef6dcbbe7ca63",
+      "changes": "耳朵 · 提取 3392–3615 毫秒，淡入淡出及音量平衡"
+    },
+    "fu5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/衣服",
+      "sourceSha256": "c6037e0ae079dcd3d5dc89da2115b24be684b0fd8608607484cb0856869e4fc5",
+      "file": "bcff1c621a19f4eb6c0e05b781368f530a15046e3a5df80cad08af26d6d09028.wav",
+      "sha256": "bcff1c621a19f4eb6c0e05b781368f530a15046e3a5df80cad08af26d6d09028",
+      "changes": "衣服 · 提取 4653–4868 毫秒，淡入淡出及音量平衡"
+    },
+    "ge5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/哥哥",
+      "sourceSha256": "a9a332149a0c657f7164655a6043b3ba3423d6948bb29f499706f60cc2da6706",
+      "file": "bc1b47e5ad26e603c0876df1c3a62ba4a1b40952b1c93992870930916861c90b.wav",
+      "sha256": "bc1b47e5ad26e603c0876df1c3a62ba4a1b40952b1c93992870930916861c90b",
+      "changes": "哥哥 · 提取 208–500 毫秒，淡入淡出及音量平衡"
+    },
+    "gu5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/姑姑",
+      "sourceSha256": "a9a332149a0c657f7164655a6043b3ba3423d6948bb29f499706f60cc2da6706",
+      "file": "5c13232f8e3663d1abf3a76d8a10b4347841f92dbe957953e05c7f0caaf80099.wav",
+      "sha256": "5c13232f8e3663d1abf3a76d8a10b4347841f92dbe957953e05c7f0caaf80099",
+      "changes": "姑姑 · 提取 4530–4720 毫秒，淡入淡出及音量平衡"
+    },
+    "jie5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/姐姐",
+      "sourceSha256": "734f4fc5f47888e075f3931cf638e53f669de0e8a62a4a802f07b7c8c0919996",
+      "file": "566b4c2a42d192ea6194c0564e4fd17694665da3773ce82b6e0048d6698c2069.wav",
+      "sha256": "566b4c2a42d192ea6194c0564e4fd17694665da3773ce82b6e0048d6698c2069",
+      "changes": "姐姐 · 提取 2720–3050 毫秒，淡入淡出及音量平衡"
+    },
+    "jiu5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/舅舅",
+      "sourceSha256": "734f4fc5f47888e075f3931cf638e53f669de0e8a62a4a802f07b7c8c0919996",
+      "file": "76b794d65707178889e47d28cb157d0c249fb10d48a2011caedf3b8b65fff322.wav",
+      "sha256": "76b794d65707178889e47d28cb157d0c249fb10d48a2011caedf3b8b65fff322",
+      "changes": "舅舅 · 提取 4868–5114 毫秒，淡入淡出及音量平衡"
+    },
+    "lao5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/姥姥",
+      "sourceSha256": "734f4fc5f47888e075f3931cf638e53f669de0e8a62a4a802f07b7c8c0919996",
+      "file": "7881f26fd12dfccf56950dd7ba1e293346c0e25b71ab17e13743f26b4436cdbf.wav",
+      "sha256": "7881f26fd12dfccf56950dd7ba1e293346c0e25b71ab17e13743f26b4436cdbf",
+      "changes": "姥姥 · 提取 6492–6800 毫秒，淡入淡出及音量平衡"
+    },
+    "le5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/好了",
+      "sourceSha256": "8f8dccee7c49a096520e0bf0a584ba75a606a6c00867a15098a0c16e67610fdf",
+      "file": "87751e370be6cb876622c1c9e349ffd2f867adcf3f446afb0725db4dd3839e9a.wav",
+      "sha256": "87751e370be6cb876622c1c9e349ffd2f867adcf3f446afb0725db4dd3839e9a",
+      "changes": "好了 · 提取 4120–4460 毫秒，淡入淡出及音量平衡"
+    },
+    "li5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/玻璃",
+      "sourceSha256": "b876357dd7edf10bca97bbef44fe15874e7270e8b65444f33de9cb612ebf838d",
+      "file": "7ef3e3922faf424b7609a2bfdb82dcf51ecf5704cb52e2b89c819e8a621928dd.wav",
+      "sha256": "7ef3e3922faf424b7609a2bfdb82dcf51ecf5704cb52e2b89c819e8a621928dd",
+      "changes": "玻璃 · 提取 350–504 毫秒，淡入淡出及音量平衡"
+    },
+    "liang5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/月亮",
+      "sourceSha256": "f1557bfc68df67fca62cb9eea8a298513c49b13fdff70cdbadca03618626940a",
+      "file": "34418dbd4853f4d3c4ed7b56a7d036ede3ea81d35676e71da9dd42905540d9af.wav",
+      "sha256": "34418dbd4853f4d3c4ed7b56a7d036ede3ea81d35676e71da9dd42905540d9af",
+      "changes": "月亮 · 提取 529–710 毫秒，淡入淡出及音量平衡"
+    },
+    "luo5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/数落",
+      "sourceSha256": "f1557bfc68df67fca62cb9eea8a298513c49b13fdff70cdbadca03618626940a",
+      "file": "82deaeff6ac5b39bbe47b4b7ea8c641e38dddaa9cf6752aed2782363f2dd9e0b.wav",
+      "sha256": "82deaeff6ac5b39bbe47b4b7ea8c641e38dddaa9cf6752aed2782363f2dd9e0b",
+      "changes": "数落 · 提取 2016–2208 毫秒，淡入淡出及音量平衡"
+    },
+    "ma5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/妈妈",
+      "sourceSha256": "8f8dccee7c49a096520e0bf0a584ba75a606a6c00867a15098a0c16e67610fdf",
+      "file": "1d69bf9d4b17ba9028581c54cf1cd5fc6d11e3289d8f116d462550b72b487248.wav",
+      "sha256": "1d69bf9d4b17ba9028581c54cf1cd5fc6d11e3289d8f116d462550b72b487248",
+      "changes": "妈妈 · 提取 325–715 毫秒，淡入淡出及音量平衡"
+    },
+    "me5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/多么",
+      "sourceSha256": "f1557bfc68df67fca62cb9eea8a298513c49b13fdff70cdbadca03618626940a",
+      "file": "4c5c6bdb14b368fb0625ecf2fdcc61fdc29a9cd607b40b546318a6362cab05f4.wav",
+      "sha256": "4c5c6bdb14b368fb0625ecf2fdcc61fdc29a9cd607b40b546318a6362cab05f4",
+      "changes": "多么 · 提取 3648–3813 毫秒，淡入淡出及音量平衡"
+    },
+    "mei5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/妹妹",
+      "sourceSha256": "f1557bfc68df67fca62cb9eea8a298513c49b13fdff70cdbadca03618626940a",
+      "file": "4d180dd9404ced0146b360c18def4f59ef3f684b7466a6ffa5ee777bee95c682.wav",
+      "sha256": "4d180dd9404ced0146b360c18def4f59ef3f684b7466a6ffa5ee777bee95c682",
+      "changes": "妹妹 · 提取 5618–5771 毫秒，淡入淡出及音量平衡"
+    },
+    "men5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/我们",
+      "sourceSha256": "8f8dccee7c49a096520e0bf0a584ba75a606a6c00867a15098a0c16e67610fdf",
+      "file": "56858b8a339b04b7f2104657602f6d8ffbb3899ca7ae97a8f9bbb209c436df00.wav",
+      "sha256": "56858b8a339b04b7f2104657602f6d8ffbb3899ca7ae97a8f9bbb209c436df00",
+      "changes": "我们 · 提取 1410–1805 毫秒，淡入淡出及音量平衡"
+    },
+    "mi5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/秘密",
+      "sourceSha256": "a9a332149a0c657f7164655a6043b3ba3423d6948bb29f499706f60cc2da6706",
+      "file": "1f92f554ac05392617ad0aad4e3d9dcdf07944c570a2f970d9e46bfb35e505b0.wav",
+      "sha256": "1f92f554ac05392617ad0aad4e3d9dcdf07944c570a2f970d9e46bfb35e505b0",
+      "changes": "秘密 · 提取 3380–3600 毫秒，淡入淡出及音量平衡"
+    },
+    "nai5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/奶奶",
+      "sourceSha256": "014cfd7594ab34adb37afce7dca8a8973b766ef300f5239878b0c954c5c920fb",
+      "file": "132a69b8595865d982e0b2fcfd4ee62bf4ed7c742c78bf3acf2387ee87bc8fef.wav",
+      "sha256": "132a69b8595865d982e0b2fcfd4ee62bf4ed7c742c78bf3acf2387ee87bc8fef",
+      "changes": "奶奶 · 提取 587–790 毫秒，淡入淡出及音量平衡"
+    },
+    "pa5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/琵琶",
+      "sourceSha256": "014cfd7594ab34adb37afce7dca8a8973b766ef300f5239878b0c954c5c920fb",
+      "file": "1f7d764533a41e42d89f2e111ab21c3e5deea731149b92beab06b63e7cc3e70d.wav",
+      "sha256": "1f7d764533a41e42d89f2e111ab21c3e5deea731149b92beab06b63e7cc3e70d",
+      "changes": "琵琶 · 提取 2840–3174 毫秒，淡入淡出及音量平衡"
+    },
+    "po5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/婆婆",
+      "sourceSha256": "014cfd7594ab34adb37afce7dca8a8973b766ef300f5239878b0c954c5c920fb",
+      "file": "21104657c1559c4376d42c43441f95758de11dbf02c1c797b8a26f1482bd6666.wav",
+      "sha256": "21104657c1559c4376d42c43441f95758de11dbf02c1c797b8a26f1482bd6666",
+      "changes": "婆婆 · 提取 5135–5377 毫秒，淡入淡出及音量平衡"
+    },
+    "qi5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/力气",
+      "sourceSha256": "014cfd7594ab34adb37afce7dca8a8973b766ef300f5239878b0c954c5c920fb",
+      "file": "35e55929a434fa34668ae65bb9c373aeb830bd0baacafccaac96b192150ee3dc.wav",
+      "sha256": "35e55929a434fa34668ae65bb9c373aeb830bd0baacafccaac96b192150ee3dc",
+      "changes": "力气 · 提取 7069–7434 毫秒，淡入淡出及音量平衡"
+    },
+    "sa5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/菩萨",
+      "sourceSha256": "014cfd7594ab34adb37afce7dca8a8973b766ef300f5239878b0c954c5c920fb",
+      "file": "db54c22959274a6ea9b925ebfb7468c5461f185fda5994bec405ab85f459b62f.wav",
+      "sha256": "db54c22959274a6ea9b925ebfb7468c5461f185fda5994bec405ab85f459b62f",
+      "changes": "菩萨 · 提取 8810–9105 毫秒，淡入淡出及音量平衡"
+    },
+    "shang5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/晚上",
+      "sourceSha256": "5c4c43dd939ba2aa32f372da56a2e03576c2c02f1be82bafd52ff842ab77efee",
+      "file": "d40d4f4fc01c10df8ac5385aa80d27fca3164e778247908bee8065c429c04599.wav",
+      "sha256": "d40d4f4fc01c10df8ac5385aa80d27fca3164e778247908bee8065c429c04599",
+      "changes": "晚上 · 提取 548–881 毫秒，淡入淡出及音量平衡"
+    },
+    "sheng5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/先生",
+      "sourceSha256": "5c4c43dd939ba2aa32f372da56a2e03576c2c02f1be82bafd52ff842ab77efee",
+      "file": "7a7390faf121e87577831cc6bc67f417e1aa41ad22dc8dddde49639d315f4dab.wav",
+      "sha256": "7a7390faf121e87577831cc6bc67f417e1aa41ad22dc8dddde49639d315f4dab",
+      "changes": "先生 · 提取 2620–2832 毫秒，淡入淡出及音量平衡"
+    },
+    "shu5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/叔叔",
+      "sourceSha256": "87bd4767b8cd4492a892ab30e1381c4e1b9546a5da99fb40ce663e533a80adde",
+      "file": "2465eef0695dea48182af3a49ae9938914d12eaa38c60b639b23a4934078161e.wav",
+      "sha256": "2465eef0695dea48182af3a49ae9938914d12eaa38c60b639b23a4934078161e",
+      "changes": "叔叔 · 提取 7820–8220 毫秒，淡入淡出及音量平衡"
+    },
+    "tou5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/木头",
+      "sourceSha256": "b10d4fb16b9b19e31006c83c6a9ecc69262298c0125dcd30b0571310bba0da13",
+      "file": "747de87c0393b107cdfaa5943fa6c4e971d8e3c4fe00dc1f94e0c64e7767e91e.wav",
+      "sha256": "747de87c0393b107cdfaa5943fa6c4e971d8e3c4fe00dc1f94e0c64e7767e91e",
+      "changes": "木头 · 提取 2050–2430 毫秒，淡入淡出及音量平衡"
+    },
+    "xing5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/星星",
+      "sourceSha256": "87bd4767b8cd4492a892ab30e1381c4e1b9546a5da99fb40ce663e533a80adde",
+      "file": "f95e60875c66c3501c1b0d35105f6b833a048367a3646bb1ee9dbf675f1e34cd.wav",
+      "sha256": "f95e60875c66c3501c1b0d35105f6b833a048367a3646bb1ee9dbf675f1e34cd",
+      "changes": "星星 · 提取 4670–5050 毫秒，淡入淡出及音量平衡"
+    },
+    "yang5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/太阳",
+      "sourceSha256": "a9a332149a0c657f7164655a6043b3ba3423d6948bb29f499706f60cc2da6706",
+      "file": "85a359c4d73b961d605876d46d0ce76054bb2617e82ded930e0c48c07c42440a.wav",
+      "sha256": "85a359c4d73b961d605876d46d0ce76054bb2617e82ded930e0c48c07c42440a",
+      "changes": "太阳 · 提取 1405–1610 毫秒，淡入淡出及音量平衡"
+    },
+    "yao5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/摇摇",
+      "sourceSha256": "2433ab42a2f0bb144d7ce22c6e81eaf290455d027011d63f49334ef74b7362e5",
+      "file": "80462556b5316b89401a13ba6a4c518201ca6cc9ef3ae8562193c2b49b79bf04.wav",
+      "sha256": "80462556b5316b89401a13ba6a4c518201ca6cc9ef3ae8562193c2b49b79bf04",
+      "changes": "摇摇 · 提取 2263–2591 毫秒，淡入淡出及音量平衡"
+    },
+    "ye5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/爷爷",
+      "sourceSha256": "2433ab42a2f0bb144d7ce22c6e81eaf290455d027011d63f49334ef74b7362e5",
+      "file": "7842fcf0cbd2969520f2607d4174b716e95a4f14f6bd93121f3364f51c0b8775.wav",
+      "sha256": "7842fcf0cbd2969520f2607d4174b716e95a4f14f6bd93121f3364f51c0b8775",
+      "changes": "爷爷 · 提取 3778–4005 毫秒，淡入淡出及音量平衡"
+    },
+    "you5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/朋友",
+      "sourceSha256": "a9a332149a0c657f7164655a6043b3ba3423d6948bb29f499706f60cc2da6706",
+      "file": "0a1c4f5cfbca59870f2307edac32b29e6a04b69c84fced4bef336c7fed317167.wav",
+      "sha256": "0a1c4f5cfbca59870f2307edac32b29e6a04b69c84fced4bef336c7fed317167",
+      "changes": "朋友 · 提取 2440–2640 毫秒，淡入淡出及音量平衡"
+    },
+    "zhe5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/站着",
+      "sourceSha256": "2433ab42a2f0bb144d7ce22c6e81eaf290455d027011d63f49334ef74b7362e5",
+      "file": "b6ac9908465b898f9eca0653eed623e019079a00bad064223c5ca4b9ec4103c9.wav",
+      "sha256": "b6ac9908465b898f9eca0653eed623e019079a00bad064223c5ca4b9ec4103c9",
+      "changes": "站着 · 提取 6425–6611 毫秒，淡入淡出及音量平衡"
+    },
+    "zheng5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/放风筝",
+      "sourceSha256": "b49aa4407ac5278ee3d1679627471242de29a9da1773f4adc1da1343cc090518",
+      "file": "5811f88433247352e1b3b4336f1416c482697287e9e7fa00444a57c4575d2780.wav",
+      "sha256": "5811f88433247352e1b3b4336f1416c482697287e9e7fa00444a57c4575d2780",
+      "changes": "放风筝 · 提取 760–1020 毫秒，淡入淡出及音量平衡"
+    },
+    "zi5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/孩子",
+      "sourceSha256": "b10d4fb16b9b19e31006c83c6a9ecc69262298c0125dcd30b0571310bba0da13",
+      "file": "d2e66d8c985a70f61818d5cfee6dcb5e158a499fb1bbdcce6ae66d64c87c7c7b.wav",
+      "sha256": "d2e66d8c985a70f61818d5cfee6dcb5e158a499fb1bbdcce6ae66d64c87c7c7b",
+      "changes": "孩子 · 提取 5126–5495 毫秒，淡入淡出及音量平衡"
+    },
+    "ba5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/爸爸",
+      "sourceSha256": "39a7a73c26158d1d4f1f06f14dd7597950e2ccd4c402b4e7b68b86cb1856812d",
+      "file": "85da18f8e549ab5aab982b8ad74ecc95832bb153b02737261fca93e548f6304e.wav",
+      "sha256": "85da18f8e549ab5aab982b8ad74ecc95832bb153b02737261fca93e548f6304e",
+      "changes": "爸爸 · 提取 570–930 毫秒，淡入淡出及音量平衡"
+    },
+    "bei5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/宝贝",
+      "sourceSha256": "39a7a73c26158d1d4f1f06f14dd7597950e2ccd4c402b4e7b68b86cb1856812d",
+      "file": "0c05692f714cb82bf9f77c438b80b87fe1b82841f71334d1988805bfffef1afe.wav",
+      "sha256": "0c05692f714cb82bf9f77c438b80b87fe1b82841f71334d1988805bfffef1afe",
+      "changes": "宝贝 · 提取 3725–4150 毫秒，淡入淡出及音量平衡"
     }
   }
 }

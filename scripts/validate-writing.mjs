@@ -47,7 +47,7 @@ export function validateWriting(writing, curriculum) {
         ? standardAssets.some((a) => a.id === clip.id) &&
             curriculum.audioRequirements.some((a) => a.id === clip.id && a.transcript === label)
         : clip?.kind === 'daily-audio' &&
-            dailyAssets.some((a) => a.id === clip.id && a.filename === `${base}${tone || ''}.mp3`),
+            dailyAssets.some((a) => a.id === clip.id && a.id === `daily-${base}${tone || ''}`),
       `writing pronunciation: ${location}`,
     );
   };

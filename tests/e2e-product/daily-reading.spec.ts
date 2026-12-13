@@ -403,7 +403,7 @@ test('UX-04/05: practice keeps material choices and recording out of the main fl
   await expect(page.getByRole('dialog', { name: '选择练习' })).toBeVisible();
 });
 
-test('DAILY-12F: direct reading plays one whole syllable for ze, ce and se', async ({
+test('DAILY-12I: direct reading plays one whole syllable for ze, ce and se', async ({
   page,
   appUrl,
 }) => {
@@ -427,5 +427,47 @@ test('DAILY-12F: direct reading plays one whole syllable for ze, ce and se', asy
     await expect
       .poll(() => playedReading(page, 'daily-audio'), { timeout: 20000 })
       .toEqual([`daily-${syllable}1`]);
+  }
+});
+
+test('DAILY-12J: word spelling keeps original ma and plays the extracted po after a marked syllable', async ({
+  page,
+  appUrl,
+}) => {
+  await observeReadingMedia(page);
+  await pairForHouseholdMaterial(page, appUrl);
+  await useHouseholdMaterial(page);
+  await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
+  await page.getByRole('button', { name: '进入天天练拼音' }).click();
+  await selectDailyMaterial(page, 3);
+  await page.getByRole('button', { name: /^读词语/ }).click();
+  await openSection(page, '播放设置');
+  await page.getByRole('button', { name: '拼读', exact: true }).click();
+  await page.getByRole('button', { name: '完成', exact: true }).click({ timeout: 5000 });
+  const items = page.getByLabel('第3份本节内容').getByRole('button');
+  for (const [index, full, neutral] of [
+    [2, 'daily-ma1', 'daily-ma'],
+    [1, 'spelling-po2', 'spelling-po5'],
+    [0, 'spelling-ba4', 'spelling-ba5'],
+  ] as const) {
+    await clearReadingMedia(page);
+    await items.nth(index).click();
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() =>
+            window.readingMediaEvents
+              .find(
+                (event) =>
+                  event.type === 'start' &&
+                  event.sequence?.some((url) => url.includes('/daily-audio/')),
+              )
+              ?.sequence?.filter((url) => url.includes('/daily-audio/'))
+              .slice(-2)
+              .map((url) => url.split('/').at(-1)),
+          ),
+        { timeout: 20000 },
+      )
+      .toEqual([full, neutral]);
   }
 });

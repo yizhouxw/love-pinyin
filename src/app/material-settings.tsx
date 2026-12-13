@@ -50,7 +50,9 @@ export function MaterialInfo({ packs }: { packs: PracticePacks }) {
       {packs.standardSources.length > 0 && (
         <details className="parent-section material-credits">
           <summary>音频来源与许可</summary>
-          <p>新版声母、韵母、带调音节及词语拼读的单音示范使用大陆普通话录音。</p>
+          <p>
+            课堂和天天练的声母、韵母及带调音节使用王琛的普通话录音。轻声沿用原音，缺音由本机合成词语截取。
+          </p>
           <ul>
             {packs.standardSources.map((item) => (
               <li key={item.url}>

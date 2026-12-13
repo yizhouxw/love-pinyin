@@ -28,9 +28,10 @@ def prepare(archive: Path, *, archive_digest: str | None = None) -> dict:
     clips = root / "clips"
     clips.mkdir(parents=True, exist_ok=True)
     report = []
+    assets = [a for a in daily_reading.load()["assets"] if a.get("source") != "audio-cmn"]
     with tempfile.TemporaryDirectory(prefix="daily-pinyin-") as temp, zipfile.ZipFile(archive) as z:
         workspace = Path(temp)
-        for asset in daily_reading.load()["assets"]:
+        for asset in assets:
             name = f"PinYinSound-{source['commit']}/{asset['filename']}"
             members = [m for m in z.infolist() if m.filename == name]
             if len(members) != 1 or members[0].file_size != asset["bytes"]:
@@ -43,17 +44,13 @@ def prepare(archive: Path, *, archive_digest: str | None = None) -> dict:
             report.append(
                 {"id": asset["id"], **check_recording(candidate, workspace / "check.wav")}
             )
-        for asset in daily_reading.load()["assets"]:
+        for asset in assets:
             target = clips / f"{asset['sha256']}.mp3"
             temporary = target.with_suffix(".daily.tmp")
             temporary.write_bytes((workspace / target.name).read_bytes())
             os.replace(temporary, target)
     atomic_json(root / "daily-decode-report.json", {"assets": report})
-    from scripts.build_first_tones import prepare as prepare_first_tones
-
-    with tempfile.TemporaryDirectory(prefix="daily-first-tone-") as temp:
-        derived = prepare_first_tones(daily_reading.load()["assets"], Path(temp))
-    return {"clips": len(report), "derivedClips": len(derived), "source": source["commit"]}
+    return {"clips": len(report), "derivedClips": 0, "source": source["commit"]}
 
 
 def main():
