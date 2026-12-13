@@ -1,10 +1,14 @@
 import { ShopCart, useCheckout } from './shop-cart';
+import { ShopMissions } from './shop-missions';
+import { narration } from './labels';
 import { PhoneticText } from './pinyin-reading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Curriculum } from '../domain/learning-api';
 import type { PronunciationService } from '../domain/pronunciation';
 import {
   addShopProduct,
+  listProgress,
+  type ShoppingList,
   shopProducts,
   shopSentences,
   shopTargets,
@@ -31,7 +35,14 @@ import { errorMessage } from './notice';
 import './pinyin-shop.css';
 import { ShopBasketVisual } from './shop-basket-visual';
 
-type Feedback = 'welcome' | 'ready' | 'manual_added' | ShopReadingOutcome | 'complete';
+type Feedback =
+  | 'list_done'
+  | 'list_again'
+  | 'welcome'
+  | 'ready'
+  | 'manual_added'
+  | ShopReadingOutcome
+  | 'complete';
 type ReadingMode = 'syllable' | 'sentence';
 const quietWaveform = Array<number>(23).fill(0);
 
@@ -47,6 +58,8 @@ function waveformPath(levels: number[]) {
 
 const messages: Record<Feedback, string> = {
   welcome: '挑一件喜欢的商品，读出屏幕上的拼音。',
+  list_done: narration.ui.shop_list_done!.text,
+  list_again: narration.ui.shop_list_again!.text,
   manual_added: '已确认读完，商品放进购物车啦！',
   ready: '准备好了可以再读一次，也可以先听示范。',
   matched: '读音匹配，商品已自动加入购物车！',
@@ -125,6 +138,7 @@ export function PinyinShop({
   });
   const { cart, checkoutAudio } = controls;
   const [cabinet, setCabinet] = useState(0);
+  const [list, setList] = useState<ShoppingList | null>(null);
   const nextTarget = useRef({ syllable: 0, sentence: 0 });
   const [readingOpen, setReadingOpen] = useState(false);
   const [shelfPage, setShelfPage] = useState(0);
@@ -170,7 +184,8 @@ export function PinyinShop({
   }
   const full = basket.length >= shopRules.basketLimit;
   const shelf = shopRules.shelves[cabinet]!;
-  const goods = products.filter((p) => p.shelfId === shelf.id);
+  const complete = list ? listProgress(list, basket).complete : false;
+  const goods = list?.goods ?? products.filter((p) => p.shelfId === shelf.id);
   function addProduct(product: ShopProduct, confirmation: 'matched' | 'manual_added') {
     cancel();
     const source = document.querySelector('.shop-choice .shop-product-art');
@@ -210,7 +225,7 @@ export function PinyinShop({
     setBasket(next);
     setSelected(null);
     setPhase('ready');
-    tell(confirmation);
+    tell(list && listProgress(list, next).complete ? 'list_done' : confirmation);
   }
   function read(product: ShopProduct, task: ShopTarget) {
     cancel();
@@ -242,8 +257,9 @@ export function PinyinShop({
   function prepareTask(product: ShopProduct, nextMode: ReadingMode, startRecording: boolean) {
     cancel();
     const deck = nextMode === 'sentence' ? shopSentences : targets;
-    const task = deck[nextTarget.current[nextMode] % deck.length];
-    nextTarget.current[nextMode] += 1;
+    const themed = nextMode === 'sentence' && list?.sentence;
+    const task = themed || deck[nextTarget.current[nextMode] % deck.length];
+    if (!themed) nextTarget.current[nextMode] += 1;
     setSelected(product);
     setTarget(task ?? null);
     setPhase('ready');
@@ -261,6 +277,11 @@ export function PinyinShop({
   }
   function choose(product: ShopProduct) {
     if (finished || full || clock.paused || basketRef.current.includes(product.id)) return;
+    if (list && !list.items.includes(product.id)) {
+      changeShelf(cabinet);
+      tell('list_again');
+      return;
+    }
     prepareTask(product, mode, !manual);
     setReadingOpen(true);
   }
@@ -295,6 +316,16 @@ export function PinyinShop({
     setFeedback('welcome');
     setCabinet(index);
     setShelfPage(0);
+    setReadingOpen(false);
+  }
+  function selectList(next: ShoppingList | null) {
+    changeShelf(cabinet);
+    setList(next);
+    if (next && guidance.current) voice.play(next.voiceId);
+  }
+  function stopTaskAudio() {
+    cancel();
+    setPhase('ready');
   }
   const exit = () => {
     cancel();
@@ -363,7 +394,9 @@ export function PinyinShop({
             ? '模拟完成，商品已加入购物车。现在不是真实识别。'
             : feedback === 'welcome' && adapter.mock
               ? '挑一件喜欢的商品，模拟成功后会自动加入购物车。'
-              : messages[feedback];
+              : list && feedback === 'welcome'
+                ? narration.ui[list.voiceId.slice(3)]!.text
+                : messages[feedback];
   return (
     <section className="pinyin-shop" aria-label="拼音小卖部" data-reading={readingOpen}>
       <header className="shop-topbar">
@@ -420,22 +453,38 @@ export function PinyinShop({
         <>
           <div className="shop-layout">
             <div className="shop-display">
-              <nav className="shop-cabinets" aria-label="切换货架">
-                {shopRules.shelves.map((item, index) => (
-                  <button
-                    key={item.id}
-                    aria-pressed={cabinet === index}
-                    disabled={finished}
-                    onClick={() => changeShelf(index)}
-                  >
-                    {index + 1} · {item.name.replace('货架', '')}
-                  </button>
-                ))}
-              </nav>
+              <ShopMissions
+                basket={basket}
+                active={list}
+                disabled={finished}
+                playingId={voice.playingId}
+                feedback={feedback}
+                failed={voice.failureId?.startsWith('ui-shop_list_') ?? false}
+                onOpen={stopTaskAudio}
+                onSelect={selectList}
+                onSpeak={(id) => {
+                  stopTaskAudio();
+                  voice.play(id);
+                }}
+              >
+                <nav className="shop-cabinets" aria-label="切换货架">
+                  {shopRules.shelves.map((item, index) => (
+                    <button
+                      key={item.id}
+                      aria-pressed={cabinet === index}
+                      disabled={finished}
+                      onClick={() => changeShelf(index)}
+                    >
+                      {index + 1} · {item.name.replace('货架', '')}
+                    </button>
+                  ))}
+                </nav>
+              </ShopMissions>
               <div
                 className="shop-shelves"
+                data-mission={list ? 'true' : undefined}
                 role="group"
-                aria-label={shelf.name}
+                aria-label={list ? '任务货架' : shelf.name}
                 data-page={shelfPage}
               >
                 {goods.map((product, index) => (
@@ -445,7 +494,7 @@ export function PinyinShop({
                     data-shelf-page={Math.floor(index / 6)}
                     aria-label={`选择${product.name}`}
                     aria-pressed={selected?.id === product.id}
-                    disabled={finished || full || basket.includes(product.id)}
+                    disabled={finished || full || complete || basket.includes(product.id)}
                     onClick={(event) => {
                       lastProduct.current = event.currentTarget;
                       choose(product);
@@ -462,23 +511,25 @@ export function PinyinShop({
                   </button>
                 ))}
               </div>
-              <div className="shop-pages" role="group" aria-label="商品翻页">
-                <button
-                  className="quiet"
-                  disabled={shelfPage === 0}
-                  onClick={() => setShelfPage(0)}
-                >
-                  ‹ 前一页
-                </button>
-                <span>{shelfPage + 1} / 2</span>
-                <button
-                  className="quiet"
-                  disabled={shelfPage === 1}
-                  onClick={() => setShelfPage(1)}
-                >
-                  后一页 ›
-                </button>
-              </div>
+              {!list && (
+                <div className="shop-pages" role="group" aria-label="商品翻页">
+                  <button
+                    className="quiet"
+                    disabled={shelfPage === 0}
+                    onClick={() => setShelfPage(0)}
+                  >
+                    ‹ 前一页
+                  </button>
+                  <span>{shelfPage + 1} / 2</span>
+                  <button
+                    className="quiet"
+                    disabled={shelfPage === 1}
+                    onClick={() => setShelfPage(1)}
+                  >
+                    后一页 ›
+                  </button>
+                </div>
+              )}
             </div>
             <div className="shop-counter">
               <div className={`shop-challenge ${phase === 'listening' ? 'shop-is-listening' : ''}`}>
@@ -527,7 +578,9 @@ export function PinyinShop({
                         : manual
                           ? '听一听，读完再确认'
                           : '读这个拼音，商品就来啦'
-                      : '挑一件你喜欢的商品'}
+                      : list
+                        ? list.title
+                        : '挑一件你喜欢的商品'}
                 </span>
                 <div className="shop-choice">
                   {selected ? (

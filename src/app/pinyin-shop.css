@@ -987,3 +987,25 @@ body:has(.pinyin-shop, .scene-page) .guest-banner {
     margin-top: 6px;
   }
 }
+
+@media (max-width: 360px) {
+  .pinyin-shop .shop-cart-bar button {
+    font-size: 0.85rem;
+    padding-inline: 5px;
+  }
+  .pinyin-shop .shop-cart-bar > .quiet {
+    gap: 4px;
+  }
+}
+
+@media (max-height: 590px) and (max-width: 539px) {
+  .pinyin-shop[data-reading='true'] .shop-sign {
+    display: none;
+  }
+  .shop-target.shop-sentence {
+    font-size: clamp(1.2rem, 6vw, 1.6rem);
+  }
+  .shop-listening-indicator .shop-signal {
+    height: 20px;
+  }
+}

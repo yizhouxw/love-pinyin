@@ -1,0 +1,36 @@
+[
+  {
+    "customer": "小熊",
+    "icon": "🐻",
+    "title": "小熊的早餐",
+    "voiceId": "ui-shop_list_bear",
+    "sentenceId": "milk",
+    "items": ["bakery-a", "drinks-a"],
+    "choices": ["fruit-a", "bakery-a", "drinks-d", "drinks-a", "bakery-f", "snacks-d"]
+  },
+  {
+    "customer": "小兔",
+    "icon": "🐰",
+    "title": "小兔的水果沙拉",
+    "voiceId": "ui-shop_list_rabbit",
+    "sentenceId": "apple",
+    "items": ["fruit-a", "fruit-b"],
+    "choices": ["fruit-f", "fruit-e", "fruit-b", "fruit-g", "fruit-a", "fruit-c"]
+  },
+  {
+    "customer": "小猫",
+    "icon": "🐱",
+    "title": "小猫去画画",
+    "voiceId": "ui-shop_list_cat",
+    "sentenceId": "drawing",
+    "items": ["stationery-a", "stationery-l"],
+    "choices": [
+      "stationery-l",
+      "stationery-d",
+      "stationery-g",
+      "stationery-f",
+      "stationery-h",
+      "stationery-a"
+    ]
+  }
+]

@@ -1,4 +1,5 @@
 import shop from '../../content/pinyin-shop.json';
+import lists from '../../content/shop-lists.json';
 import illustrations from '../../content/illustrations.json';
 import type { Curriculum } from './learning-api';
 import type { PronunciationMatchResult, PronunciationTarget } from './pronunciation';
@@ -19,6 +20,23 @@ export const shopSentences: ShopTarget[] = shop.sentences.map((item) => ({
   audioRef: `ui-shop-sentence-${item.id}`,
   audioKind: 'private',
 }));
+const productById = (id: string) => shop.products.find((product) => product.id === id)!;
+export const shoppingLists = lists.map((list) => ({
+  ...list,
+  requested: list.items.map(productById),
+  goods: list.choices.map(productById),
+  sentence: shopSentences.find((s) => s.target.id === `shop-sentence-${list.sentenceId}`)!,
+}));
+export type ShoppingList = (typeof shoppingLists)[number];
+
+export function listProgress(list: ShoppingList, basket: readonly string[]) {
+  const missing = list.items.filter((id) => !basket.includes(id)).length;
+  return {
+    complete: missing === 0,
+    available: missing > 0 && missing + basket.length <= shop.basketLimit,
+  };
+}
+
 /** All 96 goods are decorative: school progress only limits the independent reading deck. */
 export function shopProducts(): readonly ShopProduct[] {
   return shop.products;
