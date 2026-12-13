@@ -28,13 +28,21 @@ def prepare(archive: Path, *, archive_digest: str | None = None) -> dict:
     clips = root / "clips"
     clips.mkdir(parents=True, exist_ok=True)
     report = []
-    assets = [a for a in daily_reading.load()["assets"] if a.get("source") != "audio-cmn"]
+    assets = [a for a in daily_reading.load()["assets"] if not a.get("standardKey")]
+    assets.extend(
+        {"id": f"spelling-{key}", "filename": f"{key}.mp3", "sha256": digest}
+        for key, digest in source["spelling"].items()
+    )
     with tempfile.TemporaryDirectory(prefix="daily-pinyin-") as temp, zipfile.ZipFile(archive) as z:
         workspace = Path(temp)
         for asset in assets:
             name = f"PinYinSound-{source['commit']}/{asset['filename']}"
             members = [m for m in z.infolist() if m.filename == name]
-            if len(members) != 1 or members[0].file_size != asset["bytes"]:
+            if (
+                len(members) != 1
+                or members[0].file_size > 2_000_000
+                or ("bytes" in asset and members[0].file_size != asset["bytes"])
+            ):
                 raise ValueError(f"Invalid source member: {asset['id']}")
             raw = z.read(members[0])
             if hashlib.sha256(raw).hexdigest() != asset["sha256"]:

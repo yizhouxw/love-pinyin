@@ -389,7 +389,7 @@ export function LearningHome({
                       ? {
                           ...asset,
                           standardSource: {
-                            title: 'audio-cmn · 王琛',
+                            title: practicePacks.household ? 'PinYinSound' : 'audio-cmn',
                             exampleTone: asset.standardSource?.exampleTone ?? null,
                           },
                         }

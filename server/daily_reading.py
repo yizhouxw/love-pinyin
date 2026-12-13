@@ -29,13 +29,14 @@ def load() -> dict:
     bank = standard_manifest()
     for a in data["assets"]:
         key = a.get("standardKey")
+        if not re.fullmatch(r"daily-[a-z0-9]+", a["id"]):
+            raise ValueError("Invalid daily audio ID")
         if key:
             group = "clips" if key.startswith("audio-") else "spelling"
-            clip = bank[group][key]
-            a.update(filename=clip["file"], sha256=clip["sha256"], source="audio-cmn")
-        if (
-            not re.fullmatch(r"daily-[a-z0-9]+", a["id"])
-            or not re.fullmatch(r"[a-f0-9]{64}", a["sha256"])
+            if key not in bank[group]:
+                raise ValueError("Unknown daily standard recording")
+        elif (
+            not re.fullmatch(r"[a-f0-9]{64}", a["sha256"])
             or Path(a["filename"]).name != a["filename"]
             or "\\" in a["filename"]
         ):
@@ -85,15 +86,11 @@ def registered(asset_id: str) -> tuple[Path, str]:
     asset = next((a for a in load()["assets"] if a["id"] == asset_id), None)
     if asset is None or not source_audio.installed():
         raise HTTPException(404, detail={"code": "DAILY_AUDIO_NOT_FOUND"})
-    if asset.get("source") == "audio-cmn":
-        from server.materials import STANDARD_AUDIO
+    if key := asset.get("standardKey"):
+        from server.materials import standard_recording
 
-        return STANDARD_AUDIO / asset["filename"], asset["sha256"]
-    root = source_audio.SOURCE_DIR.resolve()
-    path = (root / "clips" / f"{asset['sha256']}.mp3").resolve()
-    if root not in path.parents:
-        raise HTTPException(404, detail={"code": "DAILY_AUDIO_NOT_FOUND"})
-    return path, asset["sha256"]
+        return standard_recording(key)
+    return source_audio.clip_path(asset["sha256"]), asset["sha256"]
 
 
 def audio_response(asset_id: str, range_header: str | None = None):

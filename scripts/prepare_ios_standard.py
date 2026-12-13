@@ -144,13 +144,29 @@ def prepare(chen_repo: Path, output: Path) -> None:
     revision = subprocess.check_output(
         ["git", "-C", chen_repo, "rev-parse", "HEAD"], text=True
     ).strip()
-    if revision != sources["chen"]["revision"]:
+    if any(revision != source["revision"] for source in sources.values()):
         raise ValueError("audio-cmn checkout must match the pinned revision")
     chen_dir = chen_repo / "64k/syllabs"
     curriculum = load_curriculum()
     targets = {row["id"]: row for row in curriculum["audioRequirements"]}
     final_spellings = policy["finalSyllableSpellings"]
     output.mkdir(parents=True, exist_ok=True)
+    # The hsk originals lack SWAC labels. Pin each selected recording by digest.
+    hsk = {}
+    for key, entry in policy["hskReadings"].items():
+        relative = f"64k/hsk/cmn-{entry['character']}.mp3"
+        raw = (chen_repo / relative).read_bytes()
+        if digest(raw) != entry["sha256"]:
+            raise ValueError(f"Unexpected audio-cmn recording for {key}")
+        filename, sha = install_clip(output, raw, "mp3")
+        hsk[key] = {
+            "source": "tan",
+            "sourceFile": relative,
+            "sourceSha256": sha,
+            "file": filename,
+            "sha256": sha,
+            "changes": "filename only",
+        }
     clips = {}
     for row in source_audio.catalog()["assets"]:
         asset_id = row["id"]
@@ -158,8 +174,7 @@ def prepare(chen_repo: Path, output: Path) -> None:
         spelling = row["filename"].removesuffix(".mp3").replace("ü", "v")
         crop = None
         if kind == "initial":
-            name, start, end = policy["initialCrops"][spelling]
-            crop = (start, end)
+            name = policy["initialReadings"][spelling]
         elif kind == "final" and spelling == "ong":
             recipe = policy["ong"]
             name = recipe["source"]
@@ -170,7 +185,7 @@ def prepare(chen_repo: Path, output: Path) -> None:
             vowel = re.fullmatch(r"([iuv])([1-4])", spelling)
             name = final_spellings[vowel[1]] + vowel[2] if vowel else spelling
 
-        clips[asset_id] = recording_entry(chen_dir, output, name, crop)
+        clips[asset_id] = hsk.get(name) or recording_entry(chen_dir, output, name, crop)
     curated = json.loads((OUTPUT / "manifest.json").read_text())
     spelling = {}
     for name in sorted(spelling_targets(set(clips)) | set(policy["retainedSpellingSyllables"])):
@@ -183,7 +198,7 @@ def prepare(chen_repo: Path, output: Path) -> None:
             continue
         if curated["spelling"].get(name, {}).get("file", "").endswith(".wav"):
             continue
-        spelling[name] = recording_entry(chen_dir, output, recorded_name)
+        spelling[name] = hsk.get(recorded_name) or recording_entry(chen_dir, output, recorded_name)
     for final in curriculum["inventory"]["finals"]:
         key = final.replace("ü", "v")
         for tone in "1234":

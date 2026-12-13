@@ -7,6 +7,13 @@
       "license": "CC-BY-SA-3.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
       "attribution": "zh_syllabs. Recordings: Chen Wang 王琛. Copyright © 2013 Wang Chen, Lopez Hugo, Vion Nicolas. Audio-cmn processing: Hugo Lopez, PLIDAM, INALCO."
+    },
+    "tan": {
+      "url": "https://github.com/hugolpz/audio-cmn/tree/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk",
+      "revision": "f759a0f18f27690742957619e1248ed91e9b3f2c",
+      "license": "CC-BY-SA-3.0-US",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/us/",
+      "attribution": "Base Audio Libre De Mots Chinois (Shtooka cmn-caen-tan). © 2009 Yue Tan. Audio-cmn processing: Hugo Lopez. 歌、吃、稀，仅更名。"
     }
   },
   "spellingAliases": {
@@ -116,27 +123,41 @@
     "3": ["kong3", 0.385, 0.976],
     "4": ["kong4", 0.425, 0.692]
   },
-  "initialCrops": {
-    "b": ["bo1", 0.312, 0.445],
-    "p": ["po1", 0.212, 0.41],
-    "m": ["mo1", 0.33, 0.465],
-    "f": ["fo1", 0.145, 0.393],
-    "d": ["de1", 0.271, 0.395],
-    "t": ["te1", 0.311, 0.508],
-    "n": ["ne1", 0.252, 0.395],
-    "l": ["le1", 0.268, 0.445],
-    "g": ["ge1", 0.25, 0.41],
-    "k": ["ke1", 0.31, 0.52],
-    "h": ["he1", 0.275, 0.526],
-    "j": ["ji1", 0.23, 0.423],
-    "q": ["qi1", 0.265, 0.545],
-    "x": ["xi1", 0.278, 0.498],
-    "zh": ["zhi1", 0.27, 0.465],
-    "ch": ["chi1", 0.27, 0.42],
-    "sh": ["shi1", 0.32, 0.608],
-    "r": ["ri1", 0.27, 0.445],
-    "z": ["zi1", 0.281, 0.508],
-    "c": ["ci1", 0.286, 0.612],
-    "s": ["si1", 0.251, 0.59]
+  "initialReadings": {
+    "b": "bo1",
+    "p": "po1",
+    "m": "mo1",
+    "f": "fo1",
+    "d": "de1",
+    "t": "te1",
+    "n": "ne1",
+    "l": "le1",
+    "g": "ge1",
+    "k": "ke1",
+    "h": "he1",
+    "j": "ji1",
+    "q": "qi1",
+    "x": "xi1",
+    "zh": "zhi1",
+    "ch": "chi1",
+    "sh": "shi1",
+    "r": "ri1",
+    "z": "zi1",
+    "c": "ci1",
+    "s": "si1"
+  },
+  "hskReadings": {
+    "ge1": {
+      "character": "歌",
+      "sha256": "d1647b7c8bae508f5c87c7fbfeba02ef9f7fafc6ba090720f8dcc9f326ced236"
+    },
+    "chi1": {
+      "character": "吃",
+      "sha256": "a306a13c5e490c0013cc278404281c715cc7436dc4d473f9b26b5eef74cc1188"
+    },
+    "xi1": {
+      "character": "稀",
+      "sha256": "7bfcb97fd1ab56722c7376d303dbcce68530ca53617ada3e5295184d6173783e"
+    }
   }
 }

@@ -224,7 +224,7 @@ def test_supplemental_first_tones_are_distinct_from_marked_originals():
     reading, groups = data["days"][6]["sections"][2:4]
     assert reading["items"][21]["audioIds"] == ["daily-se1"]
     assert groups["items"][12]["audioIds"] == ["daily-se4"]
-    recordings = [a for a in data["assets"] if a.get("source") == "audio-cmn"]
+    recordings = [a for a in data["assets"] if a.get("standardKey")]
     assert len(recordings) == 612
     recordings[0].pop("standardKey")
     with pytest.raises(ValueError, match="Missing original"):
@@ -259,3 +259,67 @@ def test_word_neutrals_are_available_as_independent_recordings():
             if section["kind"] == "words":
                 for item in section["items"]:
                     assert all(f"{s}5" in neutral for s in item["missingSyllables"])
+
+
+def test_initials_serve_complete_call_readings_in_both_packs(
+    paired_client, registered_audio_catalog
+):
+    from server.materials import standard_manifest, standard_recording
+
+    policy = json.loads((daily_reading.CONTENT.parent / "ios-standard-audio.json").read_text())
+    bank = standard_manifest()
+    assert set(policy["initialReadings"]) == set(load_curriculum()["inventory"]["initials"])
+    for initial, reading in policy["initialReadings"].items():
+        key = f"audio-initial-{initial}"
+        clip = bank["clips"][key]
+        replacement = policy["hskReadings"].get(reading)
+        if replacement:
+            assert clip["sourceFile"] == f"64k/hsk/cmn-{replacement['character']}.mp3"
+            assert clip["sourceSha256"] == replacement["sha256"]
+        else:
+            assert clip["sourceFile"] == f"64k/syllabs/cmn-{reading}.mp3"
+        assert clip["sha256"] == clip["sourceSha256"]
+        path, digest = standard_recording(key, public=True)
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest == clip["sha256"]
+        for route in (
+            f"audio/original-{key}",
+            f"daily-audio/{key}",
+            f"daily-audio/daily-{initial}",
+        ):
+            response = paired_client.get(f"/api/v1/{route}")
+            assert response.status_code == 200, route
+            assert response.headers["content-type"] == "audio/mpeg"
+            assert response.content == registered_audio_catalog.read_bytes()
+    assert bank["clips"]["audio-initial-b"]["sourceFile"].endswith("/cmn-bo1.mp3")
+    assert bank["clips"]["audio-final-o"]["sourceFile"].endswith("/cmn-o1.mp3")
+
+
+def test_household_spelling_exceptions_and_damage(paired_client, registered_audio_catalog):
+    from server.materials import standard_recording
+
+    for key in ("ze1", "nv1", "ba5", "me5"):
+        assert standard_recording(key) == standard_recording(key, public=True)
+    assert standard_recording("audio-final-o")[0] == registered_audio_catalog
+    for tone in "1234":
+        for key in (f"audio-tone-o{tone}", f"final-o{tone}", f"o{tone}"):
+            assert standard_recording(key)[0] == registered_audio_catalog
+        response = paired_client.get(f"/api/v1/daily-audio/daily-o{tone}")
+        assert response.content == registered_audio_catalog.read_bytes()
+    assert standard_recording("audio-initial-b")[0] == registered_audio_catalog
+    assert standard_recording("audio-syllable-ge1")[0] == registered_audio_catalog
+    assert standard_recording("ge1")[0] == registered_audio_catalog
+    # A corrupt local recording must not silently change voices or tones.
+    key = "ai2"
+    data = b"synthetic-registered-transport"
+    digest = hashlib.sha256(data).hexdigest()
+    source_audio.catalog()["spelling"][key] = digest
+    path = source_audio.clip_path(digest)
+    path.write_bytes(data)
+    urls = ("/api/v1/daily-audio/spelling-final-ai2", "/api/v1/daily-audio/daily-ai2")
+    for url in urls:
+        assert paired_client.get(url).content == data
+    path.write_bytes(b"damaged")
+    for url in urls:
+        assert paired_client.get(url).status_code == 404
+    for url in ("audio/original-ai2", "daily-audio/spelling-audio-initial-b"):
+        assert paired_client.get(f"/api/v1/{url}").status_code == 404

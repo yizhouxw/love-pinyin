@@ -7,8 +7,9 @@ from server.main import app
 from server.word_practice import CONTENT
 
 
-def test_material_choice_is_saved_and_media_remains_range_addressable(paired_client, monkeypatch):
-    monkeypatch.setattr(source_audio, "installed", lambda: True)
+def test_material_choice_is_saved_and_media_remains_range_addressable(
+    paired_client, registered_audio_catalog
+):
     initial = paired_client.get("/api/v1/practice-packs").json()
     assert initial["selected"] == "original"
     assert initial["household"]["audioPrefix"] == initial["original"]["audioPrefix"] == "original-"

@@ -51,7 +51,10 @@ export function MaterialInfo({ packs }: { packs: PracticePacks }) {
         <details className="parent-section material-credits">
           <summary>音频来源与许可</summary>
           <p>
-            课堂和天天练的声母、韵母及带调音节使用王琛的普通话录音。轻声沿用原音，缺音由本机合成词语截取。
+            {packs.household
+              ? '拼音示范优先使用本机 PinYinSound 原声。缺失的带调音节使用 audio-cmn。'
+              : '拼音示范使用 audio-cmn 的普通话录音。'}
+            轻声沿用原音，缺音由本机合成词语截取。
           </p>
           <ul>
             {packs.standardSources.map((item) => (

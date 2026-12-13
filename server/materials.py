@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import HTTPException
 
-from server import daily_reading, learning_audio, word_practice
+from server import daily_pronunciation, daily_reading, learning_audio, source_audio, word_practice
 from server.content import load_curriculum
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -183,6 +183,35 @@ def standard_manifest() -> dict:
 
 
 @lru_cache(maxsize=1)
+def bundled_readings() -> set[str]:
+    return set(daily_pronunciation.policy()["preferBundledReadings"])
+
+
+def standard_recording(key: str, *, public: bool = False) -> tuple[Path, str]:
+    """Resolve an allowlisted teaching ID or spelling key for HTTP and offline packs."""
+    course = key.startswith("audio-")
+    clip = standard_manifest()["clips" if course else "spelling"].get(key)
+    if not clip:
+        raise HTTPException(404, detail={"code": "AUDIO_NOT_FOUND"})
+    if not public and source_audio.installed():
+        source = source_audio.catalog()
+        if course:
+            target = next(a for a in load_curriculum()["audioRequirements"] if a["id"] == key)
+            return source_audio.registered_path(target)
+        name = key.removeprefix("final-")
+        if name not in bundled_readings():
+            digest = source["spelling"].get(name)
+            if not digest:
+                digest = next(
+                    (a["sha256"] for a in source["assets"] if a["filename"] == f"{name}.mp3"),
+                    None,
+                )
+            if digest:
+                return source_audio.clip_path(digest), digest
+    return STANDARD_AUDIO / clip["file"], clip["sha256"]
+
+
+@lru_cache(maxsize=1)
 def original_content() -> tuple[dict, dict, dict[str, str]]:
     return original_packs(set(standard_manifest()["clips"]))
 
@@ -236,7 +265,6 @@ def household_content(*, offline: bool = False) -> dict:
 
 
 def payload(selected: str) -> dict:
-    from server import source_audio
     from server.qwen_recognition import status
 
     original, _, _ = original_content()
@@ -266,11 +294,15 @@ def audio_response(kind: str, asset_id: str, byte_range: str | None):
     from server.audio_assets import file_audio_response
 
     if kind == "daily-audio" and asset_id.startswith("spelling-"):
-        clip = standard_manifest()["spelling"].get(asset_id.removeprefix("spelling-"))
+        key = asset_id.removeprefix("spelling-")
+        if key not in standard_manifest()["spelling"]:
+            raise HTTPException(404, detail={"code": "AUDIO_NOT_FOUND"})
     elif kind == "audio" and asset_id.startswith(ORIGINAL_PREFIX):
-        clip = standard_manifest()["clips"].get(asset_id.removeprefix(ORIGINAL_PREFIX))
+        key = asset_id.removeprefix(ORIGINAL_PREFIX)
+        if key not in standard_manifest()["clips"]:
+            raise HTTPException(404, detail={"code": "AUDIO_NOT_FOUND"})
     elif kind == "daily-audio" and asset_id in original_content()[1]:
-        clip = standard_manifest()["clips"].get(original_content()[1][asset_id])
+        key = original_content()[1][asset_id]
     elif kind == "voice" and asset_id.startswith((ORIGINAL_PREFIX, "lesson-original-")):
         entry = original_voice_assets().get(asset_id)
         if not entry:
@@ -279,10 +311,10 @@ def audio_response(kind: str, asset_id: str, byte_range: str | None):
         return file_audio_response(path, media_type(path), digest, byte_range)
     else:
         return None
-    if not clip:
-        raise HTTPException(404, detail={"code": "AUDIO_NOT_FOUND"})
-    path = STANDARD_AUDIO / clip["file"]
-    return file_audio_response(path, media_type(path), clip["sha256"], byte_range)
+    path, digest = standard_recording(key)
+    response = file_audio_response(path, media_type(path), digest, byte_range)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 def media_type(path: Path) -> str:

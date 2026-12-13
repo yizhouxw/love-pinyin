@@ -135,6 +135,7 @@
       "sampleRate": 16000
     }
   },
+  "preferBundledReadings": ["me5"],
   "originalNeutralClips": ["de", "le", "ma", "men", "ne"],
   "letterRecordings": {
     "w": "wu1",

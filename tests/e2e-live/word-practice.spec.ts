@@ -510,7 +510,7 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
   await expect(page.locator('.word-playback')).not.toContainText('正在播放');
   await word.click();
   const [, initialAudio] = await Promise.all([spelling, initial]);
-  expect(initialAudio.headers()['content-type']).toBe('audio/wav');
+  expect(initialAudio.headers()['content-type']).toBe('audio/mpeg');
   await expect(page.locator('.word-playback')).not.toContainText('正在播放', { timeout: 15000 });
   await expect(page.locator('.word-audio-error')).toHaveAttribute('aria-hidden', 'true');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -530,7 +530,7 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
   await page.getByRole('button', { name: '拼读', exact: true }).click();
   await page.getByRole('button', { name: '完成', exact: true }).click();
   await page.getByRole('button', { name: '开始跟读' }).click();
-  await dailyComponent;
+  expect((await dailyComponent).headers()['content-type']).toBe('audio/mpeg');
   await expect(page.locator('.daily-status-strip')).toContainText('轮到你读啦', { timeout: 15000 });
   await expect(page.getByRole('button', { name: '重试示范' })).toHaveCount(0);
 });

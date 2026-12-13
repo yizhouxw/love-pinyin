@@ -84,7 +84,7 @@ EdUHK 香港教育大学普通话语音学习语料（SPEC-018 MATCH-14）：来
 ## SPEC-024 iOS 发行素材
 
 - 新版 14 课整课稿件、天天练拼音及词语练习的拓展朗读为项目自编内容，稿件按 MIT。随包声音由既有固定 Qwen3-TTS 模型本地生成，按 Apache-2.0 登记。逐课稿件/文件摘要和练习合成摘要见 `resources/audio/ios-lessons/manifest.json` 与 `resources/audio/ios-practice/manifest.json`。未新增 npm 或 uv 依赖。整课 MP3 维护时使用本机 FFmpeg 4.4 的 libmp3lame，正式包只含 MP3。
-- 新版课堂、游戏与天天练的标准音采用 [audio-cmn 固定修订](https://github.com/hugolpz/audio-cmn/tree/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/syllabs)中 Chen Wang 王琛的普通话录音。Copyright © 2013 Wang Chen, Lopez Hugo, Vion Nicolas。Hugo Lopez（PLIDAM、INALCO）处理及整理。原文件标记 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。声母从短呼读音裁切，ong 从 kōng 裁切，派生音沿用同一许可。其余录音仅更名。具体变更见随包清单。音源原始文件与派生文件可分别从上游和本项目素材目录取得。词语拼读补充音节和四声韵母同样来自上述录音。带调 ong 分别从四声 kong 中裁切，派生音沿用 CC BY-SA 3.0。随包清单的 spelling 项逐条记录原文件、许可归属、裁切参数及摘要。
+- 新版课堂、游戏与天天练的标准音采用 [audio-cmn 固定修订](https://github.com/hugolpz/audio-cmn/tree/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/syllabs)中 Chen Wang 王琛的普通话录音。Copyright © 2013 Wang Chen, Lopez Hugo, Vion Nicolas。Hugo Lopez（PLIDAM、INALCO）处理及整理。原文件标记 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。DAILY-12K 起声母使用完整呼读录音，ong 从 kōng 裁切，派生音沿用同一许可。其余录音仅更名。具体变更见随包清单。音源原始文件与派生文件可分别从上游和本项目素材目录取得。词语拼读补充音节和四声韵母同样来自上述录音。带调 ong 分别从四声 kong 中裁切，派生音沿用 CC BY-SA 3.0。随包清单的 spelling 项逐条记录原文件、许可归属、裁切参数及摘要。
 - 公开 iOS Archive 装入新版练习及上述音源。词语天天练两版共用课名、词目及其本地合成音频，来源与许可见 SPEC-022。家庭 Xcode 运行版保留旧练习材料及旧练习声音的本地使用，原 13 份整课 MP3 不再装入 iOS。
 
 Qwen3-ASR 0.6B（SPEC-019 SHOP-09）：[Qwen 原始权重](https://huggingface.co/Qwen/Qwen3-ASR-0.6B)与[本项目固定的 MLX 8-bit 转换](https://huggingface.co/mlx-community/Qwen3-ASR-0.6B-8bit/tree/89e96d92ba34aca20b3e29fb10cc284097d1219f)为 Apache-2.0。权重由家长显式下载，摘要在 `content/qwen-asr.json`，不会随安装包、仓库或容器分发。Apple Silicon 运行时复用已有 MLX-Audio 和 MLX 锁。小卖部新增三条人工确认语音沿用 SPEC-011 生成流程及许可。
@@ -102,3 +102,7 @@ Android 使用固定 sherpa-onnx 2.0.1（Apache-2.0）及其内含 ONNX Runtime�
 DAILY-12I 家庭练习的十条补录同样来自上述 audio-cmn 王琛录音，沿用文件内标记的 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。resources/audio/ios-standard 中十条补录 WAV 按此许可提供。爱拼音对原始 MP3 做低频过滤、静音裁切、淡入淡出、音量和采样格式调整，未变调。来源文件与结果摘要见 resources/audio/ios-standard/manifest.json。此前的派生音仅保留历史工具，已退出课程。
 
 DAILY-12J 家庭素材及课堂采用同一份 audio-cmn 录音及其裁切片段。旧音库五条轻声保留原有许可。词语拼读缺少的轻声使用本地 Qwen3-TTS（版本与许可同上）生成含轻声的词，Qwen3-ForcedAligner 初步定位，按词内实际边界切分、淡入淡出及平衡音量。清单内 neutral 为模型输出，与王琛录音独立。
+
+DAILY-12K 的 g、ch、x 和对应一声音节使用 [audio-cmn 同一修订的 hsk 录音](https://github.com/hugolpz/audio-cmn/tree/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk)“歌、吃、稀”。Base Audio Libre De Mots Chinois (Shtooka cmn-caen-tan)，© 2009 Yue Tan，[CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/)，audio-cmn 整理，仅更名。见[音库署名](https://github.com/hugolpz/audio-cmn/blob/f759a0f18f27690742957619e1248ed91e9b3f2c/README.md)与[原始录音集许可记录](https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst)。
+
+DAILY-12L 起，安装家庭音库后两套教材均优先使用本机 PinYinSound 录音，旧库缺音与轻声 me 使用新版。以上 audio-cmn 声母用于公开离线包和未安装家庭音库时的完整示范。家庭音库授权范围不变。

@@ -34,6 +34,10 @@ def catalog() -> dict:
             raise ValueError("Invalid source digest")
         if Path(row["filename"]).name != row["filename"] or "\\" in row["filename"]:
             raise ValueError("Invalid source filename")
+    data["spelling"] = json.loads(CATALOG_PATH.with_name("pinyin-spelling-source.json").read_text())
+    for key, digest in data["spelling"].items():
+        if not re.fullmatch(r"[a-z]+[1-5]", key) or not re.fullmatch(r"[a-f0-9]{64}", digest):
+            raise ValueError("Invalid household spelling recording")
     return data
 
 
@@ -54,6 +58,14 @@ def installed() -> bool:
         return False
 
 
+def clip_path(digest: str) -> Path:
+    root = SOURCE_DIR.resolve()
+    path = (root / "clips" / f"{digest}.mp3").resolve()
+    if root not in path.parents:
+        raise HTTPException(404, detail={"code": "AUDIO_NOT_FOUND"})
+    return path
+
+
 def registered_path(target: dict) -> tuple[Path, str]:
     def unavailable():
         return HTTPException(404, detail={"code": "AUDIO_NOT_FOUND"})
@@ -64,9 +76,8 @@ def registered_path(target: dict) -> tuple[Path, str]:
     if not row or row["targetSignature"] != target_signature(target):
         raise unavailable()
     try:
-        root = SOURCE_DIR.resolve()
-        path = (root / "clips" / f"{row['sha256']}.mp3").resolve(strict=True)
-        if root not in path.parents or not path.is_file():
+        path = clip_path(row["sha256"])
+        if not path.is_file():
             raise unavailable()
     except (OSError, RuntimeError):
         raise unavailable() from None

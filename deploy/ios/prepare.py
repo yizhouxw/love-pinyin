@@ -22,6 +22,7 @@ from server.materials import (
     original_content,
     original_courses,
     original_voice,
+    standard_recording,
 )
 from server.routes import resources
 
@@ -81,6 +82,7 @@ def public_standard_catalog(required: set[str]) -> dict:
             "CC0-1.0",
             "CC-BY-4.0",
             "CC-BY-SA-3.0",
+            "CC-BY-SA-3.0-US",
             "Apache-2.0",
             "MIT",
         } or not all(source.get(field) for field in ("url", "licenseUrl", "attribution")):
@@ -146,6 +148,7 @@ def validate_practice_audio(packs: dict, catalog: dict) -> None:
 def validate_public_materials(web: Path, catalog: dict, lesson_manifest: dict) -> None:
     """Catch leaked family text or source recordings before publishing resources."""
     legacy = {row["sha256"] for row in source_audio.catalog()["assets"]}
+    legacy.update(source_audio.catalog()["spelling"].values())
     legacy.update(
         row["sha256"] for row in daily_reading.load()["assets"] if not row.get("standardKey")
     )
@@ -231,11 +234,37 @@ def prepare(output: Path, trial_aac: bool, public: bool = False) -> None:
             shutil.copyfile(path, clips / name)
         catalog[f"{kind}/{asset_id}"] = {"file": name, "sha256": digest}
 
-    for asset_id, asset in public_standard["clips"].items():
-        add("audio", ORIGINAL_PREFIX + asset_id, STANDARD_AUDIO / asset["file"], asset["sha256"])
-    for syllable, asset in public_standard["spelling"].items():
-        add("daily-audio", f"spelling-{syllable}", STANDARD_AUDIO / asset["file"], asset["sha256"])
-    shutil.copyfile(STANDARD_AUDIO / "manifest.json", output / "StandardAudioSources.json")
+    # Record provenance for the actual files selected for this build.
+    sources = public_standard["sources"].copy()
+    filenames = {}
+    if not public:
+        source = source_audio.catalog()
+        sources["pinyinsound"] = {
+            "url": source["repository"],
+            "revision": source["commit"],
+            "license": source["licenseStatus"],
+        }
+        filenames = {a["id"]: a["filename"] for a in source["assets"]}
+    selected = {"version": 1, "sources": sources}
+    for group, kind, prefix in (
+        ("clips", "audio", ORIGINAL_PREFIX),
+        ("spelling", "daily-audio", "spelling-"),
+    ):
+        selected[group] = {}
+        for key, clip in public_standard[group].items():
+            path, digest = standard_recording(key, public=public)
+            add(kind, prefix + key, path, digest)
+            if path.parent != STANDARD_AUDIO:
+                clip = {
+                    "source": "pinyinsound",
+                    "sourceFile": filenames.get(key, key.removeprefix("final-") + ".mp3"),
+                    "sourceSha256": digest,
+                    "file": path.name,
+                    "sha256": digest,
+                    "changes": "filename only",
+                }
+            selected[group][key] = clip
+    (output / "StandardAudioSources.json").write_text(json.dumps(selected, ensure_ascii=False))
 
     original, aliases, practice_scripts = original_content()
     for asset_id, standard_id in aliases.items():
@@ -252,10 +281,8 @@ def prepare(output: Path, trial_aac: bool, public: bool = False) -> None:
         for asset_id in [*(a["id"] for a in daily["assets"]), *daily.get("derivedAssets", [])]:
             add("daily-audio", asset_id, *daily_reading.registered(asset_id))
         practice_packs["household"] = household_content(offline=True)
-        for target in load_curriculum()["audioRequirements"]:
-            if target["id"] in required_standard:
-                path, digest = source_audio.registered_path(target)
-                add("audio", target["id"], path, digest)
+        for key in required_standard:
+            catalog[f"audio/{key}"] = catalog[f"audio/{ORIGINAL_PREFIX}{key}"]
 
     for course, path, digest in original_courses().values():
         add("voice", course["audioId"], path, digest)

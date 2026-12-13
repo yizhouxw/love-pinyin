@@ -31,6 +31,12 @@ def sync(repo: Path) -> dict:
     )
     if ready:
         try:
+            for digest in catalog.get("spelling", {}).values():
+                if (
+                    hashlib.sha256(source_audio.clip_path(digest).read_bytes()).hexdigest()
+                    != digest
+                ):
+                    ready = False
             daily = daily_reading.load()
             for asset_id in [*[a["id"] for a in daily["assets"]], *daily.get("derivedAssets", [])]:
                 path, digest = daily_reading.registered(asset_id)
