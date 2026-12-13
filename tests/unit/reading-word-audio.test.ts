@@ -1,3 +1,4 @@
+import { onsetCleanup } from '../../src/platform/audio/pinyin-onset';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   combineReadingAudio,
@@ -127,7 +128,7 @@ describe('DAILY-14 / WORD-12 spelling composition', () => {
   it('trims noisy padding, fades cuts, and keeps separate pauses within and between syllables', async () => {
     const noisy = new Float32Array(1000).fill(0.003);
     noisy[40] = 0.012; // A single noisy sample is below the window threshold.
-    noisy.fill(0.25, 300, 700);
+    noisy.fill(0.125, 300, 700);
     noisy[280] = 0.01; // Keep quiet articulation close to the detected onset.
     const result = joinReadingSamples(
       Array.from({ length: 3 }, () => recording([noisy])),
@@ -143,11 +144,50 @@ describe('DAILY-14 / WORD-12 spelling composition', () => {
     const samples = new Int16Array(await result.blob.slice(44).arrayBuffer());
     expect(samples[0]).toBe(0);
     expect(samples[10]).toBe(328);
-    expect([...samples.slice(30, 430)].every((value) => value === 8192)).toBe(true);
+    expect([...samples.slice(30, 430)].every((value) => value === 4096)).toBe(true);
     expect(samples[459]).toBe(0);
     expect([...samples.slice(460, 520)].every((value) => value === 0)).toBe(true);
     expect(samples[520]).toBe(0);
     expect(readingSegmentAt(result.segments, 1.1)).toBe(-1);
+  });
+
+  it('balances parts, syllable and whole word despite unequal padding, preserving the soft tail', async () => {
+    const clips = [0.25, 0.16, 0.04, 0.025].map((level, index) => {
+      const start = index * 100;
+      const speech = new Float32Array(start + 600);
+      speech.fill(level, start, start + 300);
+      speech.fill(level / 2, start + 300, start + 400);
+      return recording([speech]);
+    });
+    const { blob, segments } = joinReadingSamples(clips, { spellingPauses: [0.12, 0.12, 0.28] });
+    const pcm = new Int16Array(await blob.slice(44).arrayBuffer());
+    const levels = segments.map(({ startSeconds }) => pcm[Math.round(startSeconds * 1000) + 100]!);
+    expect(Math.max(...levels) - Math.min(...levels)).toBeLessThanOrEqual(1);
+    expect(levels[0]).toBeLessThan(8192);
+    expect(levels[3]).toBeGreaterThan(819);
+    const tail = pcm[Math.round(segments[3]!.startSeconds * 1000) + 380]!;
+    expect(Math.abs(tail * 2 - levels[3]!)).toBeLessThanOrEqual(1);
+  });
+
+  it('limits boost and stereo peaks without raising noise-only clips', async () => {
+    const speech = new Float32Array(400).fill(0.02);
+    speech[100] = -0.8;
+    const { blob, segments } = joinReadingSamples(
+      [
+        recording([speech, speech.map((x) => -x / 2)]),
+        recording([new Float32Array(400).fill(0.006)]),
+        recording([new Float32Array(400).fill(0.003)]),
+        recording([new Float32Array(400)]),
+      ],
+      { spellingPauses: [0.12, 0.12, 0.28] },
+    );
+    const pcm = new Int16Array(await blob.slice(44).arrayBuffer());
+    const at = (index: number) => (Math.round(segments[index]!.startSeconds * 1000) + 100) * 2;
+    expect(pcm[at(0)]).toBe(Math.round(-0.94 * 32768));
+    expect(pcm[at(0) + 1]).toBe(Math.round(0.47 * 32767));
+    expect(pcm[at(1)]).toBe(Math.round(0.006 * 6 * 32767));
+    expect(pcm[at(2)]).toBe(Math.round(0.003 * 32767));
+    expect(pcm[at(3)]).toBe(0);
   });
 
   it('smooths hard clip edges even without removable padding', async () => {
@@ -199,4 +239,54 @@ describe('DAILY-11 character pauses', () => {
         'AUDIO_TIMELINE_INVALID',
       );
   });
+});
+
+describe('DAILY-14B pinyin onsets', () => {
+  it('identifies the same problem sound across classroom, direct and spelling IDs', () => {
+    expect(onsetCleanup({ kind: 'audio', id: 'audio-initial-p' })).toBe('attack');
+    for (const id of ['daily-po1', 'daily-po2', 'spelling-po2', 'spelling-po5', 'audio-initial-p'])
+      expect(onsetCleanup({ kind: 'daily-audio', id })).toBe('attack');
+    expect(onsetCleanup({ kind: 'daily-audio', id: 'spelling-final-o2' })).toBe('rumble');
+    expect(onsetCleanup({ kind: 'voice', id: 'daily-po2' })).toBeUndefined();
+    expect(onsetCleanup({ kind: 'daily-audio', id: 'daily-a1' })).toBeUndefined();
+  });
+
+  it.each([0, 3200])(
+    'suppresses a burst and rumble but retains aspiration and vowel after %i padding frames',
+    async (padding) => {
+      const rate = 24000;
+      const input = new Float32Array(padding + rate / 2);
+      const tone = (hz: number, i: number) => Math.sin((2 * Math.PI * hz * i) / rate);
+      input[padding] = 0.12;
+      for (let i = 1; i < rate / 2; i++)
+        input[padding + i] =
+          i < 3600 ? 0.06 * tone(40, i) + 0.014 * tone(2400, i) : 0.25 * tone(300, i);
+      vi.stubGlobal(
+        'OfflineAudioContext',
+        class {
+          async decodeAudioData() {
+            return recording([input.slice()], rate);
+          }
+        },
+      );
+      const { blob } = await combineReadingAudio(
+        [new Blob()],
+        new AbortController().signal,
+        undefined,
+        ['attack'],
+      );
+      const pcm = new Int16Array(await blob.slice(44).arrayBuffer());
+      expect(pcm.length).toBe(input.length);
+      expect(Math.abs(pcm[padding]!) / 32768).toBeLessThan(0.02);
+      const amplitude = (hz: number, start: number) => {
+        let total = 0;
+        for (let i = start; i < start + 1200; i++)
+          total += (pcm[padding + i]! / 32768) * tone(hz, i);
+        return total / 600;
+      };
+      expect(Math.abs(amplitude(40, 1800))).toBeLessThan(0.002);
+      expect(amplitude(2400, 1800)).toBeCloseTo(0.014, 3);
+      expect(amplitude(300, 6000)).toBeCloseTo(0.25, 2);
+    },
+  );
 });

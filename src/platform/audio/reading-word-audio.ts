@@ -1,3 +1,4 @@
+import { cleanPinyinOnset, type OnsetCleanup } from './pinyin-onset';
 import playback from '../../../content/playback.json';
 
 export type ReadingSegment = { startSeconds: number; endSeconds: number };
@@ -14,47 +15,67 @@ export async function combineReadingAudio(
   sources: Blob[],
   signal: AbortSignal,
   spellingPauses?: readonly number[],
+  cleanup: readonly OnsetCleanup[] = [],
 ): Promise<CombinedReadingAudio> {
   if (signal.aborted) throw cancelled();
   try {
     const decoder = new OfflineAudioContext(1, 1, 24000);
     const decoded: AudioBuffer[] = [];
-    for (const source of sources) {
+    for (const [index, source] of sources.entries()) {
       const bytes = await source.arrayBuffer();
       if (signal.aborted) throw cancelled();
-      decoded.push(await decoder.decodeAudioData(bytes));
+      const buffer = await decoder.decodeAudioData(bytes);
       if (signal.aborted) throw cancelled();
+      const mode = cleanup[index];
+      if (mode) cleanPinyinOnset(buffer, mode);
+      decoded.push(buffer);
     }
-    return joinReadingSamples(decoded, { spellingPauses });
+    return joinReadingSamples(decoded, {
+      spellingPauses,
+      preserveEdges: !spellingPauses && sources.length === 1,
+    });
   } catch (error) {
     if (signal.aborted) throw cancelled();
     throw new Error('AUDIO_DECODE_FAILED', { cause: error });
   }
 }
 
-/** Ignore low-energy padding without treating a single loud sample as a speech boundary. */
-function spellingEdges(channels: Float32Array[], length: number, sampleRate: number) {
-  const { edgeWindowSeconds, edgeRmsThreshold } = playback.reading.spelling;
+/** Use the same active windows for trimming and level matching. Keep one gain per clip. */
+function analyzeSpellingClip(channels: Float32Array[], length: number, sampleRate: number) {
+  const { edgeWindowSeconds, edgeRmsThreshold, targetRms, maxGain, peakLimit } =
+    playback.reading.spelling;
   const window = Math.max(1, Math.round(edgeWindowSeconds * sampleRate));
-  const windows = Math.ceil(length / window);
-  const audible = (index: number) => {
-    const start = index * window;
+  let first = length;
+  let last = -1;
+  let peak = 0;
+  let energy = 0;
+  let frames = 0;
+  for (let start = 0; start < length; start += window) {
     const end = Math.min(start + window, length);
-    const threshold = edgeRmsThreshold ** 2 * (end - start);
-    return channels.some((channel) => {
-      let energy = 0;
-      for (let i = start; i < end; i++) energy += channel[i]! ** 2;
-      return energy >= threshold;
-    });
-  };
-  let first = 0;
-  let last = windows - 1;
-  while (first < windows && !audible(first)) first++;
-  while (last > first && !audible(last)) last--;
-  return { first: first * window, last: Math.min(length, (last + 1) * window) - 1 };
+    // A silent channel or opposite polarity must not inflate the gain.
+    let loudest = 0;
+    for (const channel of channels) {
+      let sum = 0;
+      for (let i = start; i < end; i++) {
+        const sample = channel[i]!;
+        peak = Math.max(peak, Math.abs(sample));
+        sum += sample * sample;
+      }
+      loudest = Math.max(loudest, sum);
+    }
+    if (loudest < edgeRmsThreshold ** 2 * (end - start)) continue;
+    first = Math.min(first, start);
+    last = end - 1;
+    energy += loudest;
+    frames += end - start;
+  }
+  const gain = frames
+    ? Math.min(targetRms / Math.sqrt(energy / frames), maxGain, peakLimit / peak)
+    : 1;
+  return { first, last, gain };
 }
 
-/** Preserve speech samples and guarded edges, replacing surplus edge silence with a short join. */
+/** Keep guarded edges and replace surplus edge silence with a short join. */
 export function joinReadingSamples(
   sources: DecodedAudio[],
   options: {
@@ -82,11 +103,12 @@ export function joinReadingSamples(
       source.getChannelData(index),
     );
     if (options.preserveEdges)
-      return { channels, start: 0, end: source.length, leading: 0, trailing: 0 };
+      return { channels, start: 0, end: source.length, leading: 0, trailing: 0, gain: 1 };
     let first = 0;
     let last = source.length - 1;
+    let gain = 1;
     if (spellingPauses) {
-      ({ first, last } = spellingEdges(channels, source.length, sampleRate));
+      ({ first, last, gain } = analyzeSpellingClip(channels, source.length, sampleRate));
     } else {
       // Inspect every channel so a quiet channel cannot hide another channel's speech edge.
       const audible = (index: number) =>
@@ -95,10 +117,11 @@ export function joinReadingSamples(
       while (last >= first && !audible(last)) last--;
     }
     // Never turn an unexpectedly quiet file into an empty or shortened sound.
-    if (first > last) return { channels, start: 0, end: source.length, leading: 0, trailing: 0 };
+    if (first > last)
+      return { channels, start: 0, end: source.length, leading: 0, trailing: 0, gain: 1 };
     const start = Math.max(0, first - guard);
     const end = Math.min(source.length, last + guard + 1);
-    return { channels, start, end, leading: first - start, trailing: end - last - 1 };
+    return { channels, start, end, leading: first - start, trailing: end - last - 1, gain };
   });
   const joins = clips.map((clip, index) => {
     const next = clips[index + 1];
@@ -135,6 +158,7 @@ export function joinReadingSamples(
   let frame = 0;
   for (const [index, clip] of clips.entries()) {
     const startSeconds = frame / sampleRate;
+    const level = clips.length > 1 ? clip.gain : 1;
     const fadeFrames = Math.min(fade, Math.floor((clip.end - clip.start) / 2));
     for (let sourceFrame = clip.start; sourceFrame < clip.end; sourceFrame++, frame++) {
       const gain = fadeFrames
@@ -146,7 +170,7 @@ export function joinReadingSamples(
         : 1;
       for (let channel = 0; channel < channels; channel++) {
         const source = clip.channels[channel] ?? clip.channels[0]!;
-        const sample = Math.max(-1, Math.min(1, source[sourceFrame]! * gain));
+        const sample = Math.max(-1, Math.min(1, source[sourceFrame]! * level * gain));
         view.setInt16(
           44 + frame * bytesPerFrame + channel * 2,
           Math.round(sample * (sample < 0 ? 32768 : 32767)),

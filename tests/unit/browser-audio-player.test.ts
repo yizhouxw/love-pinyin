@@ -95,7 +95,7 @@ describe('BrowserAudioPlayer', () => {
     const firstStopped = expect(first).rejects.toMatchObject({ name: 'AbortError' });
     const firstAudio = FakeAudio.instances[0]!;
     const firstSource = firstAudio.src;
-    const second = player.play('audio-final-o');
+    const second = player.play('audio-final-e');
     const secondAudio = FakeAudio.instances[0]!;
 
     expect(new URL(firstSource, 'https://family.local').origin).toBe('https://family.local');
@@ -103,7 +103,7 @@ describe('BrowserAudioPlayer', () => {
     await firstStopped;
     expect(secondAudio).toBe(firstAudio);
     expect(FakeAudio.instances).toHaveLength(1);
-    expect(secondAudio.src).toBe('/api/v1/audio/audio-final-o');
+    expect(secondAudio.src).toBe('/api/v1/audio/audio-final-e');
     expect(secondAudio.paused).toBe(false);
 
     secondAudio.dispatchEvent(new Event('ended'));

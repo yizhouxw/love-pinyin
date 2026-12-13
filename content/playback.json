@@ -32,7 +32,52 @@
       "edgeWindowSeconds": 0.01,
       "edgeRmsThreshold": 0.005,
       "edgeGuardSeconds": 0.03,
-      "edgeFadeSeconds": 0.008
+      "edgeFadeSeconds": 0.008,
+      "targetRms": 0.125,
+      "maxGain": 6,
+      "peakLimit": 0.94
+    },
+    "onsetCleanup": {
+      "highPassHz": 105,
+      "attackSeconds": 0.04,
+      "attackThreshold": 0.018,
+      "softenAttack": ["audio-initial-p", "p", "po1", "po2", "po5", "ke2", "tong3", "gu5"],
+      "rumble": [
+        "audio-final-o",
+        "audio-tone-o1",
+        "audio-tone-o2",
+        "audio-tone-o3",
+        "o1",
+        "o2",
+        "o3",
+        "final-o1",
+        "final-o2",
+        "final-o3",
+        "mo4",
+        "huo3",
+        "ke3",
+        "final-iu3",
+        "iu3",
+        "bo2",
+        "te4",
+        "audio-initial-b",
+        "b",
+        "bo1",
+        "audio-initial-x",
+        "audio-syllable-xi1",
+        "x",
+        "xi1",
+        "audio-initial-s",
+        "audio-whole-syllable-si",
+        "audio-syllable-si1",
+        "s",
+        "si1",
+        "audio-rt-01-e2",
+        "e2",
+        "final-e2",
+        "pa5",
+        "si2"
+      ]
     }
   }
 }

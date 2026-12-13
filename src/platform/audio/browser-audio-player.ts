@@ -2,6 +2,7 @@ import type { AudioPlayer } from '../../domain/contracts';
 import type { SpellingClip } from '../../domain/pinyin-spelling';
 import { isNativeApp } from '../ios-app';
 import { learningAssetUrl } from '../guest';
+import { onsetCleanup } from './pinyin-onset';
 import { ReadingAudioPool } from './reading-audio-pool';
 import {
   combineReadingAudio,
@@ -75,13 +76,7 @@ export class BrowserAudioPlayer implements AudioPlayer {
     if (typeof document !== 'undefined' && document.hidden) return Promise.reject(aborted());
     if (!clips.length || clips.some(({ id }) => !id.trim()))
       return Promise.reject(new Error('AUDIO_ID_INVALID'));
-    return this.playBufferedReading(
-      clips.map(({ kind, id }) => learningAssetUrl(kind, id)),
-      signal,
-      observer,
-      undefined,
-      spellingPauses,
-    );
+    return this.playBufferedReading(clips, signal, observer, undefined, spellingPauses);
   }
 
   /** Private narration and family course recordings share the same playback lifetime. */
@@ -99,12 +94,7 @@ export class BrowserAudioPlayer implements AudioPlayer {
     this.stop();
     if (!audioId.trim() || !timings.length)
       return Promise.reject(new Error('AUDIO_TIMELINE_INVALID'));
-    return this.playBufferedReading(
-      [learningAssetUrl('voice', audioId)],
-      signal,
-      observer,
-      timings,
-    );
+    return this.playBufferedReading([{ kind: 'voice', id: audioId }], signal, observer, timings);
   }
 
   /** Recording owns the same audio lifetime: any new playback first cancels the input. */
@@ -163,14 +153,15 @@ export class BrowserAudioPlayer implements AudioPlayer {
     this.stop();
     if (typeof document !== 'undefined' && document.hidden) return Promise.reject(aborted());
     if (!audioId.trim()) return Promise.reject(new Error('AUDIO_ID_INVALID'));
-    const source = learningAssetUrl(kind, audioId);
+    const clip = { kind, id: audioId };
     if (
       isNativeApp() ||
       kind === 'daily-audio' ||
+      onsetCleanup(clip) ||
       (kind === 'voice' && audioId.startsWith('daily-'))
     )
-      return this.playBufferedReading([source], signal, observer);
-    return this.playMedia(source, signal, observer);
+      return this.playBufferedReading([clip], signal, observer);
+    return this.playMedia(learningAssetUrl(kind, audioId), signal, observer);
   }
 
   playClip(
@@ -258,12 +249,14 @@ export class BrowserAudioPlayer implements AudioPlayer {
   }
 
   private playBufferedReading(
-    sources: string[],
+    clips: SpellingClip[],
     signal?: AbortSignal,
     observer?: PlaybackObserver,
     characterTimings?: { start: number; end: number }[],
     spellingPauses?: readonly number[],
   ): Promise<void> {
+    const sources = clips.map(({ kind, id }) => learningAssetUrl(kind, id));
+    const cleanup = clips.map(onsetCleanup);
     const audio = (this.readingMedia ??= new Audio(''));
     audio.preload = 'auto';
     return new Promise((resolve, reject) => {
@@ -368,8 +361,9 @@ export class BrowserAudioPlayer implements AudioPlayer {
         );
         if (characterTimings)
           return spaceReadingCharacters(blobs[0]!, characterTimings, controller.signal);
-        if (sources.length === 1 && !spellingPauses) return { blob: blobs[0]!, segments: [] };
-        return combineReadingAudio(blobs, controller.signal, spellingPauses);
+        if (sources.length === 1 && !spellingPauses && !cleanup[0])
+          return { blob: blobs[0]!, segments: [] };
+        return combineReadingAudio(blobs, controller.signal, spellingPauses, cleanup);
       };
       void Promise.all([activation, prepare()])
         .then(([, prepared]) => {
