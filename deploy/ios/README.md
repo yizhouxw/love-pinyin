@@ -1,6 +1,6 @@
 # 爱拼音 iPhone / iPad
 
-本工程对应 [SPEC-023](../../docs/specs/SPEC-023-ios-app.md)。可离线使用课堂练习、天天练拼音、词语天天练和四款拼音游戏。答题、进度和游戏时长存放在当前设备。到期复习和跨端备份分别由 GitHub Issue [#36](https://github.com/yizhouxw/love-pinyin/issues/36) 和 [#37](https://github.com/yizhouxw/love-pinyin/issues/37) 跟踪。
+本工程对应 [SPEC-023](../../docs/specs/SPEC-023-ios-app.md)。爱拼音可离线学习拼音、词语与课文，拼音游戏提供四款游戏和小卖部。答题、进度和游戏时长存放在当前设备。到期复习和跨端备份分别由 GitHub Issue [#36](https://github.com/yizhouxw/love-pinyin/issues/36) 和 [#37](https://github.com/yizhouxw/love-pinyin/issues/37) 跟踪。
 
 在 iOS 或 iPadOS 17 及以上，可在「家长管理 → 本地语音识别模型」主动下载 Qwen3-ASR 0.6B MLX 8-bit 权重，约 1.01 GB。下载及校验完成后，天天练拼音和小卖部在设备内录音和识别，独立于家庭 Mac。安装包只带下载清单，缺少模型时可人工确认。
 
@@ -80,8 +80,18 @@ xcodebuild -project deploy/ios/LovePinyin.xcodeproj -scheme LovePinyin \
 ```sh
 xcodebuild -project deploy/ios/LovePinyin.xcodeproj -scheme LovePinyin \
   -destination 'generic/platform=iOS' -derivedDataPath build/ios/PlayXcode \
-  PRODUCT_BUNDLE_IDENTIFIER=app.lovepinyin.ios.play INFOPLIST_KEY_CFBundleDisplayName=拼音游戏 \
+  PRODUCT_BUNDLE_IDENTIFIER=app.lovepinyin.ios.play -configuration Debug \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
 游戏和小卖部的 UI 测试直接启动独立包 app.lovepinyin.ios.play。运行这组测试前需在测试设备安装已签名的 Debug 游戏版，测试使用独立的临时档案。
+
+应用 ID 同时决定启动页、桌面名称和主图标。爱拼音默认使用 AppIcon（bā），游戏使用 PlayAppIcon（手柄和三声），两者都支持 iPhone 和 iPad。在仓库根目录运行 `swift deploy/ios/build-play-icon.swift` 可从 `public/play.svg` 重新生成不含透明通道的 1024 像素方形图标。编译后检查应用包内 Info.plist 的 CFBundleIcons 和 CFBundleIcons~ipad，两个主图标名称都应与当前应用一致。
+
+请为两个应用保留各自的构建目录，避免增量编译残留另一版的 PNG。按以上步骤生成两份 Debug 包后，可从仓库根目录运行以下命令检查实际图标。
+
+```sh
+uv run --locked python scripts/check_app_icons.py ios \
+  build/ios/Xcode/Build/Products/Debug-iphoneos/LovePinyin.app \
+  build/ios/PlayXcode/Build/Products/Debug-iphoneos/LovePinyin.app
+```

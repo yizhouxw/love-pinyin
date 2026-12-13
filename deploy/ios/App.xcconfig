@@ -9,7 +9,7 @@ CODE_SIGN_STYLE = Automatic
 ENABLE_USER_SCRIPT_SANDBOXING = NO
 ALWAYS_SEARCH_USER_PATHS = NO
 GENERATE_INFOPLIST_FILE = YES
-INFOPLIST_KEY_CFBundleDisplayName = 爱拼音
+INFOPLIST_KEY_CFBundleDisplayName = $(LP_NAME_$(PRODUCT_BUNDLE_IDENTIFIER:identifier):default=爱拼音)
 INFOPLIST_KEY_UILaunchScreen_Generation = YES
 INFOPLIST_FILE = Info.plist
 INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -19,4 +19,7 @@ CURRENT_PROJECT_VERSION = 10
 OTHER_LDFLAGS = $(inherited) -lsqlite3
 #include? "Signing.local"
 
-ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon
+// Match the entry document selected by OfflineAssets for the same bundle ID.
+LP_NAME_app_lovepinyin_ios_play = 拼音游戏
+LP_ICON_app_lovepinyin_ios_play = PlayAppIcon
+ASSETCATALOG_COMPILER_APPICON_NAME = $(LP_ICON_$(PRODUCT_BUNDLE_IDENTIFIER:identifier):default=AppIcon)

@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="192" android:viewportHeight="192">
+    <group android:translateX="32" android:translateY="32">
+        <!-- The launcher tints the alpha mask. Cut out the D-pad and both buttons. -->
+        <path android:fillColor="#000000" android:fillType="evenOdd"
+            android:pathData="M18,82 Q23,39 38,39 H90 Q105,39 110,82 Q114,114 86,89 L78,81 H50 L42,89 Q14,114 18,82 Z
+                M38.5,51 A3.5,3.5 0,0 1,45.5 51 V57.5 H52 A3.5,3.5 0,0 1,52 64.5 H45.5 V71
+                A3.5,3.5 0,0 1,38.5 71 V64.5 H32 A3.5,3.5 0,0 1,32 57.5 H38.5 Z
+                M74,66 A6,6 0,1 0,86 66 A6,6 0,1 0,74 66 Z
+                M88,54 A6,6 0,1 0,100 54 A6,6 0,1 0,88 54 Z" />
+        <path android:strokeColor="#000000" android:strokeWidth="6"
+            android:strokeLineCap="round" android:pathData="M53,21 L64,30 L75,21" />
+    </group>
+</vector>

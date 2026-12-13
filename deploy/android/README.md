@@ -38,3 +38,13 @@ Android 10/API29 以上 arm64、至少4 GB内存的设备可在「家长管理 �
 ### 独立拼音游戏
 
 重新执行上方 prepare 后，运行 `./deploy/android/build.sh --offline assemblePlay lintPlay` 生成学习版和 `deploy/android/app/build/outputs/apk/play/app-play.apk`。游戏包使用 `org.lovepinyin.android.play`，独立保存选课、额度和练习记录。两个包均为本机调试签名。
+
+两个包复用自适应图标的图层定义。`src/play/res` 在构建游戏版时替换背景、手柄前景和 Android 13 起的单色图层。常规和圆形入口都采用该版本的图标。学习版沿用 `src/main/res` 中的 bā 图案。
+
+在仓库根目录运行以下命令，检查两个 APK 的自适应图标和单色图层是否分别打包。
+
+```sh
+uv run --locked python scripts/check_app_icons.py android \
+  deploy/android/app/build/outputs/apk/debug/app-debug.apk \
+  deploy/android/app/build/outputs/apk/play/app-play.apk
+```

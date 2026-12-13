@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="192" android:viewportHeight="192">
+    <!-- Center the 128-unit public/play.svg artwork in the launcher's 72dp viewport. -->
+    <group android:translateX="32" android:translateY="32">
+        <path android:fillColor="#ffdd86"
+            android:pathData="M18,82 Q23,39 38,39 H90 Q105,39 110,82 Q114,114 86,89 L78,81 H50 L42,89 Q14,114 18,82 Z" />
+        <path android:strokeColor="@color/launcher_background" android:strokeWidth="7"
+            android:strokeLineCap="round" android:pathData="M42,51 V71 M32,61 H52" />
+        <path android:fillColor="#e16138"
+            android:pathData="M74,66 A6,6 0,1 0,86 66 A6,6 0,1 0,74 66 Z" />
+        <path android:fillColor="@color/launcher_background"
+            android:pathData="M88,54 A6,6 0,1 0,100 54 A6,6 0,1 0,88 54 Z" />
+        <path android:strokeColor="#ffdd86" android:strokeWidth="6"
+            android:strokeLineCap="round" android:pathData="M53,21 L64,30 L75,21" />
+    </group>
+</vector>
