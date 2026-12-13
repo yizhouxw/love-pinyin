@@ -4,12 +4,11 @@ import copy
 import hashlib
 import json
 import math
-import random
 
 import pytest
 from fastapi import HTTPException
 
-from scripts.build_first_tones import level_tone, pitch_period
+from scripts.build_first_tones import level_tone, pitch_period, recorded_final
 from scripts.daily_reading_rules import unique_items
 from scripts.validate_daily_reading import validate_normalization
 from server import daily_pronunciation, daily_reading, source_audio
@@ -161,25 +160,25 @@ def test_psola_levels_periods_without_changing_duration_or_unvoiced_edges():
     assert leveled[:1500] == samples[:1500]
     assert leveled[-1500:] == samples[-1500:]
     assert stats["voicedSeconds"] > 0.3
-    for steady in [False, True]:
-        leveled, _ = level_tone(samples, rate, 300, smooth_nucleus=steady)
-        for center in [3000, 4500, 6000, 7500]:
-            period = pitch_period(leveled[center - 320 : center + 320], rate)
-            assert period is not None
-            assert rate / period == pytest.approx(300, abs=12)
+    for center in [3000, 4500, 6000, 7500]:
+        period = pitch_period(leveled[center - 320 : center + 320], rate)
+        assert period is not None
+        assert rate / period == pytest.approx(300, abs=12)
     with pytest.raises(ValueError, match="periodic speech"):
         level_tone([0.0] * 4000, rate, 300)
 
 
-def test_smooth_nucleus_tracks_fading_vowel_and_preserves_consonant():
-    rate = 16000
-    noise = random.Random(7)
-    onset = [noise.uniform(-0.015, 0.015) for _ in range(1200)]
-    vowel = [(0.4 - 0.35 * i / 8000) * math.sin(2 * math.pi * 190 * i / rate) for i in range(8000)]
-    samples = onset + vowel + [0.0] * 1000
-    output, _ = level_tone(samples, rate, 300, smooth_nucleus=True)
-    assert output[:900] == onset[:900]
-    for start in [2000, 4000, 7000]:
-        energy = sum(x * x for x in output[start : start + 400])
-        reference = sum(x * x for x in samples[start : start + 400])
-        assert energy == pytest.approx(reference, rel=0.12)
+@pytest.mark.parametrize("name", ["ze", "ce", "se"])
+def test_recorded_final_keeps_real_vowel_variation_and_ignores_decoder_padding(name):
+    recipe = daily_pronunciation.policy()["derivedFirstTones"][f"daily-{name}1"]
+    assert recipe["method"] == "recorded-final-v1"
+    assert recipe["finalId"] == "daily-e1"
+    consonant = [0.01, -0.01] * 1600 + [0.12] * 320
+    vowel = [0.0] * 800 + [0.2 * math.sin(i * 0.13 + i**2 * 1e-6) for i in range(6400)]
+    expected = recorded_final(consonant, vowel, recipe)
+    padded = recorded_final([0.0] * 192 + consonant, [0.0] * 384 + vowel, recipe)
+    assert padded[192:] == expected
+    assert expected[:2000] == [v * recipe["onsetGain"] for v in consonant[:2000]]
+    assert expected[-6000:] == [v * recipe["finalGain"] for v in vowel[-6000:]]
+    with pytest.raises(ValueError, match="Missing vowel"):
+        recorded_final(consonant, [0.0] * 8000, recipe)

@@ -77,26 +77,38 @@
     "daily-ze1": {
       "sourceId": "daily-ze2",
       "sourceSha256": "4d1f9980fd170c1f085dc88e3d07ea8c0debda3cde3c52ffb573db0918246e07",
-      "method": "td-psola-v1",
-      "targetHz": 300,
+      "method": "recorded-final-v1",
       "sampleRate": 16000,
-      "smoothNucleus": true
+      "finalId": "daily-e1",
+      "finalSha256": "491d969ac086b39699f5d83301aa7f95442b52aefe0b1a513b09849976e5c531",
+      "onsetEndOffsetMs": 7,
+      "onsetGain": 1.7,
+      "finalGain": 0.7,
+      "overlapMs": 12
     },
     "daily-ce1": {
       "sourceId": "daily-ce4",
       "sourceSha256": "ecae80443f5eb03c8bd2642e1427b77824904c6422e30d5c14193909a5c30b60",
-      "method": "td-psola-v1",
-      "targetHz": 300,
+      "method": "recorded-final-v1",
       "sampleRate": 16000,
-      "smoothNucleus": true
+      "finalId": "daily-e1",
+      "finalSha256": "491d969ac086b39699f5d83301aa7f95442b52aefe0b1a513b09849976e5c531",
+      "onsetEndOffsetMs": -3,
+      "onsetGain": 2.2,
+      "finalGain": 0.7,
+      "overlapMs": 12
     },
     "daily-se1": {
       "sourceId": "daily-se4",
       "sourceSha256": "96d965bb9c0da7ec993777a2d23a26e8800cf330b36dd3a32732540c56809ec4",
-      "method": "td-psola-v1",
-      "targetHz": 300,
+      "method": "recorded-final-v1",
       "sampleRate": 16000,
-      "smoothNucleus": true
+      "finalId": "daily-e1",
+      "finalSha256": "491d969ac086b39699f5d83301aa7f95442b52aefe0b1a513b09849976e5c531",
+      "onsetEndOffsetMs": 8,
+      "onsetGain": 2.2,
+      "finalGain": 0.7,
+      "overlapMs": 12
     },
     "daily-re1": {
       "sourceId": "daily-re3",

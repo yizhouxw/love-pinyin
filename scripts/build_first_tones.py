@@ -1,6 +1,6 @@
-"""Explicit local TD-PSOLA derivation; recordings remain private with their original licence.
+"""Explicit local first-tone derivation; recordings remain private with their original licence.
 
-Only voiced periods are rearranged. Consonants, silence and duration are retained.
+Use recorded finals or pitch-synchronous overlap-add on the pinned source clips.
 No model, TTS, network, or runtime audio processing is involved.
 """
 
@@ -37,45 +37,33 @@ def pitch_period(frame: list[float], rate: int) -> float | None:
     return None
 
 
-def smooth_vowel(samples, marks, rate, target, output):
-    """Average phase-aligned central periods and preserve the local RMS envelope."""
-    period = round(rate / target)
-    central = len(marks) // 2
-    cycles = []
-    for index in range(max(0, central - 2), min(central + 3, len(marks) - 1)):
-        left, right = marks[index : index + 2]
-        cycle = []
-        for phase in range(period):
-            position = left + phase * (right - left) / period
-            offset = int(position)
-            fraction = position - offset
-            cycle.append(samples[offset] * (1 - fraction) + samples[offset + 1] * fraction)
-        cycles.append(cycle)
-    grain = [sum(values) / len(cycles) for values in zip(*cycles, strict=True)]
-    mean = sum(grain) / period
-    grain = [value - mean for value in grain]
-    rms = math.sqrt(sum(value * value for value in grain) / period)
-    if rms < 1e-6:
-        raise ValueError("Cannot derive a stable vowel from silent periods")
-    start, end = marks[0], marks[-1]
-    half = rate // 100
-    energies = [0.0]
-    for value in samples:
-        energies.append(energies[-1] + value * value)
-    for i in range(start, end):
-        left, right = max(0, i - half), min(len(samples), i + half)
-        gain = math.sqrt((energies[right] - energies[left]) / (right - left)) / rms
-        phase = ((i - start) * target / rate % 1) * period
-        a = int(phase)
-        fraction = phase - a
-        value = grain[a] * (1 - fraction) + grain[(a + 1) % period] * fraction
-        blend = min(1, (i - start) / half, (end - i) / half)
-        output[i] = (1 - blend) * samples[i] + blend * gain * value
+def vowel_anchor(samples: list[float], rate: int) -> int:
+    """Find the first strong 4 ms window independently of MP3 decoder padding."""
+    step = rate // 1000
+    width = 4 * step
+    for i in range(0, len(samples) - width + 1, step):
+        if sum(x * x for x in samples[i : i + width]) >= width * 0.05**2:
+            return i
+    raise ValueError("Missing vowel onset")
 
 
-def level_tone(
-    samples: list[float], rate: int, target: float, *, smooth_nucleus: bool = False
-) -> tuple[list[float], dict]:
+def recorded_final(onset: list[float], final: list[float], recipe: dict) -> list[float]:
+    rate = recipe["sampleRate"]
+    step = rate // 1000
+    stop = vowel_anchor(onset, rate) + recipe["onsetEndOffsetMs"] * step
+    start = vowel_anchor(final, rate) - 8 * step
+    width = recipe["overlapMs"] * step
+    if not 1 < width < stop <= len(onset) or not 0 <= start < len(final) - width:
+        raise ValueError("Invalid recorded final boundaries")
+    prefix = [x * recipe["onsetGain"] for x in onset[:stop]]
+    vowel = [x * recipe["finalGain"] for x in final[start:]]
+    for i in range(width):
+        blend = i / (width - 1)
+        vowel[i] = prefix[i - width] * (1 - blend) + vowel[i] * blend
+    return prefix[:-width] + vowel
+
+
+def level_tone(samples: list[float], rate: int, target: float) -> tuple[list[float], dict]:
     """Pitch-synchronous overlap-add with a constant synthesis period."""
     hop, half = rate // 200, rate // 50
     frames = []
@@ -124,10 +112,6 @@ def level_tone(
             left = max(marks[-1] + 1, round(predicted - radius))
             right = min(len(samples), round(predicted + radius) + 1)
             marks.append(max(range(left, right), key=samples.__getitem__))
-        if smooth_nucleus:
-            smooth_vowel(samples, marks, rate, target, output)
-            processed += marks[-1] - marks[0]
-            continue
         mixed = [0.0] * len(samples)
         weights = [0.0] * len(samples)
         cursor = float(marks[0])
@@ -161,28 +145,37 @@ def level_tone(
     return output, {"voicedSeconds": round(processed / rate, 4), "targetHz": target}
 
 
+def decode_source(source: dict, digest: str, rate: int, workspace: Path) -> list[float]:
+    path = source_audio.SOURCE_DIR / "clips" / f"{source['sha256']}.mp3"
+    if source["sha256"] != digest or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+        raise ValueError("First-tone source corrupt")
+    decoded = workspace / "first-tone-source.wav"
+    check_recording(path, decoded)
+    with wave.open(str(decoded)) as audio:
+        if audio.getframerate() != rate:
+            raise ValueError("First-tone sample rate mismatch")
+        return [
+            v[0] / 32768 for v in struct.iter_unpack("<h", audio.readframes(audio.getnframes()))
+        ]
+
+
 def prepare(assets: list[dict], workspace: Path) -> dict:
     sources = {a["id"]: a for a in assets}
     result = {}
     for asset_id, recipe in daily_pronunciation.policy()["derivedFirstTones"].items():
         source = sources[recipe["sourceId"]]
-        if source["sha256"] != recipe["sourceSha256"] or recipe["method"] != "td-psola-v1":
-            raise ValueError("First-tone source or method mismatch")
-        source_path = source_audio.SOURCE_DIR / "clips" / f"{source['sha256']}.mp3"
-        if hashlib.sha256(source_path.read_bytes()).hexdigest() != source["sha256"]:
-            raise ValueError("First-tone source corrupt")
-        decoded = workspace / "first-tone-source.wav"
-        check_recording(source_path, decoded)
-        with wave.open(str(decoded)) as audio:
-            rate = audio.getframerate()
-            samples = [
-                v[0] / 32768 for v in struct.iter_unpack("<h", audio.readframes(audio.getnframes()))
-            ]
-        if rate != recipe["sampleRate"]:
-            raise ValueError("First-tone sample rate mismatch")
-        leveled, metrics = level_tone(
-            samples, rate, recipe["targetHz"], smooth_nucleus=recipe.get("smoothNucleus", False)
-        )
+        rate = recipe["sampleRate"]
+        samples = decode_source(source, recipe["sourceSha256"], rate, workspace)
+        if recipe["method"] == "recorded-final-v1":
+            final = decode_source(
+                sources[recipe["finalId"]], recipe["finalSha256"], rate, workspace
+            )
+            leveled = recorded_final(samples, final, recipe)
+            metrics = {"finalId": recipe["finalId"], "finalSha256": recipe["finalSha256"]}
+        elif recipe["method"] == "td-psola-v1":
+            leveled, metrics = level_tone(samples, rate, recipe["targetHz"])
+        else:
+            raise ValueError("Unknown first-tone method")
         candidate = workspace / "first-tone.wav"
         with wave.open(str(candidate), "wb") as audio:
             audio.setparams((1, 2, rate, 0, "NONE", "not compressed"))
@@ -202,7 +195,7 @@ def prepare(assets: list[dict], workspace: Path) -> dict:
             "sourceSha256": source["sha256"],
             "recipeSha256": daily_pronunciation.signature(recipe),
             "method": recipe["method"],
-            "seconds": len(samples) / rate,
+            "seconds": len(leveled) / rate,
             **metrics,
         }
     atomic_json(source_audio.SOURCE_DIR / "daily-first-tones.json", result)

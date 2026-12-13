@@ -113,6 +113,9 @@ def validate_normalization(data: dict, ledger: dict, policy: dict, inventory: di
         raise ValueError("Daily derived asset coverage")
     assets = {a["id"]: a for a in data["assets"]}
     for recipe in policy["derivedFirstTones"].values():
+        if recipe["method"] == "recorded-final-v1":
+            if assets[recipe["finalId"]]["sha256"] != recipe["finalSha256"]:
+                raise ValueError("Derived vowel source mismatch")
         if assets[recipe["sourceId"]]["sha256"] != recipe["sourceSha256"]:
             raise ValueError("Daily derived source digest")
 

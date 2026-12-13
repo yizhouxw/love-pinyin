@@ -403,7 +403,7 @@ test('UX-04/05: practice keeps material choices and recording out of the main fl
   await expect(page.getByRole('dialog', { name: '选择练习' })).toBeVisible();
 });
 
-test('DAILY-12D: the eighth clip in day seven plays the derived level-tone ze', async ({
+test('DAILY-12D: day seven plays the recorded finals for ze, ce and se', async ({
   page,
   appUrl,
 }) => {
@@ -413,11 +413,19 @@ test('DAILY-12D: the eighth clip in day seven plays the derived level-tone ze', 
   await page.getByRole('button', { name: '进入天天练拼音' }).click();
   await selectDailyMaterial(page, 7);
   await page.getByRole('button', { name: /^读一读/ }).click();
-  const eighth = page.getByLabel('第7份本节内容').getByRole('button').nth(7);
-  await expect(eighth).toContainText('ze');
-  await eighth.click();
-  await expect(page.locator('.daily-target')).toHaveAccessibleName('ze');
-  await expect
-    .poll(() => playedReading(page, 'daily-audio'), { timeout: 20000 })
-    .toContain('daily-ze1');
+  const items = page.getByLabel('第7份本节内容').getByRole('button');
+  for (const [position, syllable] of [
+    [8, 'ze'],
+    [17, 'ce'],
+    [22, 'se'],
+  ] as const) {
+    const item = items.nth(position - 1);
+    await expect(item).toContainText(syllable);
+    await clearReadingMedia(page);
+    await item.click();
+    await expect(page.locator('.daily-target')).toHaveAccessibleName(syllable);
+    await expect
+      .poll(() => playedReading(page, 'daily-audio'), { timeout: 20000 })
+      .toContain(`daily-${syllable}1`);
+  }
 });
