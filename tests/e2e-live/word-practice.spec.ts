@@ -620,3 +620,23 @@ test('快捷设置覆盖内容、Escape 返回入口并保留即时偏好', asyn
     await page.getByRole('button', { name: '完成', exact: true }).click();
   }
 });
+
+test('UI-01: portrait word practice keeps the mark visible and the return label on one line', async ({
+  page,
+  appUrl,
+}) => {
+  await page.setViewportSize({ width: 390, height: 763 });
+  await pairForHouseholdMaterial(page, appUrl);
+  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  const mark = page.locator('.word-complete');
+  await expect(mark).toBeInViewport({ ratio: 1 });
+  await page.locator('.word-grid button').last().scrollIntoViewIfNeeded();
+  await expect(mark).toBeInViewport({ ratio: 1 });
+  await mark.click();
+  await expect(mark).toBeDisabled();
+  await page.setViewportSize({ width: 820, height: 1130 });
+  await page.evaluate(() => (document.documentElement.style.fontSize = '17px'));
+  const home = page.getByRole('button', { name: '返回首页' });
+  await expect(home).toBeInViewport({ ratio: 1 });
+  expect(await home.evaluate((el) => el.clientHeight)).toBeLessThan(60);
+});

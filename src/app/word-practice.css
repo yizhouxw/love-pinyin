@@ -20,7 +20,7 @@
 }
 .word-header {
   display: grid;
-  grid-template-columns: 86px 1fr 86px;
+  grid-template-columns: minmax(max-content, 6rem) 1fr 6rem;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
@@ -731,8 +731,32 @@
   outline: 2px solid #a5c79b;
 }
 @media (max-width: 600px) and (min-height: 501px) {
+  /* Reserve the actual banner, controls and footer before sizing the scrollable list. */
+  #root:has(.word-reading-layout) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+  #page-word-practice:has(.word-reading-layout),
+  .word-practice:has(.word-reading-layout) {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+  .word-practice:has(.word-reading-layout) {
+    width: 100%;
+    margin-block: 0;
+  }
+  .word-reading-layout + .word-footer {
+    margin: 8px 0 0;
+  }
+  .word-reading-layout + .word-footer .word-save-status:empty {
+    display: none;
+  }
   .word-reading-layout {
-    height: max(360px, calc(100dvh - 240px));
+    height: auto;
+    flex: 1 0 280px;
+    min-height: 280px;
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(100px, 132px) minmax(0, 1fr);
     gap: 8px;
@@ -917,7 +941,6 @@
 
 @media (max-width: 600px) and (max-height: 650px) {
   .word-practice .word-reading-layout {
-    height: max(280px, calc(100dvh - 168px));
     grid-template-rows: auto minmax(0, 1fr);
   }
   .word-reading-layout .word-image-frame {
@@ -1005,6 +1028,7 @@
 
 .word-header > .quiet {
   padding-inline: 2px;
+  white-space: nowrap;
   gap: 0;
 }
 

@@ -519,9 +519,20 @@ final class AdaptiveClassroomTests: XCTestCase {
         let words = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "听读"))
         XCTAssertTrue(words.firstMatch.waitForExistence(timeout: 15), app.debugDescription)
         XCTAssertGreaterThan(words.count, 2, app.debugDescription)
+        let mark = labeled("这部分我练习过了", in: app)
+        let home = app.buttons["返回首页"]
+        let viewport = app.webViews.firstMatch.frame
+        XCTAssertTrue(mark.isHittable)
+        XCTAssertTrue(viewport.contains(mark.frame))
+        XCTAssertLessThanOrEqual(home.frame.height, app.buttons["下一课"].frame.height + 2)
+        addScreenshot("词语首屏操作")
         let last = words.element(boundBy: words.count - 1)
         for _ in 0..<5 where !last.isHittable { list.swipeUp() }
         XCTAssertTrue(last.isHittable, app.debugDescription)
+        XCTAssertTrue(mark.isHittable)
+        mark.tap()
+        XCTAssertTrue(labeled("本部分已练习", in: app).waitForExistence(timeout: 5))
+        addScreenshot("词语保存成功")
         last.tap()
         let illustration = labeled("词语图片：", in: app)
         XCTAssertTrue(illustration.exists, app.debugDescription)
