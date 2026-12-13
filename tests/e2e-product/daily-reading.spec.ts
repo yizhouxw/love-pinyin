@@ -403,7 +403,7 @@ test('UX-04/05: practice keeps material choices and recording out of the main fl
   await expect(page.getByRole('dialog', { name: '选择练习' })).toBeVisible();
 });
 
-test('DAILY-12F: direct reading plays one whole syllable for ze, ce and se', async ({
+test('DAILY-12H: direct reading plays one whole syllable for ze, ce and se', async ({
   page,
   appUrl,
 }) => {
@@ -414,10 +414,10 @@ test('DAILY-12F: direct reading plays one whole syllable for ze, ce and se', asy
   await selectDailyMaterial(page, 7);
   await page.getByRole('button', { name: /^读一读/ }).click();
   const items = page.getByLabel('第7份本节内容').getByRole('button');
-  for (const [position, syllable] of [
-    [8, 'ze'],
-    [17, 'ce'],
-    [22, 'se'],
+  for (const [position, syllable, tone] of [
+    [8, 'ze', 2],
+    [17, 'ce', 4],
+    [22, 'se', 4],
   ] as const) {
     const item = items.nth(position - 1);
     await expect(item).toContainText(syllable);
@@ -426,6 +426,6 @@ test('DAILY-12F: direct reading plays one whole syllable for ze, ce and se', asy
     await expect(page.locator('.daily-target')).toHaveAccessibleName(syllable);
     await expect
       .poll(() => playedReading(page, 'daily-audio'), { timeout: 20000 })
-      .toEqual([`daily-${syllable}1`]);
+      .toEqual([`daily-${syllable}${tone}`]);
   }
 });

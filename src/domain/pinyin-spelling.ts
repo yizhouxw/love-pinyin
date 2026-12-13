@@ -42,8 +42,13 @@ export function spellingPlan(
     const plain = plainSyllable(value);
     const bareKey = plain.replaceAll('ü', 'v');
     const exact = existing[position];
-    // The legacy practice bank explicitly gives some unmarked entries a first-tone clip.
-    const tone = pinyinTone(value) ?? (exact === `daily-${bareKey}1` ? 1 : null);
+    // For an unmarked exercise, match the final to the selected whole recording.
+    const suffix = exact?.slice(-1);
+    const recordedTone =
+      suffix && /^[1-4]$/u.test(suffix) && exact === `daily-${bareKey}${suffix}`
+        ? Number(suffix)
+        : null;
+    const tone = pinyinTone(value) ?? recordedTone;
     const key = `${bareKey}${tone ?? 5}`;
     const fullId = exact ?? (recorded.includes(key) ? `spelling-${key}` : null);
     if (!fullId) return [];

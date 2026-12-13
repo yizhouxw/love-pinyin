@@ -109,12 +109,18 @@ def validate_normalization(data: dict, ledger: dict, policy: dict, inventory: di
                 raise ValueError("Daily derived audio attribution missing")
     if seen_neutrals != set(neutrals):
         raise ValueError("Stale neutral tone exceptions")
-    if data["derivedAssets"] != list(policy["derivedFirstTones"]):
-        raise ValueError("Daily derived asset coverage")
-    assets = {a["id"]: a for a in data["assets"]}
-    for recipe in policy["derivedFirstTones"].values():
-        if assets[recipe["sourceId"]]["sha256"] != recipe["sourceSha256"]:
-            raise ValueError("Daily derived source digest")
+    if data["derivedAssets"]:
+        raise ValueError("Daily reading must use originals")
+    assets = {a["id"] for a in data["assets"]}
+    for missing, original in policy["unmarkedOriginals"].items():
+        if (
+            missing in assets
+            or original not in assets
+            or not missing.endswith("1")
+            or original[:-1] != missing[:-1]
+            or original[-1] not in "234"
+        ):
+            raise ValueError("Invalid unmarked original recording")
 
 
 def validate(release: bool = False) -> dict:

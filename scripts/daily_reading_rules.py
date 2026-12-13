@@ -38,8 +38,12 @@ def pronunciation(syllable: str, *, neutral: bool, consonants: set[str]) -> str:
 def expected_audio(item: dict, policy: dict, consonants: set[str]) -> list[str]:
     neutral = policy["neutralSyllableIndices"].get(item["id"], [])
     missing = set(item["missingSyllables"])
-    return [
-        pronunciation(s, neutral=n in neutral, consonants=consonants)
-        for n, s in enumerate(item["syllables"])
-        if s not in missing
-    ]
+    result = []
+    for n, syllable in enumerate(item["syllables"]):
+        if syllable in missing:
+            continue
+        asset = pronunciation(syllable, neutral=n in neutral, consonants=consonants)
+        if not any(c in MARKS for c in unicodedata.normalize("NFD", syllable)):
+            asset = policy["unmarkedOriginals"].get(asset, asset)
+        result.append(asset)
+    return result

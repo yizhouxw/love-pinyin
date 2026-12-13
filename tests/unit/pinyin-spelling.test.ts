@@ -70,3 +70,20 @@ it('falls back to the complete syllable when a pack lacks the matching final', (
     { kind: 'daily-audio', id: 'spelling-ba4', position: 0 },
   ]);
 });
+
+it('matches the final to the original recording for unmarked syllables', () => {
+  expect(
+    spellingPlan(
+      ['se', 'ze'],
+      ['final-e1', 'final-e2', 'final-e4'],
+      ['daily-se4', 'daily-ze2'],
+    ).map(({ id }) => id),
+  ).toEqual([
+    'audio-initial-s',
+    'spelling-final-e4',
+    'daily-se4',
+    'audio-initial-z',
+    'spelling-final-e2',
+    'daily-ze2',
+  ]);
+});

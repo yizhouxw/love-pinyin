@@ -918,30 +918,22 @@
               "display": "nu",
               "syllables": ["nu"],
               "original": "nu",
-              "audioIds": ["daily-nu1"],
-              "audioNotes": [
-                "nu原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-nu2"],
+              "audioNotes": ["nu 原稿未标调，示范原音 nú"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-04-s2-i13",
               "display": "nü",
               "syllables": ["nü"],
               "original": "nü",
-              "audioIds": ["daily-nv1"],
-              "audioNotes": [
-                "nü原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-nv3"],
+              "audioNotes": ["nü 原稿未标调，示范原音 nǚ"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-04-s2-i14",
@@ -992,15 +984,11 @@
               "display": "lü",
               "syllables": ["lü"],
               "original": "lü",
-              "audioIds": ["daily-lv1"],
-              "audioNotes": [
-                "lü原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-lv2"],
+              "audioNotes": ["lü 原稿未标调，示范原音 lǘ"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             }
           ],
           "kind": "phonics"
@@ -3346,15 +3334,11 @@
               "display": "ze",
               "syllables": ["ze"],
               "original": "ze",
-              "audioIds": ["daily-ze1"],
-              "audioNotes": [
-                "ze原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-ze2"],
+              "audioNotes": ["ze 原稿未标调，示范原音 zé"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-07-s3-i11",
@@ -3449,15 +3433,11 @@
               "display": "ce",
               "syllables": ["ce"],
               "original": "ce",
-              "audioIds": ["daily-ce1"],
-              "audioNotes": [
-                "ce原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-ce4"],
+              "audioNotes": ["ce 原稿未标调，示范原音 cè"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-07-s3-i23",
@@ -3508,15 +3488,11 @@
               "display": "se",
               "syllables": ["se"],
               "original": "se",
-              "audioIds": ["daily-se1"],
-              "audioNotes": [
-                "se原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-se4"],
+              "audioNotes": ["se 原稿未标调，示范原音 sè"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-07-s3-i35",
@@ -4273,15 +4249,11 @@
               "display": "re",
               "syllables": ["re"],
               "original": "re",
-              "audioIds": ["daily-re1"],
-              "audioNotes": [
-                "re原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-re3"],
+              "audioNotes": ["re 原稿未标调，示范原音 rě"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-08-s3-i6",
@@ -4332,15 +4304,11 @@
               "display": "ru",
               "syllables": ["ru"],
               "original": "ru",
-              "audioIds": ["daily-ru1"],
-              "audioNotes": [
-                "ru原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-ru2"],
+              "audioNotes": ["ru 原稿未标调，示范原音 rú"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-08-s3-i11",
@@ -4391,15 +4359,11 @@
               "display": "ruo",
               "syllables": ["ruo"],
               "original": "ruo",
-              "audioIds": ["daily-ruo1"],
-              "audioNotes": [
-                "ruo原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-ruo2"],
+              "audioNotes": ["ruo 原稿未标调，示范原音 ruó"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-08-s3-i16",
@@ -6099,16 +6063,11 @@
               "display": "zou-zhou",
               "syllables": ["zou", "zhou"],
               "original": "zou-zhou",
-              "audioIds": ["daily-zou1", "daily-zhou1"],
-              "audioNotes": [
-                "zou原稿未标调，示范一声",
-                "zhou原稿未标调，示范一声",
-                "缺少原始一声录音，使用固定来源录音在本机处理的一声派生示范。"
-              ],
+              "audioIds": ["daily-zou3", "daily-zhou1"],
+              "audioNotes": ["zou 原稿未标调，示范原音 zǒu", "zhou原稿未标调，示范一声"],
               "missingSyllables": [],
               "narrationId": null,
-              "spokenText": null,
-              "derivedAudio": true
+              "spokenText": null
             },
             {
               "id": "day-11-s3-i3",
@@ -13269,16 +13228,5 @@
       "bytes": 18190
     }
   ],
-  "derivedAssets": [
-    "daily-nu1",
-    "daily-nv1",
-    "daily-lv1",
-    "daily-ze1",
-    "daily-ce1",
-    "daily-se1",
-    "daily-re1",
-    "daily-ru1",
-    "daily-ruo1",
-    "daily-zou1"
-  ]
+  "derivedAssets": []
 }

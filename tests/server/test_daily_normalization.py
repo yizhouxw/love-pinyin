@@ -72,7 +72,7 @@ def test_duplicate_wrong_tone_and_lost_light_tone_are_rejected(damage):
     if damage == "duplicate":
         data["days"][0]["sections"][0]["items"].append(data["days"][0]["sections"][0]["items"][0])
     elif damage == "wrong-tone":
-        data["days"][3]["sections"][1]["items"][11]["audioIds"] = ["daily-nu2"]
+        data["days"][3]["sections"][1]["items"][11]["audioIds"] = ["daily-nu4"]
     elif damage == "marked":
         data["days"][0]["sections"][0]["items"][1]["audioIds"] = ["daily-a1"]
     else:
@@ -136,6 +136,11 @@ def test_derived_audio_range_digest_and_source_disable(paired_client, monkeypatc
     )
     monkeypatch.setattr(source_audio, "installed", lambda: True)
     url = f"/api/v1/daily-audio/{asset_id}"
+    # Even if an old installation still has a WAV, the course no longer serves it.
+    assert paired_client.get(url).status_code == 404
+    archived = copy.deepcopy(daily_reading.load())
+    archived["derivedAssets"] = [asset_id]
+    monkeypatch.setattr(daily_reading, "load", lambda: archived)
     response = paired_client.get(url, headers={"Range": "bytes=2-7"})
     assert response.status_code == 206
     assert response.headers["content-type"] == "audio/wav"
@@ -208,3 +213,19 @@ def test_first_tone_noise_reduction_preserves_harmonics_and_attack():
     assert sum((result[i] - clean[i]) ** 2 for i in region) < 0.01 * sum(
         (noisy[i] - clean[i]) ** 2 for i in region
     )
+
+
+def test_unmarked_exceptions_use_originals_and_match_marked_se():
+    data, ledger, policy, inventory = catalogues()
+    validate_normalization(data, ledger, policy, inventory)
+    assert data["derivedAssets"] == []
+    reading, groups = data["days"][6]["sections"][2:4]
+    assert reading["items"][21]["audioIds"] == groups["items"][12]["audioIds"] == ["daily-se4"]
+    assert "sè" in reading["items"][21]["audioNotes"][0]
+    for missing, original in policy["unmarkedOriginals"].items():
+        assert missing not in {a["id"] for a in data["assets"]}
+        assert original in {a["id"] for a in data["assets"]}
+    policy["unmarkedOriginals"]["daily-se1"] = "daily-ce4"
+    reading["items"][21]["audioIds"] = ["daily-ce4"]
+    with pytest.raises(ValueError, match="Invalid unmarked"):
+        validate_normalization(data, ledger, policy, inventory)
