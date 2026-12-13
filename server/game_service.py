@@ -1,5 +1,6 @@
 """Game clock persistence and guards, always under the caller's SQLite lock."""
 
+import hashlib
 import json
 from datetime import timedelta
 
@@ -9,16 +10,41 @@ from server import storage
 from server.game_policy import GAMES, allowance, settle, transition
 
 
-def clock_status(db, household_id: str, action: str = "status") -> dict:
+def game_budget(db, device: dict, action: str) -> dict:
+    if action == "prepare":
+        action = "status" if device.get("game_page") else "heartbeat"
+    owner = hashlib.sha256(f"{device['id']}:{device.get('game_page', '')}".encode()).hexdigest()
+    return clock_status(db, device["household_id"], action, owner)
+
+
+def clock_status(db, household_id: str, action: str = "status", owner: str = "legacy") -> dict:
     row = db.execute("SELECT * FROM household WHERE id=?", (household_id,)).fetchone()
     old = json.loads(row["game_state_json"])
+    now = storage.now_utc().timestamp()
     state, status = transition(
         old,
-        storage.now_utc().timestamp(),
+        now,
         row["game_session_minutes"],
         row["game_daily_minutes"],
         action,
     )
+    if action != "status":
+        # Settle the elapsed union first. Ending this page must not truncate a
+        # different page's lease or extend the ten-minute break after expiry.
+        pages = {key: end for key, end in old.get("pages", {}).items() if end > now}
+        if action == "heartbeat" and not status["reason"]:
+            pages[owner] = state["leaseUntil"]
+        elif action == "pause":
+            pages.pop(owner, None)
+            if pages:
+                state["leaseUntil"] = min(old["leaseUntil"], max(pages.values()))
+                status = allowance(
+                    state, now, row["game_session_minutes"], row["game_daily_minutes"]
+                )
+        if pages:
+            state["pages"] = pages
+        else:
+            state.pop("pages", None)
     if action != "status" and state != old:
         db.execute(
             "UPDATE household SET game_state_json=?,revision=revision+1 WHERE id=?",

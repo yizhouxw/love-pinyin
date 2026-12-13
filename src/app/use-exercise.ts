@@ -57,8 +57,9 @@ export function useExercise(
   const voice = useLearningVoice(task?.instanceId ?? null);
   const { play: playVoice, playSequence, stop: stopVoice } = voice;
   const gameClock = useGameClock(
-    Boolean(active?.gameId) && (boot?.profile?.roundsSinceBreak ?? 0) < 2,
+    Boolean(active?.gameId && task) && (boot?.profile?.roundsSinceBreak ?? 0) < 2,
     stopVoice,
+    true,
   );
   const game = gameCatalog.games.find((item) => item.id === active?.gameId);
   const question = task?.exercise;
@@ -209,7 +210,7 @@ export function useExercise(
       !task ||
       busy ||
       answerNeedsAudio ||
-      gameClock.paused ||
+      (active?.gameId && !gameClock.ready) ||
       picturesPending ||
       (answer && (answer.correct || corrected))
     )
@@ -244,7 +245,6 @@ export function useExercise(
     stopVoice();
     gameClock.pause('');
     await api(`/sessions/${active.id}/finish`, { method: 'POST' });
-    await api('/games/pause', { method: 'POST' });
     setSession(null);
     setBlendDraft(null);
     setAnswer(null);

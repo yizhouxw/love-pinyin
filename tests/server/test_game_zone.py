@@ -371,3 +371,32 @@ def test_daily_limit_survives_break_and_shanghai_midnight_resets_only_day(
     request(client, "/games/pause")
     backup = client.get("/api/v1/profiles/export").json()
     assert backup["profile"]["gameState"]["days"]["2026-10-25"] == 60
+
+
+def test_pause_only_releases_the_calling_game_page(paired_client, monkeypatch):
+    client = paired_client
+    now = frozen(monkeypatch)
+
+    def post(page, path, body=None):
+        response = client.post(
+            "/api/v1/" + path,
+            json=body,
+            headers={"X-LP-CSRF": client.cookies.get("lp_csrf"), "X-LP-Game-Page": page * 32},
+        )
+        assert response.status_code == 200
+        return response.json()
+
+    post("a", "sessions", {"gameId": "shape"})
+    now[0] += 20
+    assert post("a", "games/heartbeat")["sessionSeconds"] == 0
+    now[0] += 2
+    post("b", "games/heartbeat")
+    now[0] += 1
+    assert post("b", "games/pause")["leaseSeconds"] == 9
+    assert "pages" not in client.get("/api/v1/profiles/export").json()["profile"]["gameState"]
+    now[0] += 2
+    assert post("a", "games/pause")["leaseSeconds"] == 0
+    now[0] += 8
+    assert post("a", "games/heartbeat")["sessionSeconds"] == 5
+    now[0] += 20
+    assert post("b", "games/pause")["sessionSeconds"] == 17

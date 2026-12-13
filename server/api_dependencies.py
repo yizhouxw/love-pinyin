@@ -130,6 +130,9 @@ def mutable(
         raise HTTPException(403, detail={"code": "CSRF_TOKEN_MISMATCH"})
     if not secrets.compare_digest(_hash(lp_csrf), device["csrf_hash"]):
         raise HTTPException(403, detail={"code": "CSRF_DEVICE_MISMATCH"})
+    page = request.headers.get("x-lp-game-page")
+    if page and len(page) == 32 and all(ch in "0123456789abcdef" for ch in page):
+        device["game_page"] = page
     _observe_clock(device)
     return device
 

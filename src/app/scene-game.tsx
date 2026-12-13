@@ -38,6 +38,9 @@ type Props = {
   onSkip: () => void;
   onNext: () => void;
   onExit: () => void;
+  clockReady: boolean;
+  onSuspendClock: () => void;
+  onResumeClock: () => void;
   onPause?: () => void;
   onSettings: (preference: ScenePreference) => Promise<void>;
 };
@@ -78,7 +81,6 @@ export function SceneGame(props: Props) {
       : null,
   }));
   const hit = selection.task === props.taskId ? selection.index : null;
-  const [retry, setRetry] = useState('');
   const [attempt, setAttempt] = useState(0);
   const nextRef = useRef(props.onNext);
   useEffect(() => {
@@ -87,16 +89,18 @@ export function SceneGame(props: Props) {
   const level = props.settings?.level ?? 'gentle',
     speed = props.settings?.speed ?? 'slow';
   const done = Boolean(answer && (answer.correct || corrected));
+  // A saved wrong answer can be corrected even after GamePause remounts the scene.
+  // Only an in-flight selection locks the stage until feedback has finished.
   const stopped =
     !started ||
+    !props.clockReady ||
     paused ||
     applying ||
     locked ||
     busy ||
     sending ||
     !!voice.playingId ||
-    done ||
-    Boolean(answer && retry !== props.taskId);
+    done;
   const { playStandard, play, playingId, failureId, completedIds } = voice;
   const audioId = question.audioRef ?? `prompt-${question.id}`;
   const heard = completedIds.has(audioId);
@@ -164,7 +168,6 @@ export function SceneGame(props: Props) {
     if (answer && !done && hit !== null) {
       const timer = window.setTimeout(() => {
         setSelection({ task: props.taskId, index: null });
-        setRetry(props.taskId);
         setAttempt((n) => n + 1);
       }, 400);
       return () => window.clearTimeout(timer);
@@ -193,7 +196,22 @@ export function SceneGame(props: Props) {
     if (!started) return;
     voice.stop();
     if (!paused && props.onPause) props.onPause();
-    else setPaused((value) => !value);
+    else {
+      if (paused) props.onResumeClock();
+      else props.onSuspendClock();
+      setPaused(!paused);
+    }
+  }
+  function pauseForDialog() {
+    voice.stop();
+    wasPaused.current = paused;
+    setPaused(true);
+    if (started && !paused) props.onSuspendClock();
+  }
+  function closeDialog() {
+    setPaused(wasPaused.current);
+    if (started && !wasPaused.current) props.onResumeClock();
+    else props.onSuspendClock();
   }
   const cue = narration.exercises[question.id];
   const hitOption = hit === null ? null : question.options[hit];
@@ -240,9 +258,7 @@ export function SceneGame(props: Props) {
           ref={settingsButton}
           className="quiet"
           onClick={() => {
-            voice.stop();
-            wasPaused.current = paused;
-            setPaused(true);
+            pauseForDialog();
             setSettingsError('');
             setDraftAssist(assist);
             setDraft({
@@ -264,7 +280,7 @@ export function SceneGame(props: Props) {
           if (applying) event.preventDefault();
         }}
         onClose={() => {
-          setPaused(wasPaused.current);
+          closeDialog();
           settingsButton.current?.focus();
         }}
       >
@@ -383,7 +399,7 @@ export function SceneGame(props: Props) {
         aria-labelledby="scene-help-title"
         onClose={() => {
           voice.stop();
-          setPaused(wasPaused.current);
+          closeDialog();
         }}
       >
         <h2 id="scene-help-title">玩法与故事</h2>
@@ -412,8 +428,7 @@ export function SceneGame(props: Props) {
             <button
               className="quiet"
               onClick={() => {
-                wasPaused.current = paused;
-                setPaused(true);
+                pauseForDialog();
                 helpDialog.current?.showModal();
               }}
             >
@@ -422,13 +437,25 @@ export function SceneGame(props: Props) {
             <div className="scene-help">
               <button
                 className="quiet"
-                disabled={busy || sending || hit !== null}
+                disabled={
+                  !started ||
+                  paused ||
+                  !props.clockReady ||
+                  busy ||
+                  sending ||
+                  hit !== null ||
+                  !!answer
+                }
                 onClick={props.onHint}
               >
                 听提示
               </button>
               {voice.failureId && locked && (
-                <button className="quiet" disabled={busy || sending} onClick={props.onSkip}>
+                <button
+                  className="quiet"
+                  disabled={!started || paused || !props.clockReady || busy || sending || !!answer}
+                  onClick={props.onSkip}
+                >
                   先跳过这题
                 </button>
               )}
@@ -438,13 +465,21 @@ export function SceneGame(props: Props) {
           <AdventureStage
             key={`${gameId}:${level}`}
             taskKey={`${props.taskId}:${attempt}`}
-            running={started && !paused && !applying && !voice.failureId && !props.error}
+            running={
+              started &&
+              props.clockReady &&
+              !paused &&
+              !applying &&
+              !voice.failureId &&
+              !props.error
+            }
             scene={scene}
             options={question.options}
             disabled={stopped || hit !== null}
             paused={paused}
             started={started}
             onStart={() => {
+              props.onResumeClock();
               setStarted(true);
               setPaused(false);
               if (question.audioRef) voice.playStandard(question.audioRef);
@@ -463,6 +498,7 @@ export function SceneGame(props: Props) {
             done={done}
             onChoose={choose}
             onResume={() => {
+              props.onResumeClock();
               setPaused(false);
               focusStage();
             }}
@@ -474,14 +510,19 @@ export function SceneGame(props: Props) {
           {cue?.visualCue && <div className="scene-cue">{cue.visualCue}</div>}
           <div className="scene-response" aria-label="本关反馈">
             <VoiceFailure voice={voice} />
-            {hit !== null && !answer && !busy && !sending && props.error && (
-              <button
-                className="quiet"
-                onClick={() => hitOption && void props.onAnswer(hitOption.id)}
-              >
-                重试保存这次选择
-              </button>
-            )}
+            {hit !== null &&
+              !answer &&
+              !busy &&
+              !sending &&
+              (props.error || props.pendingOptionId) && (
+                <button
+                  className="quiet"
+                  disabled={stopped}
+                  onClick={() => hitOption && void props.onAnswer(hitOption.id)}
+                >
+                  重试保存这次选择
+                </button>
+              )}
             {answer && !done && (
               <p className="scene-hint" role="status">
                 再试一次，亮起的是正确目标。

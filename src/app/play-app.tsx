@@ -107,6 +107,9 @@ export function PlayApp({ classroom, exercise, navigation }: ActivityProps) {
           }
         }}
         onExit={() => void act(exitGame)}
+        clockReady={gameClock.ready}
+        onSuspendClock={gameClock.suspend}
+        onResumeClock={gameClock.activate}
         onPause={isNativeApp() ? () => gameClock.pause('GAME_PAUSED') : undefined}
         onNext={() => {
           if (!answer) return;

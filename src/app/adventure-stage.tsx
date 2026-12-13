@@ -91,7 +91,7 @@ export function AdventureStage(p: Props) {
         e.code === 'Space' &&
         e.target instanceof Element &&
         e.target.closest('button') &&
-        !e.target.closest('.adventure-run-controls,.flight-controls')
+        !e.target.closest('[data-fire]')
       )
         return;
       e.preventDefault();
@@ -100,15 +100,15 @@ export function AdventureStage(p: Props) {
         if (!e.repeat) c.onPause();
         return;
       }
-      if (!c.running) return;
-      if (c.scene === 'boat' && !c.disabled && e.code.startsWith('Arrow')) {
+      if (!c.running || c.disabled) return;
+      if (c.scene === 'boat' && e.code.startsWith('Arrow')) {
         const current = store.read();
         const dx = Number(e.code === 'ArrowRight') - Number(e.code === 'ArrowLeft');
         const dy = Number(e.code === 'ArrowDown') - Number(e.code === 'ArrowUp');
         store.write(sail(current, { x: current.x + dx * 60, y: current.y + dy * 60 }));
       }
       held.current.add(e.code);
-      if (c.scene === 'space' && e.code === 'Space' && !c.disabled && !e.repeat)
+      if (c.scene === 'space' && e.code === 'Space' && !e.repeat)
         store.write(fireBeam(store.read()));
       if (c.scene === 'runner' && ['ArrowUp', 'Space'].includes(e.code) && !e.repeat)
         store.write(jump(store.read()));
@@ -155,7 +155,7 @@ export function AdventureStage(p: Props) {
       last = time;
       if (!document.hidden) {
         let current = store.read();
-        if (p.scene === 'space') {
+        if (p.scene === 'space' && !p.disabled) {
           const dx = Number(held.current.has('ArrowRight')) - Number(held.current.has('ArrowLeft'));
           const dy = Number(held.current.has('ArrowDown')) - Number(held.current.has('ArrowUp'));
           current = {
@@ -163,7 +163,7 @@ export function AdventureStage(p: Props) {
             x: clamp(current.x + dx * dt * 280, 25, 455),
             y: clamp(current.y + dy * dt * 280, 180, 370),
           };
-          if (held.current.has('Space') && !p.disabled) current = fireBeam(current);
+          if (held.current.has('Space')) current = fireBeam(current);
         }
         const next = stepPlayground(current, dt, {
           interactive: !p.disabled,
@@ -389,12 +389,6 @@ export function AdventureStage(p: Props) {
               stage.current?.focus({ preventScroll: true });
               store.write(jump(store.read()));
             }}
-            onKeyDown={(e) => {
-              if (e.code === 'ArrowUp' || e.code === 'Space') {
-                e.preventDefault();
-                if (canPlay && !e.repeat) store.write(jump(store.read()));
-              }
-            }}
           >
             跳起来 ↑
           </button>
@@ -435,6 +429,7 @@ export function AdventureStage(p: Props) {
             ←
           </button>
           <button
+            data-fire=""
             disabled={!canPlay}
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);

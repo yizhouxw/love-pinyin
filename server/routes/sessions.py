@@ -21,7 +21,7 @@ from server.domain import (
 from server.game_adaptation import plan_game, settings_for
 from server.game_levels import freeze_run, level_for
 from server.game_policy import CATALOG, GAMES
-from server.game_service import clock_status
+from server.game_service import game_budget
 from server.learning_state import (
     _available_standard_audio,
     _current_lesson_order,
@@ -211,7 +211,7 @@ def start_session(body: StartSession, device: dict = Depends(mutable)) -> dict:
         if household["rounds_since_break"] >= 2:
             raise HTTPException(409, detail={"code": "REST_REQUIRED"})
         if body.gameId:
-            budget = clock_status(db, device["household_id"], "heartbeat")
+            budget = game_budget(db, device, "prepare")
             if budget["reason"]:
                 raise HTTPException(409, detail={"code": budget["reason"]})
             db.execute(
@@ -346,7 +346,7 @@ def change_game_settings(
         ).fetchone()
         if row is None:
             raise HTTPException(404, detail={"code": "SESSION_NOT_FOUND"})
-        budget = clock_status(db, device["household_id"], "heartbeat")
+        budget = game_budget(db, device, "prepare")
         if budget["reason"]:
             raise HTTPException(409, detail={"code": budget["reason"]})
         settings = json.loads(row["game_settings_json"])

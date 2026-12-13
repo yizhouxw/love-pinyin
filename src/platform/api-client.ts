@@ -5,6 +5,8 @@ import { guestApi, isGuest } from './guest';
 import { nativeOperation, isNativeApp } from './ios-app';
 import { isMacApp } from './mac-app';
 
+// One short-lease owner per game document, including tabs sharing the same cookies.
+let gamePage: string | undefined;
 let macConnection: Promise<void> | undefined;
 
 async function connectMacApp(): Promise<void> {
@@ -47,6 +49,15 @@ export async function api(path: string, options: RequestInit = {}): Promise<Json
 
 export async function householdApi(path: string, options: RequestInit = {}): Promise<Json> {
   const headers = new Headers(options.headers);
+  if (
+    playPinyin &&
+    (path.startsWith('/games/') || path === '/sessions' || path.endsWith('/game-settings'))
+  ) {
+    gamePage ??= Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+      byte.toString(16).padStart(2, '0'),
+    ).join('');
+    headers.set('X-LP-Game-Page', gamePage);
+  }
   if (path === '/sessions/current') headers.set('X-LP-Product', playPinyin ? 'play' : 'learn');
   headers.set('X-LP-Device-Model', encodeURIComponent(suggestedDeviceModel()));
   if (options.body) headers.set('Content-Type', 'application/json');

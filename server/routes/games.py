@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from server.api_dependencies import mutable, paired
 from server.content import load_curriculum
 from server.game_adaptation import recommend
-from server.game_service import clock_status, game_report
+from server.game_service import clock_status, game_budget, game_report
 from server.learning_state import _mastery
 from server.storage import connect, transaction
 
@@ -49,4 +49,4 @@ def game_clock(action: str, device: dict = Depends(mutable)) -> dict:
     if action not in {"heartbeat", "pause"}:
         raise HTTPException(404, detail={"code": "GAME_ACTION_INVALID"})
     with transaction() as db:
-        return clock_status(db, device["household_id"], action)
+        return game_budget(db, device, action)
