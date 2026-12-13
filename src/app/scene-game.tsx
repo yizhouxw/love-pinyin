@@ -83,12 +83,14 @@ export function SceneGame(props: Props) {
       : null,
   }));
   const hit = selection.task === props.taskId ? selection.index : null;
-  const [retry, setRetry] = useState({ task: props.taskId, count: 0 });
+  const [retry, setRetry] = useState({ task: props.taskId, count: 0, lastChoice: '' });
   const attempt = retry.task === props.taskId ? retry.count : 0;
   const [helpedTask, setHelpedTask] = useState('');
   const reveal =
     !!hint || helpedTask === props.taskId || attempt >= 2 || (attempt === 1 && hit !== null);
-  const guide = gameGuidance(scene, question, answer?.selectedOptionId);
+  const compared =
+    hit === null ? (attempt ? retry.lastChoice : undefined) : question.options[hit]?.id;
+  const guide = gameGuidance(scene, question, compared ?? answer?.selectedOptionId);
   const announced = useRef('');
   const { playSequence } = voice;
   const { taskId, guidanceEnabled } = props;
@@ -207,19 +209,24 @@ export function SceneGame(props: Props) {
   useEffect(() => {
     if (!started || busy || sending || voice.playingId || paused || props.error) return;
     if (done) {
-      const timer = window.setTimeout(() => nextRef.current(), 100);
+      const timer = window.setTimeout(() => nextRef.current(), 620);
       return () => window.clearTimeout(timer);
     }
     if (answer && !done && hit !== null) {
       const timer = window.setTimeout(() => {
         setSelection({ task: props.taskId, index: null });
-        setRetry({ task: props.taskId, count: attempt + 1 });
+        setRetry({
+          task: props.taskId,
+          count: attempt + 1,
+          lastChoice: question.options[hit]?.id ?? '',
+        });
       }, 400);
       return () => window.clearTimeout(timer);
     }
   }, [
     started,
     attempt,
+    question.options,
     answer,
     busy,
     sending,
@@ -516,7 +523,7 @@ export function SceneGame(props: Props) {
             <progress aria-label="关卡完成进度" value={props.index} max={props.total} />
           </div>
           <AdventureStage
-            key={`${gameId}:${level}`}
+            key={gameId}
             taskKey={`${props.taskId}:${attempt}`}
             running={
               started &&
@@ -547,6 +554,10 @@ export function SceneGame(props: Props) {
             }
             difficulty={level}
             index={props.index}
+            level={run.level.number}
+            chapter={segment.chapterIndex}
+            theme={run.theme}
+            speaking={!!playingId}
             highlight={reveal ? (answer?.correctOptionId ?? hint?.answer.optionId) : undefined}
             done={done}
             onJumpChange={onJumpChange}

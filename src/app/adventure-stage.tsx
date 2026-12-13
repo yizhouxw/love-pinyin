@@ -4,6 +4,9 @@ import {
   clamp,
   fireBeam,
   rhythmNote,
+  rhythmBeat,
+  jumpCue,
+  riverLayout,
   dock,
   jump,
   planet,
@@ -17,6 +20,7 @@ import {
   type PlaygroundState,
   type Point,
 } from '../domain/playgrounds';
+import type { RouteTheme } from '../domain/game-levels';
 import type { Option } from '../domain/learning-api';
 import { GamePercussion } from '../platform/audio/game-percussion';
 import './adventure-stage.css';
@@ -35,6 +39,10 @@ type Props = {
   speed: number;
   difficulty: 'gentle' | 'steady' | 'challenge';
   index: number;
+  level: number;
+  chapter: number;
+  theme: RouteTheme;
+  speaking: boolean;
   highlight?: string;
   done: boolean;
   onChoose: (i: number) => void;
@@ -74,11 +82,20 @@ export function AdventureStage(p: Props) {
   const pointer = useRef<{ id: number; start: Point; last: Point; moved: boolean } | null>(null);
   const drums = useRef<GamePercussion | null>(null);
   const held = useRef(new Set<string>());
+  const trip = useRef(-1);
   useEffect(() => {
     sent.current = false;
     const old = store.read();
+    const launch = p.scene === 'boat' && trip.current !== p.index;
+    trip.current = p.index;
     store.write({
       ...old,
+      ...(launch
+        ? { x: riverLayout({ level: p.level, chapter: p.chapter }).launchX, y: 350, collected: [] }
+        : {}),
+      ...(p.scene === 'runner' ? { y: playgrounds.runner.ground, vy: 0 } : {}),
+      destination: null,
+      route: [],
       hit: null,
       shot: null,
       chosen: null,
@@ -87,7 +104,7 @@ export function AdventureStage(p: Props) {
       timing: null,
       jumping: false,
     });
-  }, [p.taskKey, store]);
+  }, [p.taskKey, p.index, p.chapter, p.level, p.scene, store]);
   useEffect(() => {
     const clear = () => held.current.clear();
     const down = (e: KeyboardEvent) => {
@@ -112,10 +129,15 @@ export function AdventureStage(p: Props) {
       e.preventDefault();
       const c = config.current;
       if (e.code === 'KeyP') {
-        if (!e.repeat) c.onPause();
+        if (!e.repeat) {
+          if (c.paused) drums.current?.unlock();
+          c.onPause();
+        }
         return;
       }
       if (!c.running || c.disabled) return;
+      // A held key may repeat after a task change. Require a fresh press to launch.
+      if (e.code === 'Space' && e.repeat) return;
       if (c.scene === 'boat' && e.code.startsWith('Arrow')) {
         const current = store.read();
         const dx = Number(e.code === 'ArrowRight') - Number(e.code === 'ArrowLeft');
@@ -123,8 +145,7 @@ export function AdventureStage(p: Props) {
         store.write(sail(current, { x: current.x + dx * 60, y: current.y + dy * 60 }));
       }
       held.current.add(e.code);
-      if (c.scene === 'space' && e.code === 'Space' && !e.repeat)
-        store.write(fireBeam(store.read()));
+      if (c.scene === 'space' && e.code === 'Space') store.write(fireBeam(store.read()));
       if (c.scene === 'runner' && ['ArrowUp', 'Space'].includes(e.code) && !e.repeat)
         store.write(jump(store.read()));
     };
@@ -155,6 +176,16 @@ export function AdventureStage(p: Props) {
     return () => drums.current?.close();
   }, []);
   useEffect(() => {
+    if (!p.running || p.paused || p.speaking) drums.current?.stop();
+  }, [p.paused, p.running, p.speaking]);
+  const played = useRef('');
+  useEffect(() => {
+    if (p.done && p.scene === 'drum' && p.running && !p.speaking && played.current !== p.taskKey) {
+      played.current = p.taskKey;
+      drums.current?.finish(p.level);
+    }
+  }, [p.done, p.scene, p.running, p.speaking, p.taskKey, p.level]);
+  useEffect(() => {
     if (p.disabled || p.paused) {
       held.current.clear();
       pointer.current = null;
@@ -162,7 +193,7 @@ export function AdventureStage(p: Props) {
     }
   }, [p.disabled, p.paused, store]);
   useEffect(() => {
-    if (!p.running || p.paused) return;
+    if (!p.running || p.paused || p.done) return;
     let raf = 0,
       last = 0;
     const tick = (time: number) => {
@@ -184,10 +215,19 @@ export function AdventureStage(p: Props) {
           interactive: !p.disabled,
           scene: p.scene,
           difficulty: p.difficulty,
+          chapter: p.chapter,
+          level: p.level,
           count: p.options.length,
           speed: p.speed * (p.scene === 'boat' && pointer.current?.moved ? 2.5 : 1),
           assist: p.assist,
         });
+        if (p.scene === 'drum' && !p.disabled && !sent.current) {
+          const { beat, lane } = rhythmBeat(next.time);
+          if (beat !== rhythmBeat(current.time).beat && lane < p.options.length)
+            drums.current?.beat(beat, p.level);
+        }
+        if (next.collected.length > current.collected.length && !p.disabled)
+          drums.current?.hit(true);
         store.write(next);
         if (!p.disabled && next.hit !== null && !sent.current) {
           sent.current = true;
@@ -200,6 +240,9 @@ export function AdventureStage(p: Props) {
     return () => cancelAnimationFrame(raf);
   }, [
     p.running,
+    p.level,
+    p.chapter,
+    p.done,
     p.disabled,
     p.paused,
     p.scene,
@@ -223,9 +266,9 @@ export function AdventureStage(p: Props) {
       sent.current = true;
       store.write({ ...store.read(), hit: i });
       p.onChoose(i);
-    } else if (p.scene === 'boat') store.write(sailToDock(store.read(), i, p.options.length));
+    } else if (p.scene === 'boat') store.write(sailToDock(store.read(), i, p.options.length, p));
     else if (p.scene === 'space')
-      store.write({ ...store.read(), x: planet(i, p.options.length).x });
+      store.write({ ...store.read(), x: planet(i, p.options.length, p).x });
     else {
       const s = store.read();
       const current = tree(s, p.options.length);
@@ -248,10 +291,10 @@ export function AdventureStage(p: Props) {
   }
   const firing = world.shot !== null;
   useEffect(() => {
-    if (p.started && !p.paused && (firing || world.hit !== null))
-      drums.current?.hit(world.hit === null);
-  }, [firing, world.hit, p.started, p.paused]);
+    if (p.scene === 'space' && firing && !p.disabled && !p.paused) drums.current?.hit(true);
+  }, [firing, p.disabled, p.scene, p.paused]);
   const canPlay = !p.disabled && !p.paused;
+  const readyToJump = canPlay && p.scene === 'runner' && jumpCue(world, p.speed, p.options.length);
   const names = {
     runner: '森林跳跃冒险',
     boat: '河湾救援航行',
@@ -275,7 +318,9 @@ export function AdventureStage(p: Props) {
         data-world-y={world.y}
         data-world-hit={world.hit ?? ''}
         data-motor-misses={world.misses}
-        data-rhythm-index={0}
+        data-rhythm-index={rhythmBeat(world.time).beat}
+        data-aboard={world.collected.length}
+        data-jump-ready={readyToJump}
         onPointerDown={(e) => {
           if (
             pointer.current ||
@@ -329,12 +374,21 @@ export function AdventureStage(p: Props) {
           }
         }}
       >
-        <AdventureArt world={world} scene={p.scene} options={p.options} label={names[p.scene]} />
+        <AdventureArt
+          world={world}
+          scene={p.scene}
+          options={p.options}
+          label={names[p.scene]}
+          course={p}
+          readyToJump={readyToJump}
+          canPlay={canPlay}
+          done={p.done}
+        />
         {(p.scene === 'boat' || p.scene === 'space') && (
           <div className="adventure-targets">
             {p.options.map((o, i) => {
               const at =
-                p.scene === 'boat' ? dock(i, p.options.length) : planet(i, p.options.length);
+                p.scene === 'boat' ? dock(i, p.options.length) : planet(i, p.options.length, p);
               return (
                 <button
                   key={o.id}
@@ -354,21 +408,37 @@ export function AdventureStage(p: Props) {
         {!p.started && (
           <div className="adventure-overlay">
             <strong>准备好了吗？</strong>
-            <button onClick={p.onStart}>▶ 开始游戏</button>
+            <button
+              onClick={() => {
+                drums.current?.unlock();
+                p.onStart();
+              }}
+            >
+              ▶ 开始游戏
+            </button>
           </div>
         )}
         {p.started && p.paused && (
           <div className="adventure-overlay">
             <strong>先停一停</strong>
-            <button onClick={p.onResume}>▶ 继续游戏</button>
+            <button
+              onClick={() => {
+                drums.current?.unlock();
+                p.onResume();
+              }}
+            >
+              ▶ 继续游戏
+            </button>
           </div>
         )}
-        {world.hit !== null && (!p.done || p.scene !== 'drum') && (
+        {world.hit !== null && (
           <div className="adventure-arrival" role="status">
             {p.done
               ? {
                   runner: '✦ 摘到啦！',
-                  boat: '✦ 靠岸啦！',
+                  boat: world.collected.length
+                    ? `✦ 送到 ${world.collected.length} 只小鸭！`
+                    : '✦ 靠岸啦！',
                   drum: '✦ 一起合奏！',
                   space: '✦ 送到啦！',
                 }[p.scene]
@@ -380,6 +450,7 @@ export function AdventureStage(p: Props) {
       {p.scene === 'runner' && (
         <div className="adventure-run-controls">
           <button
+            data-jump={readyToJump}
             disabled={!canPlay || world.y < playgrounds.runner.ground}
             onClick={() => {
               stage.current?.focus({ preventScroll: true });
@@ -406,7 +477,9 @@ export function AdventureStage(p: Props) {
       {p.scene === 'boat' && (
         <div className="adventure-caption">
           <span>🦆 {world.collected.length} / 3</span>
-          <span>手指带着小船走 · 松手停船</span>
+          <span>
+            {world.collected.length ? '小鸭上船了，去码头吧！' : '手指带着小船走 · 松手停船'}
+          </span>
           <button
             className="quiet"
             disabled={!canPlay}
@@ -430,11 +503,14 @@ export function AdventureStage(p: Props) {
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
               held.current.add('Space');
+              store.write(fireBeam(store.read()));
             }}
             onPointerUp={() => held.current.delete('Space')}
             onPointerCancel={() => held.current.delete('Space')}
             onLostPointerCapture={() => held.current.delete('Space')}
-            onClick={() => store.write(fireBeam(store.read()))}
+            onClick={(event) => {
+              if (event.detail === 0) store.write(fireBeam(store.read()));
+            }}
           >
             发射 · 空格
           </button>
@@ -476,7 +552,7 @@ export function AdventureStage(p: Props) {
           {world.timing === 'early' ? '再等一拍，亮起来再敲。' : '慢了一点，下一轮再来！'}
         </p>
       )}
-      {world.flash > 0 && world.misses > 0 && world.hit === null && (
+      {world.flash > 0 && (world.misses > 0 || p.scene === 'space') && world.hit === null && (
         <p className="adventure-motor-note" role="status">
           {p.scene === 'boat'
             ? '碰到礁石啦，绕个弯继续。'

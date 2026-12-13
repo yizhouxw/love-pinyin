@@ -60,8 +60,22 @@ for (const game of games.games)
     await stage.evaluate((el) => el.setAttribute('data-continuity-probe', 'retained'));
     for (let i = 0; i < 3; i++) {
       await expect(page.locator('.scene-nav')).toContainText(`任务 ${i + 1} / 3`);
+      const background = stage.locator('[data-landmark]');
+      await expect(background).toHaveAttribute(
+        'data-landmark',
+        game.scene + '-' + session.gameRun.level.number,
+      );
+      await expect(background).toHaveAttribute('data-chapter', String(i));
+      if (game.scene === 'boat') {
+        await expect(stage).toHaveAttribute('data-world-y', '350');
+        await expect(stage).toHaveAttribute('data-aboard', '0');
+      }
       const q = curriculum.exercises.find((q) => q.id === session.tasks[i].exercise.id)!;
+      const success = stage
+        .locator('.adventure-sparks')
+        .waitFor({ state: 'attached', timeout: 25000 });
       await playScene(page, q.answer.optionId!);
+      await success;
       if (i === 0) {
         await expect(page.locator('.scene-nav')).toContainText('任务 2 / 3');
         await expect(stage).toHaveAttribute('data-continuity-probe', 'retained');

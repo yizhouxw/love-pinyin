@@ -37,7 +37,32 @@
         "y": 300
       }
     ],
-    "hullRadius": 13
+    "hullRadius": 13,
+    "channels": [
+      {
+        "rocks": [
+          { "x": 115, "y": 180, "radius": 32 },
+          { "x": 290, "y": 250, "radius": 34 }
+        ],
+        "ducklings": [
+          { "x": 100, "y": 295 },
+          { "x": 211, "y": 170 },
+          { "x": 390, "y": 220 }
+        ]
+      },
+      {
+        "rocks": [
+          { "x": 170, "y": 262, "radius": 30 },
+          { "x": 310, "y": 183, "radius": 30 }
+        ],
+        "ducklings": [
+          { "x": 80, "y": 220 },
+          { "x": 221, "y": 158 },
+          { "x": 387, "y": 296 }
+        ]
+      }
+    ],
+    "launch": [240, 150, 330]
   },
   "space": {
     "gravity": 240,
@@ -53,7 +78,13 @@
         "radius": 25
       }
     ],
-    "beamSpeed": 620
+    "beamSpeed": 620,
+    "orbitHeights": [
+      [80, 118],
+      [110, 74],
+      [92, 92]
+    ],
+    "drift": { "gentle": 3, "steady": 10, "challenge": 16 }
   },
   "rhythms": {
     "gentle": [

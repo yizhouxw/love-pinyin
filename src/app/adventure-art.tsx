@@ -1,5 +1,7 @@
 import {
+  riverLayout,
   rhythmNote,
+  type PlaygroundConfig,
   dock,
   planet,
   playgrounds,
@@ -7,8 +9,37 @@ import {
   type Playground,
   type PlaygroundState,
 } from '../domain/playgrounds';
+import { LevelLandmarks } from './level-landmarks';
+import type { RouteTheme } from '../domain/game-levels';
 import type { Option } from '../domain/learning-api';
-function Fox({ x, y }: { x: number; y: number }) {
+function Duck() {
+  return (
+    <g>
+      <ellipse rx="12" ry="8" fill="#ffdf71" />
+      <circle cx="8" cy="-8" r="8" fill="#ffe592" />
+      <path d="M14-10l9 4-9 2" fill="#db8844" />
+      <circle cx="10" cy="-10" r="1.5" fill="#394553" />
+    </g>
+  );
+}
+
+function Arrival({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`} aria-hidden="true">
+      <g className="adventure-sparks">
+        {Array.from({ length: 10 }, (_, i) => (
+          <path
+            key={i}
+            d="M0 -64l3 8 7 3-7 3-3 9-3-9-7-3 7-3Z"
+            transform={`rotate(${36 * i})`}
+            fill={i % 2 ? '#fffad0' : '#ffbc47'}
+          />
+        ))}
+      </g>
+    </g>
+  );
+}
+function Fox({ x, y, step }: { x: number; y: number; step: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <path d="M-12 0Q-55 8-32-34L-18-22" fill="#e17636" />
@@ -20,8 +51,13 @@ function Fox({ x, y }: { x: number; y: number }) {
       <circle cx="-8" cy="-43" r="2.4" fill="#332b39" />
       <circle cx="8" cy="-43" r="2.4" fill="#332b39" />
       <circle cy="-31" r="3" fill="#332b39" />
-      <path d="M-10-2v8m20-8v8" stroke="#663d32" strokeWidth="8" strokeLinecap="round" />
-      <path d="M-16-21h32" stroke="#68adb1" strokeWidth="7" />
+      <path
+        d={`M-10-2l${step} 8M10-2l${-step} 8`}
+        stroke="#663d32"
+        strokeWidth="8"
+        strokeLinecap="round"
+      />
+      <path d={`M-36 ${-22 + step}L-16-21h32`} stroke="#68adb1" strokeWidth="7" />
     </g>
   );
 }
@@ -31,24 +67,46 @@ export function AdventureArt({
   options,
   world,
   label,
+  course,
+  readyToJump,
+  canPlay,
+  done,
 }: {
+  course: {
+    level: number;
+    chapter: number;
+    theme: RouteTheme;
+    difficulty: PlaygroundConfig['difficulty'];
+  };
+  readyToJump: boolean;
+  canPlay: boolean;
+  done: boolean;
   scene: Playground;
   options: Option[];
   world: PlaygroundState;
   label: string;
 }) {
   const fruit = tree(world, options.length);
+  const river = riverLayout(course);
+  const { level, chapter, theme } = course;
+  const vista = (
+    <LevelLandmarks theme={theme} scene={scene} level={level} chapter={chapter} time={world.time} />
+  );
+  const finish = world.hit !== null && done;
+  const arrival =
+    scene === 'runner'
+      ? { x: 110, y: 237 }
+      : scene === 'drum'
+        ? { ...dock(world.hit ?? 0, options.length), y: 310 }
+        : scene === 'space'
+          ? planet(world.hit ?? 0, options.length, course, world.time)
+          : world;
   return (
     <svg viewBox="0 0 480 400" aria-label={label} role="img">
       <defs>
         <linearGradient id={`sky-${scene}`} x2="0" y2="1">
-          <stop
-            stopColor={scene === 'space' ? '#171e50' : scene === 'boat' ? '#78d6d4' : '#bde5d9'}
-          />
-          <stop
-            offset="1"
-            stopColor={scene === 'space' ? '#59608d' : scene === 'boat' ? '#319fad' : '#f9edc6'}
-          />
+          <stop stopColor={theme.sky} />
+          <stop offset="1" stopColor={scene === 'boat' ? '#319fad' : theme.horizon} />
         </linearGradient>
         <pattern id="river-ripples" width="85" height="55" patternUnits="userSpaceOnUse">
           <path
@@ -59,11 +117,6 @@ export function AdventureArt({
             fill="none"
           />
         </pattern>
-        <linearGradient id="forest-depth" x2="0" y2="1">
-          <stop stopColor="#102e38" />
-          <stop offset=".65" stopColor="#357966" />
-          <stop offset="1" stopColor="#aec480" />
-        </linearGradient>
         <radialGradient id="nebula">
           <stop stopColor="#366194" stopOpacity=".6" />
           <stop offset="1" stopColor="#101a37" stopOpacity="0" />
@@ -72,31 +125,18 @@ export function AdventureArt({
       <rect width="480" height="400" fill={`url(#sky-${scene})`} />
       {scene === 'runner' && (
         <>
-          <rect width="480" height="400" fill="url(#forest-depth)" />
-          <path d="M320 0L110 330H175L400 0Z" fill="#e8f8b4" opacity=".09" />
-          {Array.from({ length: 24 }, (_, i) => (
-            <path
-              key={i}
-              d={`M${i * 27 - ((world.distance * 0.12) % 27)} 0v${100 + (i % 5) * 28}`}
-              stroke="#102f38"
-              strokeWidth={5 + (i % 3) * 4}
-              opacity=".45"
-            />
-          ))}
-          <circle cx="385" cy="60" r="30" fill="#fff5be" opacity=".8" />
-          <path d="M0 205Q90 75 180 170T480 130V400H0" fill="#7fbea6" />
-          <path d="M0 260Q100 150 210 240T480 210V400H0" fill="#47977d" />
+          {vista}
           {[0, 1, 2, 3, 4].map((i) => {
             const x = i * 150 - ((world.distance * 0.25) % 150);
             return (
-              <g key={i} transform={`translate(${x} 0)`}>
+              <g key={i} transform={`translate(${x} 155) scale(.54)`}>
                 <path d="M18 110v220" stroke="#668064" strokeWidth="12" />
                 <ellipse cx="18" cy="105" rx="49" ry="72" fill="#37846e" />
                 <ellipse cx="30" cy="85" rx="28" ry="44" fill="#4f9c78" />
               </g>
             );
           })}
-          <path d="M0 330Q100 320 200 332T480 330V400H0" fill="#b6cc70" />
+          <path d="M0 330Q100 320 200 332T480 330V400H0" fill={theme.land} />
           <path d="M0 352h480" stroke="#e4d298" strokeWidth="34" />
           {Array.from({ length: 4 }, (_, offset) => {
             const ordinal = Math.max(0, fruit.ordinal - 1) + offset;
@@ -108,9 +148,17 @@ export function AdventureArt({
               <g key={ordinal} transform={`translate(${x} 0)`}>
                 <path d="M0 330V210" stroke="#9a7951" strokeWidth="10" />
                 <ellipse cy="205" rx="55" ry="38" fill="#5c9d6b" />
-                <circle cy="251" r="30" fill="#f6c951" />
+                {readyToJump && fruit.ordinal === ordinal && (
+                  <circle cy="251" r="40" stroke="#fff7b2" strokeWidth="6" fill="none" />
+                )}
+                <circle cy="251" r="33" fill="#ffda6f" stroke="#986227" strokeWidth="2" />
                 <path d="M0 223q-5-12 8-15" fill="none" stroke="#4d794a" strokeWidth="4" />
-                <text y="258" textAnchor="middle" fontSize="24" fill="#463b30">
+                <text
+                  y="258"
+                  textAnchor="middle"
+                  fontSize={(options[ordinal % options.length]?.label.length ?? 0) > 4 ? 18 : 23}
+                  fill="#463b30"
+                >
                   {options[ordinal % options.length]?.label}
                 </text>
                 <g transform="translate(-120 318)">
@@ -130,31 +178,40 @@ export function AdventureArt({
             );
           })}
           <path d="M0 367H480M0 347H480" stroke="#806b49" strokeWidth="1" opacity=".4" />
-          <Fox x={110} y={world.y} />
-          <text x="24" y="30" fontSize="15" fill="#244e42">
-            ✦ 跳起来，摘拼音果
-          </text>
+          {readyToJump && (
+            <g stroke="#fff9b8" strokeWidth="6" strokeLinecap="round" fill="none">
+              <path d="M92 205l18-17 18 17M92 224l18-17 18 17" />
+              <ellipse cx="110" cy="337" rx="30" ry="6" />
+            </g>
+          )}
+          <Fox x={110} y={world.y} step={world.jumping ? 6 : Math.sin(world.distance / 9) * 6} />
         </>
       )}
       {scene === 'boat' && (
         <>
           <rect width="480" height="400" fill="url(#river-ripples)" />
           <path d="M0 0H480V31Q370 55 240 33T0 42Z" fill="#9fc987" />
-          <path d="M0 0Q35 200 12 400H0M480 0Q448 260 475 400H480" fill="#83b984" />
+          <path d="M0 0Q35 200 12 400H0M480 0Q448 260 475 400H480" fill={theme.land} />
+          {vista}
           {options.map((o, i) => {
             const at = dock(i, options.length);
             return (
               <g key={o.id} transform={`translate(${at.x} ${at.y})`}>
                 <rect x="-30" y="-8" width="60" height="50" rx="8" fill="#bb8e61" />
                 <path d="M-24 8h48m-48 14h48" stroke="#e5bf82" strokeWidth="3" />
-                <path d="M-28-15v-35h56v35Z" fill="#fff5d4" stroke="#58866f" strokeWidth="3" />
-                <text y="-26" textAnchor="middle" fontSize="24" fill="#254b47">
+                <path d="M-43-15v-35h86v35Z" fill="#fff5d4" stroke="#58866f" strokeWidth="3" />
+                <text
+                  y="-26"
+                  textAnchor="middle"
+                  fontSize={o.label.length > 4 ? 19 : 23}
+                  fill="#254b47"
+                >
                   {o.label}
                 </text>
               </g>
             );
           })}
-          {playgrounds.boat.rocks.map((r, i) => (
+          {river.rocks.map((r, i) => (
             <g key={i}>
               <ellipse
                 cx={r.x}
@@ -168,26 +225,34 @@ export function AdventureArt({
               <path d={`M${r.x - 15} ${r.y - 22}l15 -5 18 20-30 -3Z`} fill="#a8bbb6" />
             </g>
           ))}
-          {playgrounds.boat.ducklings.map((d, i) =>
+          {river.ducklings.map((d, i) =>
             world.collected.includes(i) ? null : (
               <g key={i} transform={`translate(${d.x} ${d.y})`}>
-                <ellipse rx="12" ry="8" fill="#ffdf71" />
-                <circle cx="8" cy="-8" r="8" fill="#ffe592" />
-                <path d="M14-10l9 4-9 2" fill="#db8844" />
-                <circle cx="10" cy="-10" r="1.5" fill="#394553" />
+                <Duck />
               </g>
             ),
           )}
           {world.destination && (
-            <circle
-              cx={world.destination.x}
-              cy={world.destination.y}
-              r="12"
-              fill="none"
-              stroke="#fff"
-              strokeWidth="2"
-              strokeDasharray="4 4"
-            />
+            <>
+              <polyline
+                points={[world, world.destination, ...world.route]
+                  .map((p) => p.x + ',' + p.y)
+                  .join(' ')}
+                stroke="#fff4bd"
+                strokeWidth="3"
+                strokeDasharray="5 8"
+                fill="none"
+              />
+              <circle
+                cx={world.destination.x}
+                cy={world.destination.y}
+                r="12"
+                fill="none"
+                stroke="#fff"
+                strokeWidth="2"
+                strokeDasharray="4 4"
+              />
+            </>
           )}
           <g transform={`translate(${world.x} ${world.y})`}>
             <ellipse cy="7" rx="25" ry="33" fill="#176c88" opacity=".35" />
@@ -201,13 +266,30 @@ export function AdventureArt({
             <circle cy="-7" r="11" fill="#e9793c" />
             <path d="M-9-13l-4-12 12 7 11-7-2 13" fill="#e9793c" />
             <path d="M-9-6L0-1 9-6" fill="#fff2d2" />
+            {world.collected.map((id, i) => (
+              <g
+                key={id}
+                transform={`translate(${(i - (world.collected.length - 1) / 2) * 15} 22) scale(.58)`}
+              >
+                <Duck />
+              </g>
+            ))}
           </g>
         </>
       )}
       {scene === 'space' && (
         <>
           <ellipse cx="380" cy="180" rx="280" ry="210" fill="url(#nebula)" />
-          <path d="M120 400L220 0M360 400L260 0" stroke="#83bde6" opacity=".13" />
+          {vista}
+          {canPlay && (
+            <path
+              d={`M${world.x} ${world.y - 24}V46`}
+              stroke="#a2f8ff"
+              strokeWidth="2"
+              strokeDasharray="5 9"
+              opacity=".48"
+            />
+          )}
           {Array.from({ length: 32 }, (_, i) => (
             <circle
               key={i}
@@ -219,9 +301,20 @@ export function AdventureArt({
             />
           ))}
           {options.map((o, i) => {
-            const at = planet(i, options.length);
+            const at = planet(i, options.length, course, world.time);
+            const linedUp = Math.abs(at.x - world.x) < 22;
             return (
               <g key={o.id} transform={`translate(${at.x} ${at.y})`}>
+                {linedUp && canPlay && (
+                  <ellipse
+                    rx="48"
+                    ry="36"
+                    fill="none"
+                    stroke="#c8ffd8"
+                    strokeDasharray="8 5"
+                    strokeWidth="2"
+                  />
+                )}
                 <path
                   d="M-42 12L-31-15-15-24H15L31-15 42 12 24 21H-24Z"
                   fill="#193651"
@@ -233,8 +326,13 @@ export function AdventureArt({
                   stroke="#f4ce79"
                   strokeWidth="4"
                 />
-                <rect x="-22" y="-17" width="44" height="34" rx="5" fill="#cef2ef" />
-                <text textAnchor="middle" y="8" fill="#293255" fontSize="24">
+                <rect x="-36" y="-17" width="72" height="34" rx="5" fill="#cef2ef" />
+                <text
+                  textAnchor="middle"
+                  y="8"
+                  fill="#293255"
+                  fontSize={o.label.length > 4 ? 18 : 22}
+                >
                   {o.label}
                 </text>
               </g>
@@ -246,13 +344,27 @@ export function AdventureArt({
             <path d="M0-10v16" stroke="#1a3964" strokeWidth="5" />
           </g>
           {world.shot && (
-            <path d={`M${world.shot.x} ${world.shot.y}v20`} stroke="#7bffff" strokeWidth="5" />
+            <g transform={`translate(${world.shot.x} ${world.shot.y})`}>
+              <path d="M0 3v32" stroke="#7bffff" strokeWidth="5" strokeLinecap="round" />
+              <rect
+                x="-11"
+                y="-9"
+                width="22"
+                height="18"
+                rx="3"
+                fill="#ffd278"
+                stroke="#fffbe3"
+                strokeWidth="2"
+              />
+              <path d="M-11 0h22M0-9V9" stroke="#bb673b" strokeWidth="3" />
+            </g>
           )}
         </>
       )}
       {scene === 'drum' && (
         <>
           <rect width="480" height="400" fill="#101d38" />
+          {vista}
           {Array.from({ length: 12 }, (_, i) => (
             <path
               key={i}
@@ -261,32 +373,66 @@ export function AdventureArt({
               opacity=".3"
             />
           ))}
+          <path d="M15 310H465" stroke="#ffe18b" strokeWidth="3" />
           {options.map((o, i) => {
             const x = 60 + (i * 360) / Math.max(1, options.length - 1);
             const y = rhythmNote(world.time, i);
+            const lit =
+              canPlay && Math.abs(y - playgrounds.drum.strikeY) <= playgrounds.drum.window;
+            const color = [theme.accent, '#70e2dd', '#d7acff', '#a3eab6'][i];
             return (
               <g key={o.id}>
-                <path d={`M${x} 0V400`} stroke="#3a537a" strokeWidth="2" />
+                <path
+                  d={`M${x} 0V400`}
+                  stroke={color}
+                  strokeWidth="88"
+                  opacity={lit ? 0.26 : 0.08}
+                />
+                {lit && (
+                  <circle
+                    cx={x}
+                    cy="310"
+                    r="52"
+                    fill="none"
+                    stroke="#fff7c7"
+                    strokeWidth="3"
+                    strokeDasharray="3 8"
+                  />
+                )}
                 <rect
                   x={x - 38}
                   y="275"
                   width="76"
                   height="70"
                   rx="8"
-                  fill="#233959"
-                  stroke="#6ee7ec"
+                  fill={lit ? '#795721' : '#233959'}
+                  stroke={lit ? '#ffe996' : color}
                   strokeWidth="2"
                 />
-                <rect x={x - 32} y={y - 23} width="64" height="46" rx="7" fill="#78e0e1" />
-                <text x={x} y={y + 8} textAnchor="middle" fontSize="25" fill="#10263d">
+                <path d={`M${x - 44} 310h88`} stroke="#ffe18b" strokeWidth="4" />
+                <rect
+                  x={x - 44}
+                  y={y - 23}
+                  width="88"
+                  height="46"
+                  rx="12"
+                  fill={lit ? '#ffe28b' : color}
+                />
+                <text
+                  x={x}
+                  y={y + 8}
+                  textAnchor="middle"
+                  fontSize={o.label.length > 4 ? 20 : 25}
+                  fill="#10263d"
+                >
                   {o.label}
                 </text>
               </g>
             );
           })}
-          <path d="M15 310H465" stroke="#ffe18b" strokeWidth="3" />
         </>
       )}
+      {finish && <Arrival x={arrival.x} y={arrival.y} />}
     </svg>
   );
 }

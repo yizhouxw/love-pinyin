@@ -308,3 +308,38 @@
 .adventure-targets button:active {
   transform: translate(-50%, -50%);
 }
+
+.adventure-canvas svg text,
+.adventure-run-controls > div button {
+  font-family: var(--pinyin-font);
+  font-weight: 600;
+}
+.adventure-space .adventure-targets button {
+  width: 24%;
+  height: 24%;
+  border-radius: 12px;
+}
+.adventure-run-controls button[data-jump='true'] {
+  background: #ffdd71;
+  box-shadow: 0 3px 0 #966222;
+  color: #3f330d;
+}
+.adventure-sparks {
+  animation: game-arrival 590ms ease-out both;
+}
+.adventure:has(.adventure-overlay) .adventure-sparks {
+  animation-play-state: paused;
+}
+@keyframes game-arrival {
+  0% {
+    transform: scale(0.55);
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.65) rotate(14deg);
+    opacity: 0;
+  }
+}

@@ -7,6 +7,8 @@ export type PlaygroundConfig = {
   speed: number;
   assist: boolean;
   interactive?: boolean;
+  level?: number;
+  chapter?: number;
   difficulty?: 'gentle' | 'steady' | 'challenge';
 };
 export type PlaygroundState = {
@@ -51,8 +53,47 @@ export function startPlayground(): PlaygroundState {
 export function dock(index: number, count: number): Point {
   return { x: 60 + (index * 360) / Math.max(1, count - 1), y: 78 };
 }
-export function planet(index: number, count: number): Point {
-  return { ...dock(index, count), y: 80 + (index % 2) * 38 };
+type Course = Pick<PlaygroundConfig, 'level' | 'chapter' | 'difficulty'>;
+
+// A fixed lane centre for tap/keyboard alignment, with the same orbit for art and collision.
+export function planet(index: number, count: number, course: Course = {}, time?: number): Point {
+  const { level = 1, chapter = 0, difficulty = 'gentle' } = course;
+  const orbit = data.space.orbitHeights[(level - 1 + chapter) % data.space.orbitHeights.length]!;
+  const centre = { x: dock(index, count).x, y: orbit[index % 2]! };
+  if (time === undefined) return centre;
+  const phase = time * (0.85 + level * 0.1) + index * 2 + chapter;
+  return {
+    x: centre.x + Math.sin(phase) * data.space.drift[difficulty],
+    y: centre.y + Math.cos(phase * 1.3) * (6 + level),
+  };
+}
+
+const channels = [data.boat, ...data.boat.channels];
+const waterways = Array.from({ length: 6 }, (_, level) =>
+  Array.from({ length: 3 }, (_, chapter) => {
+    const channel = channels[(level + chapter) % channels.length]!;
+    const offset = (level % 3) * 9;
+    const place = <T extends Point>(p: T) => ({
+      ...p,
+      x: (level < 3 ? p.x : 480 - p.x) + offset,
+    });
+    return {
+      rocks: channel.rocks.map(place),
+      ducklings: channel.ducklings.map(place),
+      launchX: data.boat.launch[(chapter + level) % data.boat.launch.length]!,
+    };
+  }),
+);
+export function riverLayout({ level = 1, chapter = 0 }: Course = {}) {
+  return waterways[level - 1]?.[chapter] ?? waterways[0]![0]!;
+}
+
+export function jumpCue(state: PlaygroundState, speed: number, count: number) {
+  if (state.y < data.runner.ground || state.hit !== null) return false;
+  const dx = tree(state, count).x - 110;
+  // Reserve room on both sides of the arc for a touch and a slower frame.
+  const velocity = speed * data.runner.speed;
+  return dx >= velocity * 0.2 && dx <= velocity * 0.62;
 }
 export function tree(state: PlaygroundState, count: number) {
   const step = data.runner.treeSpacing;
@@ -77,8 +118,7 @@ export function sail(state: PlaygroundState, point: Point): PlaygroundState {
   };
 }
 /** Shortest safe route through a small visibility graph around circular reefs. */
-export function boatRoute(from: Point, target: Point): Point[] {
-  const reefs = data.boat.rocks;
+export function boatRoute(from: Point, target: Point, reefs = data.boat.rocks): Point[] {
   const nodes: Point[] = [
     from,
     target,
@@ -123,8 +163,30 @@ export function boatRoute(from: Point, target: Point): Point[] {
   for (let at = 1; at !== 0; at = previous[at]!) result.unshift(nodes[at]!);
   return result;
 }
-export function sailToDock(state: PlaygroundState, index: number, count: number): PlaygroundState {
-  const route = boatRoute(state, dock(index, count));
+export function sailToDock(
+  state: PlaygroundState,
+  index: number,
+  count: number,
+  course: Course = {},
+): PlaygroundState {
+  const { rocks, ducklings } = riverLayout(course);
+  const target = dock(index, count);
+  let route = boatRoute(state, target, rocks);
+  // Take a nearby passenger on the way upstream. Never backtrack or require a rescue.
+  if (!state.collected.length && state.y > 300) {
+    const length = (path: Point[]) =>
+      path.reduce((d, p, i) => d + separation(p, path[i - 1] ?? state), 0);
+    let best = length(route) + 100;
+    for (const duck of ducklings) {
+      const first = boatRoute(state, duck, rocks);
+      const last = boatRoute(duck, target, rocks);
+      const path = [...first, ...last];
+      if (first.length && last.length && length(path) < best) {
+        route = path;
+        best = length(path);
+      }
+    }
+  }
   return { ...state, destination: route[0] ?? null, route: route.slice(1), chosen: index };
 }
 export function stepPlayground(
@@ -152,14 +214,21 @@ export function stepPlayground(
     const fruit = tree(s, c.count);
     if (s.jumping && Math.abs(fruit.x - 110) < 32 && s.y < 280) s.hit = fruit.index;
     const logX = fruit.x - 120;
-    if (c.interactive !== false && Math.abs(logX - 110) < 22 && s.y > 306 && s.flash === 0) {
+    if (
+      c.interactive !== false &&
+      Math.abs(logX - 110) < 22 &&
+      !s.jumping &&
+      s.y > 306 &&
+      s.flash === 0
+    ) {
       s.misses++;
       s.flash = 0.8;
-      s.vy = -220;
+      s.vy = -95;
       s.jumping = false;
     }
   }
   if (c.scene === 'boat' && s.destination) {
+    const { rocks, ducklings } = riverLayout(c);
     const delta = { x: s.destination.x - s.x, y: s.destination.y - s.y },
       distance = Math.hypot(delta.x, delta.y);
     const step = Math.min(distance, data.boat.speed * c.speed * dt);
@@ -167,7 +236,7 @@ export function stepPlayground(
       x: s.x + (distance ? (delta.x / distance) * step : 0),
       y: s.y + (distance ? (delta.y / distance) * step : 0),
     };
-    if (data.boat.rocks.some((r) => separation(next, r) < r.radius + data.boat.hullRadius)) {
+    if (rocks.some((r) => separation(next, r) < r.radius + data.boat.hullRadius)) {
       s.destination = null;
       s.route = [];
       s.misses++;
@@ -175,12 +244,12 @@ export function stepPlayground(
     } else {
       s.x = next.x;
       s.y = next.y;
-      if (distance < 4) {
+      if (step === distance) {
         s.destination = s.route[0] ?? null;
         s.route = s.route.slice(1);
       }
     }
-    data.boat.ducklings.forEach((duck, i) => {
+    ducklings.forEach((duck, i) => {
       if (!s.collected.includes(i) && separation(s, duck) < 30) s.collected = [...s.collected, i];
     });
     for (let i = 0; i < c.count; i++)
@@ -194,8 +263,9 @@ export function stepPlayground(
   if (c.scene === 'space' && s.shot) {
     const beam = { ...s.shot, y: s.shot.y - data.space.beamSpeed * dt };
     s.shot = beam.y < -20 ? null : beam;
+    if (!s.shot) s.flash = 0.7;
     for (let i = 0; i < c.count; i++) {
-      if (separation(beam, planet(i, c.count)) < 32) s.hit = i;
+      if (separation(beam, planet(i, c.count, c, s.time)) < 32) s.hit = i;
     }
   }
   if (c.interactive === false) s.hit = prior.hit;
@@ -208,4 +278,12 @@ export function fireBeam(s: PlaygroundState): PlaygroundState {
 }
 export function rhythmNote(time: number, index: number) {
   return ((time * data.drum.noteSpeed + index * data.drum.spacing) % data.drum.cycle) - 40;
+}
+
+// A beat occurs exactly as a note centre crosses the line. Unoccupied lanes are rests.
+export function rhythmBeat(time: number) {
+  const { noteSpeed, spacing, cycle, strikeY } = data.drum;
+  const beat = Math.floor((time * noteSpeed + cycle - 40 - strikeY) / spacing);
+  const steps = cycle / spacing;
+  return { beat, lane: (steps - (beat % steps)) % steps };
 }

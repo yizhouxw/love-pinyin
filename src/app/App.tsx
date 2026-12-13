@@ -47,8 +47,8 @@ export function App({ Play }: ShellProps) {
       {!isGuest() && household?.paired && (
         <aside className="guest-banner family-banner" aria-label="家庭模式">
           <span>
-            <strong>{isNativeApp() ? '离线学习' : '家庭学习'}</strong> ·{' '}
-            {isNativeApp() ? '进度保存在此设备' : '进度已连接家庭电脑'}
+            <strong>{Play ? '拼音游戏' : isNativeApp() ? '离线学习' : '家庭学习'}</strong> ·{' '}
+            {isNativeApp() || isMacApp() ? '进度保存在此设备' : '进度已连接家庭电脑'}
           </span>
         </aside>
       )}
