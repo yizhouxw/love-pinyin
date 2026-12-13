@@ -2,6 +2,8 @@
 
 React + TypeScript + Vite 输出静态网页，FastAPI + Uvicorn 在 Mac 上提供同源网页、API和音频，Python 标准库 SQLite 保存家庭档案。版本由锁文件固定，见[依赖记录](engineering/dependencies.md)。不需要声学 worker、云服务或模型。
 
+[两个 Web 入口](adr/0048-focused-apps.md)共享同源家庭服务。爱拼音 `/` 的 `#daily-reading` 打开拼音天天练，`#word-practice` 与 `#texts` 分别打开课文学习页的词语和背诵模式，共用当前课。`#poetry` 独立选择诗词。拼音游戏 `/play.html` 单独装配游戏乐园和小卖部。
+
 ```mermaid
 flowchart LR
   Browser[电脑 / iPad / 手机浏览器] -->|同源 API 与声音| Mac[Mac FastAPI]

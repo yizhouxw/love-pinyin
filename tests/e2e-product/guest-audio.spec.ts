@@ -17,7 +17,7 @@ test('ACCESS-01: unpaired guest plays actual standard pronunciation and lesson r
   });
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验' }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   const standard = page.waitForResponse(
     (response) =>
       response.url().includes('/guest/audio/') && [200, 206].includes(response.status()),

@@ -15,7 +15,7 @@ for (const game of catalog.games) {
     await page.goto(appUrl);
     await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
     await page.getByRole('button', { name: '连接家庭' }).click();
-    await expect(page.getByRole('button', { name: '课堂学习' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '拼音课堂', exact: true })).toBeVisible();
     const csrf = (await page.context().cookies()).find((c) => c.name === 'lp_csrf')!.value;
     const legacy = await page.request.put(`${appUrl}/api/v1/household/settings`, {
       headers: { 'X-LP-CSRF': csrf, Origin: appUrl },

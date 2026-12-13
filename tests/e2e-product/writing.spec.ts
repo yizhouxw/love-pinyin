@@ -19,7 +19,7 @@ test('WRITE-01: actual handwriting voice, stroke controls, audio exclusivity and
   });
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.getByRole('button', { name: '播放课程录音', exact: true }).click();
   await expect
     .poll(() => page.getByLabel('课程录音播放进度').evaluate((e: HTMLAudioElement) => e.paused))

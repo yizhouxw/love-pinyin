@@ -32,6 +32,7 @@ async function readDaily(offline?: DailyReading): Promise<DailyReading> {
 
 export function DailyReadingPage({
   offline,
+  requestedDay,
   contentId = 'original',
   spellingSyllables,
   onBack,
@@ -41,6 +42,7 @@ export function DailyReadingPage({
   onGapChange,
 }: {
   offline?: DailyReading;
+  requestedDay?: string;
   contentId?: string;
   spellingSyllables: readonly string[];
   onBack: () => void;
@@ -57,10 +59,13 @@ export function DailyReadingPage({
   const [error, setError] = useState(false);
   const [saved] = useState(readPosition);
   const [dayId, setDayId] = useState(
-    () => offline?.days.find((d) => d.id === saved.day)?.id ?? 'day-01',
+    () =>
+      offline?.days.find((d) => d.id === (requestedDay ?? saved.day))?.id ??
+      offline?.days[0]?.id ??
+      'day-01',
   );
   const [sectionId, setSectionId] = useState<string | null>(() =>
-    saved.source === contentId ? (saved.section ?? null) : null,
+    saved.day === dayId && saved.source === contentId ? (saved.section ?? null) : null,
   );
   const [choosingDay, setChoosingDay] = useState(false);
   const [characterReading, setCharacterReading] = useState(false);
@@ -212,7 +217,7 @@ export function DailyReadingPage({
     </CourseNavigation>
   );
   return (
-    <section className="daily-page" aria-label="天天练拼音">
+    <section className="daily-page" aria-label="拼音天天练">
       <TeachingHeader className="daily-header" onBack={onBack}>
         {coursePicker}
         <div className="page-context-tools">
@@ -233,7 +238,7 @@ export function DailyReadingPage({
         <div className="daily-heading">
           <div>
             <p className="eyebrow">学校练习 · 每天读一点</p>
-            <h1>天天练拼音</h1>
+            <h1>拼音天天练</h1>
             <p>点小节开始，也可以从第一节读起。</p>
           </div>
           <PracticeSettings

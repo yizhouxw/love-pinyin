@@ -71,7 +71,7 @@ test('VOICE-05: actual narration and course audio decode, replay and separate fr
     expect(asset.peak, asset.id).toBeGreaterThan(0.001);
   }
 
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   const courseAudio = page.locator('.family-course-audio audio');
   await expect(courseAudio).toHaveAttribute('controls', '');
   await page.getByRole('button', { name: '播放课程录音', exact: true }).click();

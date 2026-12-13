@@ -49,7 +49,7 @@ test('SOURCE-01: actual selected audio decodes, plays and completes a local list
     expect(result.seconds, result.id).toBeLessThan(10);
     expect(result.peak, result.id).toBeGreaterThan(0.01);
   }
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await openSection(page, '知识与教学提示');
   await page.getByRole('button', { name: 'a 播放标准音', exact: true }).click();
   await expect(page.getByRole('button', { name: 'a 停止播放', exact: true })).toBeVisible();

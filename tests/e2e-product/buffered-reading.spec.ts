@@ -14,7 +14,6 @@ test('UX-10: a failed daily demonstration leaves the playback and next-item cont
   await page.route('**/api/v1/daily-audio/**', (route) => route.abort());
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const reader = page.getByLabel('当前跟读内容');
@@ -42,7 +41,6 @@ test('DAILY-06: simulated page visibility clears preparation and returning prepa
   await observeReadingMedia(page);
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const reader = page.getByLabel('当前跟读内容');
@@ -80,7 +78,6 @@ test('DAILY-06: fully prepared short clips replay and switch with the audio netw
   const requests: string[] = [];
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const reader = page.getByLabel('当前跟读内容');
@@ -118,7 +115,6 @@ test('DAILY-06: interrupted first download retries once and remains playable', a
   });
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   const reader = page.getByLabel('当前跟读内容');

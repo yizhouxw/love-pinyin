@@ -1,8 +1,8 @@
 # 爱拼音 iPhone / iPad
 
-本工程对应 [SPEC-023](../../docs/specs/SPEC-023-ios-app.md)。爱拼音可离线学习拼音、词语与课文，拼音游戏提供四款游戏和小卖部。答题、进度和游戏时长存放在当前设备。到期复习和跨端备份分别由 GitHub Issue [#36](https://github.com/yizhouxw/love-pinyin/issues/36) 和 [#37](https://github.com/yizhouxw/love-pinyin/issues/37) 跟踪。
+本工程对应 [SPEC-023](../../docs/specs/SPEC-023-ios-app.md)。爱拼音与拼音游戏是两个独立应用。爱拼音的「拼音学习」提供拼音天天练和拼音课堂，「课文学习」让词语练习与课文背诵共用选课，首页「诗词积累」可直接选诗。四款游戏和小卖部由拼音游戏提供。答题、进度和游戏时长存放在当前设备。到期复习和跨端备份分别由 GitHub Issue [#36](https://github.com/yizhouxw/love-pinyin/issues/36) 和 [#37](https://github.com/yizhouxw/love-pinyin/issues/37) 跟踪。
 
-在 iOS 或 iPadOS 17 及以上，可在「家长管理 → 本地语音识别模型」主动下载 Qwen3-ASR 0.6B MLX 8-bit 权重，约 1.01 GB。下载及校验完成后，天天练拼音和小卖部在设备内录音和识别，独立于家庭 Mac。安装包只带下载清单，缺少模型时可人工确认。
+在 iOS 或 iPadOS 17 及以上，可在「家长管理 → 本地语音识别模型」主动下载 Qwen3-ASR 0.6B MLX 8-bit 权重，约 1.01 GB。下载及校验完成后，拼音天天练和小卖部可在设备内录音和识别，不依赖家庭 Mac。安装包只带下载清单，缺少模型时可人工确认。
 
 ## 准备和构建
 
@@ -51,7 +51,11 @@ xcodebuild -project deploy/ios/LovePinyin.xcodeproj -scheme LovePinyin \
 2. 为 LovePinyin target 选择该 Team 并使用自动签名。若需要保持工程文件原样，将团队 ID 写入本机忽略文件 `deploy/ios/Signing.local`，格式为 `DEVELOPMENT_TEAM = 团队ID`。
 3. 解锁已连接的 iPhone 或 iPad，按系统提示信任 Mac 并启用开发者模式。选该设备为运行目标，点击 Run。免费签名七天到期，届时用 Xcode 重新签名安装。
 4. 如果首次打开提示开发者不受信任，先保持设备联网，在「设置 → 通用 → VPN 与设备管理」选择当前「开发者 App」的签名账号，按系统提示完成信任，再尝试打开爱拼音。
-5. 首次打开成功后，断开 USB、关闭 Wi-Fi 和蜂窝。分别在 iPhone 和 iPad 上冷启动，确认显示 14 课，分别打开课堂听写、天天练拼音和词语天天练。检查拼音字形、笔顺、标准音、词语连播和逐字高亮，试播课程录音并拖动播放进度。完成一道有声客观题后关闭 App，再打开确认能继续同一轮练习。切换横竖屏和 iPad 窗口大小，离开前台时验证停止播放。单独记录两台设备结果。
+5. 首次打开成功后，断开 USB，关闭 Wi-Fi 和蜂窝网络。分别在 iPhone 和 iPad 上冷启动爱拼音，逐项检查并单独记录两台设备的结果。
+   - 首页点「拼音天天练」，切换小节和条目，返回后确认可续练。进入「拼音课堂」，展开 14 课目录，检查字形、笔顺和标准音，试播课程录音并拖动进度条。点「本课天天练」，核对打开的是所选课的练习。
+   - 在「课文学习」点「词语练习」，选课检查连播、逐字高亮和听写。返回首页点「课文背诵」，确认保留同一课。公开包只含自编短文时，应显示「拓展朗读」。
+   - 从首页点「诗词积累」，选篇、听读和遮文背诵。切换课文后再进诗词积累，确认仍是所选诗词。
+   - 完成一道有声客观题后关闭 App，再打开确认能继续同一轮练习。切换横竖屏和 iPad 窗口大小，离开前台时验证停止播放。
 
 参考 [Apple 真机运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)和 [Personal Team 限制](https://developer.apple.com/help/account/basics/about-your-developer-account/)。
 

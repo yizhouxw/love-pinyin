@@ -19,7 +19,7 @@ export function useLessonNavigation({
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.getElementById(`lesson-heading-${lessonViewId}`)?.focus({ preventScroll: true });
     } else if (previousLessonView.current) {
-      document.querySelector<HTMLButtonElement>('.listen-lesson-button')?.focus();
+      document.getElementById('entry-pinyin')?.focus();
     }
     previousLessonView.current = lessonViewId;
   }, [lessonViewId]);

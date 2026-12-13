@@ -22,7 +22,7 @@ test('PHONE-01: classroom question and response controls fit on a small phone', 
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.getByRole('button', { name: '练一练', exact: true }).click();
   await page.getByRole('button', { name: '开始本课练习' }).click();
   const controls = [
@@ -41,7 +41,6 @@ test('PHONE-02: daily reading and dictation controls stay with their material', 
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   const start = page.getByRole('button', { name: '开始第 1 份跟读' });
   await checkFirstScreen(page, [start]);
@@ -55,7 +54,7 @@ test('PHONE-02: daily reading and dictation controls stay with their material', 
   await page.setViewportSize({ width: 667, height: 375 });
   await checkFirstScreen(page, reading);
   await page.getByRole('button', { name: '返回首页' }).click();
-  await page.getByRole('button', { name: '进入词语天天练' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.getByRole('button', { name: /^选择课程/ }).click();
   await page
     .getByRole('dialog')
@@ -102,7 +101,6 @@ test('DAILY-18: phone practice picker shares the word course sheet and preserves
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   const next = page.getByRole('button', { name: '下一份', exact: true });
   await next.click();
@@ -134,7 +132,7 @@ test('WORD-19: large phone word cards keep tone marks with their characters', as
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '进入词语天天练' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   const cards = page.getByRole('region', { name: '本课词语' });
   for (const [width, height] of [
     [320, 568],

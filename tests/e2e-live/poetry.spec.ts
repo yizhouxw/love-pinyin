@@ -8,8 +8,8 @@ test('POEM-02 选篇、播放、遮文及返回', async ({ page, appUrl }) => {
     .getByRole('button', { name: /访客体验/ })
     .first()
     .click();
-  await page.locator('#entry-texts').click();
-  await page.locator('#entry-poetry').click();
+  await page.getByRole('button', { name: '诗词积累', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '诗词积累', exact: true })).toBeVisible();
   for (const selector of ['.poetry-byline ruby', '.poetry-lines ruby']) {
     const glyph = page.locator(selector).first();
     await expect(glyph).toHaveCSS('font-family', /Andika Pinyin.*LXGW WenKai/);
@@ -44,8 +44,7 @@ test('POEM-02 选篇、播放、遮文及返回', async ({ page, appUrl }) => {
     .poll(() => page.locator('audio').evaluate((audio: HTMLAudioElement) => audio.currentTime))
     .toBeGreaterThan(0);
   await page.getByRole('button', { name: '返回首页' }).click();
-  await expect(page.locator('#entry-texts')).toBeFocused();
-  await page.locator('#entry-texts').click();
+  await expect(page.locator('#entry-poetry')).toBeFocused();
   await page.locator('#entry-poetry').click();
   await expect(catalog).toHaveAccessibleName(/凉州词.*王翰/);
   await page.reload();
@@ -62,7 +61,6 @@ for (const category of ['课内', '课外'])
       .getByRole('button', { name: /访客体验/ })
       .first()
       .click();
-    await page.locator('#entry-texts').click();
     await page.locator('#entry-poetry').click();
 
     const lines = page.locator('.poetry-lines p');
@@ -113,7 +111,6 @@ test('POEM-09 家庭重新打开后恢复最后确认的篇目', async ({ page, 
   const code = (await page.locator('.pair-code').innerText()).match(/[A-Z2-9]{8}/)![0];
   await page.getByLabel('家长配对码').fill(code);
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   const catalog = page.getByRole('button', { name: /^选择篇目，当前/ });
   await catalog.click();
@@ -124,7 +121,6 @@ test('POEM-09 家庭重新打开后恢复最后确认的篇目', async ({ page, 
   await page.close();
   const reopened = await context.newPage();
   await reopened.goto(appUrl);
-  await reopened.locator('#entry-texts').click();
   await reopened.locator('#entry-poetry').click();
   await expect(reopened.getByRole('heading', { name: '江南' })).toBeVisible();
 });
@@ -139,7 +135,6 @@ test('POEM-10/11 整首跟读、逐句点读及主动解读', async ({ page, app
     .getByRole('button', { name: /访客体验/ })
     .first()
     .click();
-  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   const audio = page.locator('audio');
   await audio.evaluate(async (a: HTMLAudioElement) => {
@@ -178,7 +173,6 @@ test('POEM-13 竖屏按整首实际宽度排列解读按钮', async ({ page, app
     .getByRole('button', { name: /访客体验/ })
     .first()
     .click();
-  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   await page.evaluate(() => document.fonts.ready);
   const rows = page.locator('.poetry-lines p');

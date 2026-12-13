@@ -10,11 +10,11 @@ test('MAC-05: native window connects, restores an expired session and reconnects
     (window as Window & { __LOVE_PINYIN_MAC_APP__?: boolean }).__LOVE_PINYIN_MAC_APP__ = true;
   });
   await page.goto(appUrl);
-  await expect(page.getByRole('button', { name: '课堂学习' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '拼音课堂', exact: true })).toBeVisible();
   await expect(page.getByLabel('家长配对码')).toHaveCount(0);
   await context.clearCookies();
   await page.reload();
-  await expect(page.getByRole('button', { name: '课堂学习' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '拼音课堂', exact: true })).toBeVisible();
   const result = await page.evaluate(async () => {
     const csrf = document.cookie
       .split('; ')
@@ -29,5 +29,5 @@ test('MAC-05: native window connects, restores an expired session and reconnects
   });
   expect(result).toBe(200);
   await page.reload();
-  await expect(page.getByRole('button', { name: '课堂学习' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '拼音课堂', exact: true })).toBeVisible();
 });

@@ -35,7 +35,6 @@ test('CORE-03 poem clips can stop, recover from errors and cannot resume on page
 }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   const first = page.locator('.poetry-meaning').first();
   await page.route('**/poetry/*-meaning.wav', (route) => route.fulfill({ status: 503 }));
@@ -84,7 +83,6 @@ test('UX-01/02 course picker and working dictation remain reachable after rotati
   await expect(page.locator('.word-answer-placeholder')).toBeVisible();
   await expect(page.locator('.word-dictation img')).toBeHidden();
   await page.getByRole('button', { name: '返回首页' }).click();
-  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   await touchControls(page.locator('.poetry-meaning'));
 });
@@ -121,11 +119,10 @@ test('UX-03 family learning controls across phone, landscape and desktop', async
         await page.screenshot({ path: info.outputPath(screen + '-' + width + '.png') });
     }
   }
-  await check('home', '.study-tracks > button');
+  await check('home', '.study-tracks button');
   await openPlay(page);
   await check('games', '.game-zone-heading > button,.game-zone-nav summary');
   await page.goto(appUrl);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.locator('.daily-sections button').first().click();
   await check(
@@ -133,7 +130,7 @@ test('UX-03 family learning controls across phone, landscape and desktop', async
     '.daily-section-arrow,.daily-actions > button,.daily-actions summary,.daily-next > button',
   );
   await home.click();
-  await page.getByRole('button', { name: '拼音 · 课堂学习', exact: true }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await check('writing', '.writing-step-toggle,.writing-controls[aria-label="笔顺播放"] > button');
   await home.click();

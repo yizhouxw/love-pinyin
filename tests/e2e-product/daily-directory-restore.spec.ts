@@ -13,7 +13,6 @@ for (const material of ['original', 'household'] as const) {
   }) => {
     await pairForHouseholdMaterial(page, appUrl);
     if (material === 'household') await useHouseholdMaterial(page);
-    await page.locator('#entry-pinyin').click();
     await page.locator('#entry-daily-reading').click();
     for (let day = 0; day < 14; day++) {
       if (day > 0) await selectDailyMaterial(page, day + 1);
@@ -59,7 +58,6 @@ test('DAILY-19: default family installation reads the annotated words and mixed 
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 14);
   await page.getByRole('button', { name: /^读词语/ }).click();

@@ -8,7 +8,6 @@ test.use({ selectedPinyinSource: true });
 test('DAILY-08: follow bar counts down and stops with playback', async ({ page, appUrl }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 1);
   await page.locator('.daily-sections button').first().click();

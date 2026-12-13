@@ -124,7 +124,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   }
   return (
     <main className="home-page poetry" id="page-poetry" tabIndex={-1}>
-      <TeachingHeader className="poetry-toolbar" onBack={onBack} title="古诗词积累">
+      <TeachingHeader className="poetry-toolbar" onBack={onBack} title="诗词积累">
         <PracticeCoursePicker
           label={`选择篇目，当前${poem.title} · ${poem.author}`}
           title="选择篇目"

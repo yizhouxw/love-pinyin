@@ -16,18 +16,19 @@ test('in-app return consumes the history entry; a direct link returns to home', 
   await page.getByRole('button', { name: '连接家庭' }).click();
   const home = page.locator('#entry-word-practice');
   await home.click();
-  const games = page.locator('#page-word-practice');
-  await expect(games).toBeVisible();
-  await games.getByRole('button', { name: /返回首页/ }).click();
+  const words = page.locator('#page-word-practice');
+  await expect(words).toBeVisible();
+  await expect(words).toHaveAccessibleName('课文学习');
+  await words.getByRole('button', { name: /返回首页/ }).click();
   await expect(home).toBeFocused();
   await page.goForward();
-  await expect(games).toBeVisible();
+  await expect(words).toBeVisible();
   const direct = await page.context().newPage();
   await direct.goto(appUrl + '#daily-reading');
-  const daily = direct.getByRole('main', { name: '天天练拼音', exact: true });
+  const daily = direct.getByRole('main', { name: '拼音天天练', exact: true });
   await expect(daily).toBeVisible();
   await daily.getByRole('button', { name: /返回首页/ }).click();
-  await expect(direct.getByRole('button', { name: '课堂学习' })).toBeVisible();
+  await expect(direct.getByRole('button', { name: '拼音天天练', exact: true })).toBeFocused();
   expect(new URL(direct.url()).hash).toBe('');
 });
 

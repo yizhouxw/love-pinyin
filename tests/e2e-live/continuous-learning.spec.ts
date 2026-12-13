@@ -39,7 +39,6 @@ test('JOURNEY-01 settings and marks survive module changes, rotation, server res
   await page.locator('.word-modes button').last().click();
   await checkTouchTarget(page.locator('.word-vocabulary summary'));
   await home.click();
-  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   const clip = page.locator('.poetry-meaning').first();
   await clip.click();
@@ -50,7 +49,6 @@ test('JOURNEY-01 settings and marks survive module changes, rotation, server res
   await expect(clip).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('.poetry-active')).toHaveCount(0);
   await home.click();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.locator('.daily-sections button').first().click();
   await button('换练习').click();

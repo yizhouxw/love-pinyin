@@ -18,7 +18,7 @@ test('DAILY-15 / WORD-13: both practices request the final with the target tone'
   appUrl,
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.getByRole('button', { name: /^选择课程/ }).click();
   const picker = page.getByRole('dialog');
   await picker.getByRole('button', { name: '第6单元', exact: true }).click();
@@ -36,7 +36,6 @@ test('DAILY-15 / WORD-13: both practices request the final with the target tone'
 
   await page.getByRole('button', { name: '返回首页' }).click();
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 3);
   await page.getByRole('button', { name: /读词语/ }).click();

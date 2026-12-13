@@ -10,7 +10,6 @@ test.use({ selectedPinyinSource: true });
 async function enter(page: Page, appUrl: string, number: number) {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, number);
   await page.getByRole('button', { name: `开始第 ${number} 份跟读`, exact: true }).click();

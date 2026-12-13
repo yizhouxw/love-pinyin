@@ -56,7 +56,6 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await inspect('pair');
   await pairForHouseholdMaterial(page, appUrl);
   await inspect('home');
-  await page.locator('#entry-texts').click();
   await page.locator('#entry-poetry').click();
   await expect(page.locator('.poetry-lines')).toBeVisible();
   await inspect('poetry');
@@ -65,6 +64,10 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await page.locator('.word-course-trigger').click();
   await inspect('poem-picker');
   await page.keyboard.press('Escape');
+  await home();
+  await page.locator('#entry-texts').click();
+  await expect(page.locator('.word-passage')).toContainText('天地分上下');
+  await inspect('texts');
   await home();
   await page.locator('#entry-word-practice').click();
   await expect(page.locator('.word-grid')).toBeVisible();
@@ -83,7 +86,6 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await inspect('word-picker');
   await page.keyboard.press('Escape');
   await home();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await expect(page.locator('.daily-sections button').first()).toBeVisible();
   await inspect('daily-reading');
@@ -116,7 +118,7 @@ test('AUDIT-01 walk all teaching areas and game scenes with a real household', a
   await click('我是家长，继续');
   await inspect('parent');
   await home();
-  await click('拼音 · 课堂学习');
+  await click('拼音课堂');
   await inspect('class');
   await click('写一写');
   await inspect('writing');

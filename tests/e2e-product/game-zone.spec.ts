@@ -12,7 +12,7 @@ async function pair(page: Page, url: string) {
   await page.goto(url);
   await page.getByRole('button', { name: '在本机生成家长配对码' }).click();
   await page.getByRole('button', { name: '连接家庭' }).click();
-  await expect(page.getByRole('button', { name: '课堂学习' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '拼音课堂', exact: true })).toBeVisible();
 }
 async function parent(page: Page) {
   await page.getByRole('button', { name: '家长管理', exact: true }).click();
