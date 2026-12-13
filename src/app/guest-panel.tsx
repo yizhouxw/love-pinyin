@@ -63,7 +63,6 @@ export function GuestPanel({
         <summary>声音与显示设置</summary>
         <PlaybackGapControl
           guest
-          key={progress.settings.playbackGapSeconds ?? playback.gap.defaultSeconds}
           seconds={progress.settings.playbackGapSeconds ?? playback.gap.defaultSeconds}
           disabled={busy}
           onSave={(playbackGapSeconds) =>

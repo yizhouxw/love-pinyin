@@ -107,7 +107,7 @@ export function ParentPanel({
             <p>
               {(progress.reviewRecommendations?.length ?? 0) > 0
                 ? `待复习：${progress.reviewRecommendations?.map((item) => item.symbol).join('、')}。回到学习页可开始复习。`
-                : '暂时没有到期复习，按当前课程继续学习即可。'}
+                : '暂无到期复习，可继续当前课程。'}
             </p>
           )}
         </section>
@@ -128,14 +128,9 @@ export function ParentPanel({
         )}
         <details className="parent-section">
           <summary>声音与播放设置</summary>
-          <div className="parent-setting">
-            <div>
+          <div className="parent-setting parent-guidance">
+            <label className="guidance-switch">
               <strong>自动朗读题目</strong>
-              <p>
-                开启后，新题、练习反馈和天天练操作说明会自动朗读。关闭后天天练直接播放示范，仍可点喇叭听题；学习页面也可快捷切换。
-              </p>
-            </div>
-            <label>
               <input
                 type="checkbox"
                 aria-label="自动朗读题目"
@@ -155,11 +150,12 @@ export function ParentPanel({
                   });
                 }}
               />
-              开启自动朗读
             </label>
+            <p>
+              自动朗读新题、练习反馈和天天练操作说明。关闭后仍可点喇叭听题，天天练直接播放示范。
+            </p>
           </div>
           <PlaybackGapControl
-            key={progress.settings.playbackGapSeconds ?? playback.gap.defaultSeconds}
             seconds={progress.settings.playbackGapSeconds ?? playback.gap.defaultSeconds}
             disabled={!isParent || busy}
             onSave={(playbackGapSeconds) =>

@@ -435,3 +435,43 @@
     display: none;
   }
 }
+
+.parent-panel .parent-guidance {
+  display: block;
+}
+.parent-guidance .guidance-switch {
+  display: flex;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.parent-guidance .guidance-switch input {
+  min-height: 0;
+}
+.parent-panel .playback-setting {
+  align-items: flex-start;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+}
+.parent-panel .playback-gap-controls {
+  flex: 1 1 18rem;
+  max-width: 26rem;
+}
+.parent-panel .gap-fine-tuning {
+  min-width: 0;
+}
+.parent-panel .gap-stepper {
+  margin-top: 4px;
+}
+.parent-panel .gap-preview {
+  margin-top: 8px;
+  padding: 8px;
+}
+.parent-panel .gap-preview p {
+  margin: 0;
+  color: #426351;
+}
+.parent-panel .gap-preview .gap-error {
+  color: #934d3d;
+}

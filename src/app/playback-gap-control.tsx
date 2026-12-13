@@ -19,7 +19,13 @@ export function PlaybackGapControl({
   item?: DailyItem;
   onCancel?: () => void;
 }) {
+  // Sync a refreshed default without remounting the open fine-tuning controls.
+  const [saved, setSaved] = useState(seconds);
   const [draft, setDraft] = useState(String(seconds));
+  if (saved !== seconds) {
+    setSaved(seconds);
+    setDraft(String(seconds));
+  }
   const errorId = useId();
   const value = Number(draft);
   const valid =
@@ -122,13 +128,12 @@ export function PlaybackGapControl({
             <span>{playback.gap.maxSeconds}秒</span>
           </div>
         </details>
-        {!valid && (
-          <p className="gap-error" id={errorId} role="alert">
-            请输入0.1～5秒，最多一位小数。
-          </p>
-        )}
         <div className="gap-preview" aria-live="polite">
-          {item ? (
+          {!valid ? (
+            <p className="gap-error" id={errorId} role="alert">
+              请输入0.1～5秒，最多一位小数。
+            </p>
+          ) : item ? (
             <p>
               这条读完后，留<strong>{readingGapSeconds(item, preview).toFixed(1)}秒</strong>跟读
             </p>
