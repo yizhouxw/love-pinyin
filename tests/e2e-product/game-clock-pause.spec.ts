@@ -110,3 +110,23 @@ test('FIX-03 resuming the shop waits for its outstanding pause response', async 
     (await (await page.request.get(appUrl + '/api/v1/games')).json()).clock.leaseSeconds,
   ).toBeGreaterThan(0);
 });
+
+test('FIX-03 failed renewal pauses locally without a follow-up fetch during reload', async ({
+  page,
+  appUrl,
+}) => {
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  await page.goto(appUrl + '/play.html');
+  await button('在本机生成家长配对码').click();
+  await button('连接家庭').click();
+  await page.getByRole('button', { name: '开始星际投递' }).click();
+  await button('▶ 开始游戏').click();
+  await expect(page.locator('[data-option-id]').first()).toBeEnabled({ timeout: 15000 });
+  let requests = 0;
+  page.on('request', (r) => {
+    if (r.url().endsWith('/games/pause')) requests++;
+  });
+  await page.route('**/games/heartbeat', (route) => route.abort('failed'));
+  await expect(page.getByLabel('游戏已暂停')).toBeVisible({ timeout: 12000 });
+  expect(requests).toBe(0);
+});

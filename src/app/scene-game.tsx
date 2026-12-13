@@ -86,8 +86,7 @@ export function SceneGame(props: Props) {
   const [retry, setRetry] = useState({ task: props.taskId, count: 0, lastChoice: '' });
   const attempt = retry.task === props.taskId ? retry.count : 0;
   const [helpedTask, setHelpedTask] = useState('');
-  const reveal =
-    !!hint || helpedTask === props.taskId || attempt >= 2 || (attempt === 1 && hit !== null);
+  const reveal = helpedTask === props.taskId || attempt >= 2 || (attempt === 1 && hit !== null);
   const compared =
     hit === null ? (attempt ? retry.lastChoice : undefined) : question.options[hit]?.id;
   const guide = gameGuidance(scene, question, compared ?? answer?.selectedOptionId);
@@ -103,7 +102,7 @@ export function SceneGame(props: Props) {
       if (guidanceEnabled) playSequence(attempt === 0 ? guide.clue : guide.hint);
     } else if (!answer && hint && announced.current !== taskId + '/hint') {
       announced.current = taskId + '/hint';
-      playSequence(guide.hint);
+      playSequence(guide.clue);
     }
   }, [
     started,
@@ -592,7 +591,11 @@ export function SceneGame(props: Props) {
               <div className="scene-correction">
                 <p className="scene-hint" role="status">
                   {reveal ? guide.text : guide.clueText}
-                  {reveal ? '亮起的是正确目标。' : '再试一次。'}
+                  {reveal
+                    ? '亮起的是正确目标。'
+                    : answer
+                      ? '再试一次。'
+                      : '再点一次听提示，目标会亮起来。'}
                 </p>
                 {answer && guide.compare.length > 0 && (
                   <button

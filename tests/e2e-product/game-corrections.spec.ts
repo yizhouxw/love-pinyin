@@ -94,6 +94,16 @@ test('UX-10 tapping the actual pinyin at the dock routes around reefs', async ({
   const index = await target.evaluate((el) => Array.from(el.parentElement!.children).indexOf(el));
   const label = page.locator('.adventure-canvas svg text').nth(index);
   const box = (await label.boundingBox())!;
+  const areas = await target.evaluate((button) => {
+    const rect = button.getBoundingClientRect();
+    return [0.09, 0.2, 0.79].map(
+      (part) =>
+        document
+          .elementFromPoint(rect.x + rect.width / 2, rect.y + part * rect.height)
+          ?.closest('button') === button,
+    );
+  });
+  expect(areas).toEqual([true, true, true]);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.locator('.scene-nav')).toContainText('任务 2 /', { timeout: 12000 });
   expect(
@@ -121,4 +131,35 @@ test('UX-10 narrow drum pads stay below the entire track, empty beats do not sub
   await page.locator('.adventure-drum-picks button[data-beat="false"]').first().click();
   await expect(page.locator('.adventure-motor-note')).toBeVisible();
   expect((await (await page.request.get(appUrl + '/api/v1/games')).json()).report.answered).toBe(0);
+});
+
+test('UX-11 first hint records help, second identifies the dock without a second hint request', async ({
+  page,
+  appUrl,
+}) => {
+  const { correct } = await start(page, appUrl, '河湾划船');
+  const help = page.getByRole('button', { name: '听提示', exact: true });
+  let hints = 0;
+  page.on('request', (r) => {
+    if (r.url().endsWith('/hint')) hints++;
+  });
+  await help.click();
+  await expect(page.locator('.scene-hint')).toContainText('再点一次');
+  await expect(page.locator('[data-option-id].highlight')).toHaveCount(0);
+  await expect(page.locator('[data-option-id]').first()).toBeEnabled({ timeout: 15000 });
+  const spoken = page.waitForResponse(
+    (r) => r.url().endsWith('/voice/ui-game_find_boat') && r.ok(),
+  );
+  await help.click();
+  await spoken;
+  await expect(page.locator('[data-option-id].highlight')).toHaveAttribute(
+    'data-option-id',
+    correct,
+  );
+  expect(hints).toBe(1);
+  await page.locator('[data-option-id="' + correct + '"]').click({ timeout: 15000 });
+  await expect(page.locator('.scene-nav')).toContainText('任务 2 /', { timeout: 12000 });
+  const report = (await (await page.request.get(appUrl + '/api/v1/games')).json()).report;
+  expect(report.hints).toBe(1);
+  expect(report.independentCorrect).toBe(0);
 });

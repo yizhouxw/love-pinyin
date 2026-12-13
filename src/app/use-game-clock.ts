@@ -96,6 +96,8 @@ export function useGameClock(enabled: boolean, stopVoice: () => void, manualStar
           setReason('');
         }
       } catch (error) {
+        // WebKit also rejects an in-flight renewal just before pagehide.
+        // Do not chain a second network request into the closing document.
         if (request.current === controller)
           pause(
             controller.signal.aborted
@@ -103,6 +105,7 @@ export function useGameClock(enabled: boolean, stopVoice: () => void, manualStar
               : error instanceof Error
                 ? error.message
                 : 'MAC_UNREACHABLE',
+            isNativeApp(),
           );
       } finally {
         window.clearTimeout(timeout);

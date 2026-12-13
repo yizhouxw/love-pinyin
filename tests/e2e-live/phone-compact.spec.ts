@@ -85,7 +85,7 @@ for (const game of games.games) {
     const action = {
       runner: page.getByRole('button', { name: '跳起来 ↑', exact: true }),
       boat: page.getByRole('button', { name: '停船', exact: true }),
-      drum: page.locator('.adventure-canvas button[data-option-id]').first(),
+      drum: page.getByRole('button', { name: /^敲响 / }).first(),
       space: page.getByRole('button', { name: '发射 · 空格', exact: true }),
     }[game.scene as 'runner' | 'boat' | 'drum' | 'space'];
     await checkFirstScreen(page, [...controls, action]);
