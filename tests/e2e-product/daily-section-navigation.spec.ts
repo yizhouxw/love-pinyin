@@ -15,7 +15,17 @@ async function enter(page: Page, appUrl: string, number: number) {
   await page.getByRole('button', { name: `开始第 ${number} 份跟读`, exact: true }).click();
   const response = await page.request.get(`${appUrl}/api/v1/guest/practice-packs`);
   expect(response.ok()).toBe(true);
-  return ((await response.json()) as PracticePacks).original.daily;
+  const packs = (await response.json()) as PracticePacks;
+  const daily = packs.original.daily;
+  // The guest directory includes the household word and sentence supplements when installed.
+  for (const day of daily.days) {
+    const extra = packs.household?.daily.days.find((candidate) => candidate.number === day.number);
+    if (extra)
+      day.sections.push(
+        ...extra.sections.filter((section) => ['words', 'sentences'].includes(section.kind)),
+      );
+  }
+  return daily;
 }
 
 test('DAILY-09: direct and adjacent section navigation cancel real playback and preserve practice marks', async ({
@@ -36,6 +46,7 @@ test('DAILY-09: direct and adjacent section navigation cancel real playback and 
   await expect(nav.getByRole('button', { name: '上一节', exact: true })).toBeDisabled();
   await openSection(page, '播放设置');
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
+  await page.keyboard.press('Escape');
   await reader.getByRole('button', { name: '读过了，下一条', exact: false }).click();
   await expect(tabs.first()).toContainText(`练过 1 / ${day.sections[0]!.items.length} 条`);
   // Selecting the already current section should not reset the current item.
@@ -67,6 +78,7 @@ test('DAILY-09: direct and adjacent section navigation cancel real playback and 
   await expect(tabs.first()).toContainText('练过 1 /');
   await openSection(page, '播放设置');
   await expect(page.getByRole('checkbox', { name: '语音引导', exact: true })).not.toBeChecked();
+  await page.keyboard.press('Escape');
   const items = page.getByLabel('第3份本节内容').getByRole('button');
   await items.last().click();
   await reader.getByRole('button', { name: '读过了，完成本节', exact: false }).click();

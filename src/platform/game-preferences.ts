@@ -1,15 +1,15 @@
 import type { Level, Speed } from '../domain/scene-game';
 import { gameCatalog } from '../domain/games';
-import { isGuest } from './guest';
+import { readDevice, savePreference } from './device-preferences';
 export type ScenePreference = {
   difficulty: Level | 'auto';
   speed: Speed | 'auto';
   taskCount: number;
 };
-const storage = () => (isGuest() ? sessionStorage : localStorage);
+
 export function readScenePreference(id: string): ScenePreference {
   try {
-    const value: unknown = JSON.parse(storage().getItem(`love-pinyin.scene.${id}`) ?? '{}');
+    const value: unknown = JSON.parse(readDevice(`scene.${id}`, `love-pinyin.scene.${id}`) ?? '{}');
     if (
       value &&
       typeof value === 'object' &&
@@ -19,9 +19,10 @@ export function readScenePreference(id: string): ScenePreference {
       typeof value.speed === 'string' &&
       ['auto', ...Object.keys(gameCatalog.levels)].includes(value.difficulty) &&
       ['auto', ...Object.keys(gameCatalog.speeds)].includes(value.speed)
-    )
-      return {
-        ...value,
+    ) {
+      const result = {
+        difficulty: value.difficulty,
+        speed: value.speed,
         taskCount:
           'taskCount' in value &&
           typeof value.taskCount === 'number' &&
@@ -31,17 +32,15 @@ export function readScenePreference(id: string): ScenePreference {
             ? value.taskCount
             : gameCatalog.play.defaultTasks,
       } as ScenePreference;
+      return result;
+    }
   } catch {
     /* Browser may refuse local persistence; the game remains usable. */
   }
   return { difficulty: 'auto', speed: 'auto', taskCount: gameCatalog.play.defaultTasks };
 }
 export function saveScenePreference(id: string, preference: ScenePreference) {
-  try {
-    storage().setItem(`love-pinyin.scene.${id}`, JSON.stringify(preference));
-  } catch {
-    /* Optional preference. */
-  }
+  savePreference(`scene.${id}`, `love-pinyin.scene.${id}`, JSON.stringify(preference));
 }
 
 export type SceneDisplay = { enlarged: boolean; assist: boolean };

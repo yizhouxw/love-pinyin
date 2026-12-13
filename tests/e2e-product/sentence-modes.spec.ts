@@ -63,6 +63,7 @@ test('DAILY-11: complete sentences default to connected reading; character mode 
   await expect.poll(() => playedReading(page, 'voice')).toEqual(['daily-sentence-day-14-s7-i7']);
   await expect(reader.locator('.daily-highlight')).not.toHaveCount(0);
   const wholeDuration = await page.evaluate(() => window.sentenceMedia!.duration);
+  await openSection(page, '播放设置');
   await mode.check();
   await expect(reader.getByRole('button', { name: /开始跟读/ })).toBeVisible();
   await expect(reader.locator('.daily-highlight')).toHaveCount(0);
@@ -131,6 +132,7 @@ test('DAILY-11: queued sentences keep the chosen mode; pending recording locks t
   await expect
     .poll(async () => (await playedReading(page, 'voice')).slice(0, 2), { timeout: 30000 })
     .toEqual(['daily-word-day-05-s5-i1', 'daily-sentence-day-05-s5-i2']);
+  await openSection(page, '播放设置');
   await expect(mode).toBeChecked();
   await reader.getByRole('button', { name: /停止示范/ }).click();
   await page.evaluate(() => {
@@ -141,6 +143,7 @@ test('DAILY-11: queued sentences keep the chosen mode; pending recording locks t
   });
   await reader.getByText('录音比较（可选）', { exact: true }).click();
   await reader.getByRole('button', { name: /录下我的跟读/ }).click();
+  await openSection(page, '播放设置');
   await expect(mode).toBeDisabled();
   await expect(reader.getByRole('status')).toContainText('正在准备录音');
   await selectDailyMaterial(page, 5);

@@ -10,7 +10,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 48px;
   margin: 0;
   padding: 8px 13px;
   border: 1px solid #d6e0d4;
@@ -49,89 +49,22 @@
 .daily-quick-settings .guidance-switch input:checked::before {
   transform: translateX(12px);
 }
-.daily-gap-settings {
-  flex: 0 0 auto;
-  min-width: 0;
-}
-.daily-gap-trigger strong {
-  color: #285946;
-  font-variant-numeric: tabular-nums;
-}
-.daily-gap-trigger strong span {
-  font-weight: 500;
-}
-.daily-gap-trigger svg {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-}
-.daily-gap-trigger .gap-chevron {
-  width: 12px;
-  height: 12px;
-  margin-left: 2px;
-  color: #829485;
-}
 .daily-gap-trigger:hover {
   background: #edf4e8;
   border-color: #a6bda9;
 }
-.gap-dialog {
-  width: min(420px, calc(100vw - 32px));
-  max-width: none;
-  max-height: calc(100dvh - 40px);
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: 26px;
-  border: 1px solid #e4e8da;
-  border-radius: 28px;
-  background: #fffdf8;
-  color: var(--ink);
-  box-shadow: 0 24px 90px #203f3433;
-}
-.gap-dialog::backdrop {
-  background: #1d382c52;
-  backdrop-filter: blur(4px);
-}
-.gap-dialog-heading {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 22px;
-}
-.gap-dialog-heading h2 {
-  margin: 0;
-  font-size: 24px;
-  letter-spacing: -0.03em;
-}
-.gap-dialog-heading p {
-  margin: 6px 0 0;
-  color: #687d6f;
-  font-size: 14px;
-}
-.gap-close,
 .gap-step-button {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 46px;
-  min-height: 46px;
+  width: 48px;
+  min-height: 48px;
   padding: 0;
   border: 1px solid #dce5d8;
   border-radius: 50%;
   background: #f0f5e9;
   color: #426351;
 }
-.gap-close {
-  margin: -5px -6px 0 0;
-  border-color: transparent;
-  background: transparent;
-}
-.gap-close svg {
-  width: 22px;
-  height: 22px;
-}
-.gap-close:hover,
 .gap-step-button:hover:not(:disabled) {
   background: #e2ecd8;
 }
@@ -327,13 +260,6 @@
   flex: 0 1 360px;
 }
 @media (max-width: 520px) {
-  .gap-dialog {
-    width: calc(100vw - 24px);
-    max-height: calc(100dvh - 24px);
-    margin: auto 12px 12px;
-    padding: 22px;
-    border-radius: 26px;
-  }
   .daily-quick-settings {
     gap: 8px;
   }
@@ -404,12 +330,6 @@
 .quick-settings-panel .inline-gap-settings {
   width: 100%;
 }
-.inline-gap-settings > summary {
-  cursor: pointer;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-}
 .quick-settings-done {
   display: block;
   margin-inline-start: auto;
@@ -463,6 +383,7 @@
 .word-toolbar > .quick-settings > summary,
 .writing-controls > .quick-settings > summary,
 .daily-actions > .quick-settings > summary {
+  min-width: 48px;
   background: transparent;
   font-size: 0.875rem;
   font-weight: 500;

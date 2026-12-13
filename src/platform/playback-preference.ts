@@ -1,10 +1,9 @@
-import { readMacPlayback, saveMacPlayback } from './mac-app';
+import { readDevice, savePreference } from './device-preferences';
 import playback from '../../content/playback.json';
 
 export type PlaybackPreference = { seconds: number; familyDefault: number };
 
 const FAMILY_KEY = 'love-pinyin.playback-gap';
-const GUEST_KEY = 'lp.guest.playback-gap';
 
 function validSeconds(value: unknown): value is number {
   if (
@@ -40,13 +39,9 @@ export function resolvePlaybackGap(
 
 export function readPlaybackPreference(guest: boolean): PlaybackPreference | null {
   try {
-    const storage = guest ? sessionStorage : localStorage;
-    const value: unknown = JSON.parse(
-      (guest ? undefined : readMacPlayback('gap')) ??
-        storage.getItem(guest ? GUEST_KEY : FAMILY_KEY) ??
-        'null',
-    );
-    return validPreference(value) ? value : null;
+    const value: unknown = JSON.parse(readDevice('gap', FAMILY_KEY, guest) ?? 'null');
+    if (!validPreference(value)) return null;
+    return value;
   } catch {
     return null;
   }
@@ -54,11 +49,5 @@ export function readPlaybackPreference(guest: boolean): PlaybackPreference | nul
 
 export function savePlaybackPreference(value: PlaybackPreference, guest: boolean): void {
   if (!validPreference(value)) return;
-  try {
-    const storage = guest ? sessionStorage : localStorage;
-    if (!guest) saveMacPlayback('gap', JSON.stringify(value));
-    storage.setItem(guest ? GUEST_KEY : FAMILY_KEY, JSON.stringify(value));
-  } catch {
-    /* The current page remains usable without storage. */
-  }
+  savePreference('gap', FAMILY_KEY, JSON.stringify(value), guest);
 }

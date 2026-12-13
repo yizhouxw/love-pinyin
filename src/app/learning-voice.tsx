@@ -1,3 +1,4 @@
+import { usePlaybackInterruption } from './use-playback-interruption';
 import { isNativeApp } from '../platform/ios-app';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { audioPlayer } from '../platform/audio/browser-audio-player';
@@ -88,16 +89,8 @@ export function useLearningVoice(scope: string | null) {
   const retry = () => {
     if (failureId) playAsset(failureId, failedKind.current);
   };
-  useEffect(() => {
-    const onHidden = () => {
-      if (document.hidden) stop();
-    };
-    document.addEventListener('visibilitychange', onHidden);
-    return () => {
-      document.removeEventListener('visibilitychange', onHidden);
-      release();
-    };
-  }, [release, stop, scope]);
+  usePlaybackInterruption(stop);
+  useEffect(() => release, [release, scope]);
   return {
     playingId,
     failureId,

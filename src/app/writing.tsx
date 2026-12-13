@@ -323,7 +323,7 @@ export function WritingWorkshop({
         />
       </div>
       <details>
-        <summary>逐笔观察</summary>
+        <summary className="writing-step-toggle">逐笔观察</summary>
         <div className="writing-controls" role="group" aria-label="逐笔操作">
           <button className="quiet" onClick={() => showStep(0)} aria-label="看第一笔">
             ↤ 第一笔

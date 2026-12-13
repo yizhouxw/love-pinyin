@@ -1,4 +1,5 @@
-import { readMacPlayback, saveMacPlayback } from '../platform/mac-app';
+import { usePlaybackInterruption } from './use-playback-interruption';
+import { useReadingMode } from './use-playback-settings';
 import { HomeButton } from './home-button';
 import { readDailyProgress, saveDailyProgress } from '../platform/daily-progress';
 import { useReadingFollow } from './use-reading-follow';
@@ -14,7 +15,6 @@ import type {
 } from '../domain/daily-reading';
 import {
   readingNavigation,
-  highlightedSyllable,
   readingGapSeconds,
   readingHanzi,
   sectionSummary,
@@ -30,7 +30,8 @@ import {
 } from '../platform/audio/reading-recognition';
 import { iosModelStatus } from '../platform/audio/ios-recognition';
 import { IOSReadingRecorder } from '../platform/audio/ios-recorder';
-import { waitForPlaybackGap } from '../platform/audio/playback-gap';
+import { playQueue } from '../platform/audio/playback-queue';
+import { playDailyDemo } from '../platform/audio/daily-demo';
 import { dayResources, itemResources } from '../platform/audio/reading-resources';
 import { GuidanceSwitch } from './guidance-switch';
 import { useLearningVoice, VoiceButton, VoiceFailure } from './learning-voice';
@@ -85,9 +86,7 @@ export function DailyReadingPage({
   const [sectionId, setSectionId] = useState<string | null>(null);
   const [choosingDay, setChoosingDay] = useState(false);
   const [characterReading, setCharacterReading] = useState(false);
-  const [readingMode, setReadingMode] = useState<ReadingMode>(() =>
-    readMacPlayback('dailyMode') === 'spelling' ? 'spelling' : 'direct',
-  );
+  const [readingMode, setReadingMode] = useReadingMode('dailyMode');
   const helpVoice = useLearningVoice(sectionId ?? 'daily-materials');
   const stopHelpVoice = helpVoice.stop;
   useEffect(() => {
@@ -384,10 +383,7 @@ export function DailyReadingPage({
               onGapChange={onGapChange}
               section={section}
               readingMode={readingMode}
-              onReadingModeChange={(mode) => {
-                saveMacPlayback('dailyMode', mode);
-                setReadingMode(mode);
-              }}
+              onReadingModeChange={setReadingMode}
               spellingSyllables={spellingSyllables}
               characterReading={characterReading}
               onCharacterReadingChange={setCharacterReading}
@@ -547,22 +543,18 @@ function ReadingSession({
     setRecording('idle');
     setRecordError('');
   }, []);
+  usePlaybackInterruption(() => {
+    stop();
+    clearCapture();
+  });
   useEffect(() => {
     const capture = recorder.current;
-    const onHidden = () => {
-      if (document.hidden) {
-        stop();
-        clearCapture();
-      }
-    };
-    document.addEventListener('visibilitychange', onHidden);
     return () => {
-      document.removeEventListener('visibilitychange', onHidden);
       controller.current?.abort();
       audioPlayer.stop();
       capture.discard();
     };
-  }, [stop, clearCapture]);
+  }, []);
   useEffect(() => {
     const media = replay.current;
     if (!media || !recordUrl) return;
@@ -573,65 +565,16 @@ function ReadingSession({
     setInstructionPlaying(id === (section.instructionId ?? `daily-instruction-${section.id}`));
     return audioPlayer.playPrivate(id, signal, { onState: setAudioStage });
   };
-  async function demo(target: DailyItem, signal: AbortSignal) {
+  function demo(target: DailyItem, signal: AbortSignal) {
     setInstructionPlaying(false);
-    if (section.kind !== 'sentences' && readingMode === 'spelling') {
-      const narration = target.narrationId;
-      const exact =
-        target.audioIds.length === target.syllables.length && !target.missingSyllables.length
-          ? target.audioIds
-          : [];
-      const parts = spellingPlan(target.syllables, spellingSyllables, exact);
-      if (parts.length || narration) {
-        await playSpelling(parts, narration, signal, {
-          onState: setAudioStage,
-          onSegment: setHighlight,
-        });
-        setHighlight(-1);
-        return;
-      }
-    }
-    if (section.kind === 'sentences') {
-      const sentence = target.sentenceReading;
-      if (!sentence?.available || sentence.timings.length !== target.syllables.length)
-        throw new Error('NOT_PREPARED');
-      if (characterReading) {
-        await audioPlayer.playCharacters(sentence.narrationId, sentence.timings, signal, {
-          onState: setAudioStage,
-          onSegment: setHighlight,
-        });
-      } else {
-        await audioPlayer.playPrivate(sentence.narrationId, signal, {
-          onState: setAudioStage,
-          onTime: (seconds) => setHighlight(highlightedSyllable(sentence.timings, seconds)),
-        });
-      }
-      setHighlight(-1);
-      return;
-    }
-    if (!target.narrationId && (target.missingSyllables.length || !target.audioIds.length))
-      throw new Error('NOT_PREPARED');
-    if (target.narrationId) {
-      setHighlight(-1);
-      await audioPlayer.playPrivate(target.narrationId, signal, {
-        onState: setAudioStage,
-        onTime: (seconds) => setHighlight(highlightedSyllable(target.timings ?? [], seconds)),
-      });
-    } else if (target.audioIds.length > 1) {
-      await audioPlayer.playDailySequence(target.audioIds, signal, {
-        onSegment: setHighlight,
-        onState: setAudioStage,
-      });
-    } else {
-      for (const [position, id] of target.audioIds.entries()) {
-        await audioPlayer.playDaily(id, signal, {
-          onStart: () => setHighlight(position),
-          onState: setAudioStage,
-        });
-        setHighlight(-1);
-      }
-    }
-    setHighlight(-1);
+    return playDailyDemo(target, signal, {
+      kind: section.kind,
+      readingMode,
+      characterReading,
+      spellingSyllables,
+      onStage: setAudioStage,
+      onHighlight: setHighlight,
+    });
   }
   async function play(all = false, startIndex = index) {
     stop();
@@ -646,25 +589,30 @@ function ReadingSession({
           section.instructionId ?? `daily-instruction-${section.id}`,
           active.signal,
         );
+      active.signal.throwIfAborted();
       if (all) {
-        for (let cursor = startIndex; cursor < section.items.length; cursor += 1) {
-          const target = section.items[cursor]!;
-          setExampleOpen(false);
-          setExampleFailure(false);
-          setIndex(cursor);
-          await demo(target, active.signal);
-          if (cursor < section.items.length - 1) {
-            const seconds = readingGapSeconds(target, gapSeconds);
-            setWaiting({ seconds, id: target.id });
-            await waitForPlaybackGap(seconds, active.signal);
+        await playQueue({
+          items: section.items,
+          from: startIndex,
+          signal: active.signal,
+          play: (target, cursor) => {
             setWaiting(null);
-          }
-        }
+            setExampleOpen(false);
+            setExampleFailure(false);
+            setIndex(cursor);
+            return demo(target, active.signal);
+          },
+          gap: (target) => readingGapSeconds(target, gapSeconds),
+          waiting: (target, seconds) => setWaiting({ seconds, id: target.id }),
+        });
+        active.signal.throwIfAborted();
         setPhase('finished');
         if (guidance.current) await playPrivate('daily-ui-done', active.signal);
       } else {
         await demo(section.items[startIndex]!, active.signal);
+        active.signal.throwIfAborted();
         if (guidance.current) await playPrivate('daily-ui-follow', active.signal);
+        active.signal.throwIfAborted();
         setPhase('follow');
       }
     } catch (error) {

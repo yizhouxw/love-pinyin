@@ -25,3 +25,24 @@ export type PracticePacks = {
   spellingSyllables?: string[];
   standardSources: StandardAudioSource[];
 };
+
+export function dailyForPractice(packs: PracticePacks, source: PracticeSource): DailyReading {
+  const daily = (packs[source] ?? packs.original).daily;
+  const family = packs.household?.daily;
+  if (!family || source === 'household') return daily;
+  return {
+    ...daily,
+    days: daily.days.map((day) => {
+      const supplement = family.days.find((source) => source.id === day.id);
+      return {
+        ...day,
+        sections: [
+          ...day.sections,
+          ...(supplement?.sections.filter(
+            (section) => section.kind === 'words' || section.kind === 'sentences',
+          ) ?? []),
+        ],
+      };
+    }),
+  };
+}

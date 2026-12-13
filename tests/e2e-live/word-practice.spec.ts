@@ -137,6 +137,11 @@ test('WORD-04/05/06: shared guidance, finite continuous words and stable playing
   if (!(await guidance.isVisible())) await page.getByLabel('播放设置', { exact: true }).click();
   await guidance.setChecked(true);
   await page.getByRole('button', { name: '完成', exact: true }).click();
+  // Only a lesson with actual dictation should announce dictation instructions.
+  await page.getByRole('button', { name: '词语听写', exact: true }).click();
+  await expect(page.getByRole('button', { name: /去听写/ })).toBeVisible();
+  expect(instructions).toBe(0);
+  await page.getByRole('button', { name: '下一课', exact: true }).click();
   const automatic = page.waitForResponse(
     (response) => response.url().includes('/voice/word-ui-write') && response.ok(),
   );

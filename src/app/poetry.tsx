@@ -1,3 +1,4 @@
+import { usePlaybackInterruption } from './use-playback-interruption';
 import { readPoemId, rememberPoem } from '../platform/poetry-preference';
 import { PracticeCoursePicker } from './practice-course-picker';
 import { HomeButton } from './home-button';
@@ -37,22 +38,36 @@ export function Poetry({ onBack }: { onBack: () => void }) {
   const clip = useRef<HTMLAudioElement | null>(null);
   const [active, setActive] = useState(-1);
   const [showNotes, setShowNotes] = useState(false);
+  const [clipId, setClipId] = useState<string | null>(null);
   const [clipError, setClipError] = useState(false);
 
   function stopClip() {
     clip.current?.pause();
     clip.current = null;
+    setClipId(null);
     setActive(-1);
   }
 
   function playLine(index: number, explain: boolean) {
+    const nextId = `${index}:${explain}`;
+    if (clipId === nextId) {
+      stopClip();
+      return;
+    }
     player.current?.pause();
     stopClip();
+    setClipId(nextId);
     setClipError(false);
     const audio = new Audio(`./poetry/${id}-${index + 1}${explain ? '-meaning' : ''}.wav`);
     clip.current = audio;
     audio.onplaying = () => {
       if (clip.current === audio) setActive(index);
+    };
+    audio.onerror = () => {
+      if (clip.current === audio) {
+        stopClip();
+        setClipError(true);
+      }
     };
     audio.onended = () => {
       if (clip.current === audio) stopClip();
@@ -64,6 +79,10 @@ export function Poetry({ onBack }: { onBack: () => void }) {
       }
     });
   }
+  usePlaybackInterruption(() => {
+    player.current?.pause();
+    stopClip();
+  });
   useEffect(() => {
     const audio = player.current;
     return () => {
@@ -181,7 +200,7 @@ export function Poetry({ onBack }: { onBack: () => void }) {
               if (!clip.current) setActive(-1);
             }}
             controls
-            preload="none"
+            preload="metadata"
             aria-label={poem.title + '朗读'}
             src={'./poetry/' + id + '.wav'}
           />
@@ -223,17 +242,19 @@ export function Poetry({ onBack }: { onBack: () => void }) {
               <button
                 type="button"
                 className="poetry-verse"
-                aria-label={'朗读：' + text}
+                aria-pressed={clipId === `${index}:false`}
+                aria-label={(clipId === `${index}:false` ? '停止朗读：' : '朗读：') + text}
                 onClick={() => playLine(index, false)}
               >
                 <AnnotatedText text={text} pinyin={pinyin} />
               </button>
               <button
                 className="poetry-meaning"
-                aria-label={'听解读：' + text}
+                aria-pressed={clipId === `${index}:true`}
+                aria-label={(clipId === `${index}:true` ? '停止解读：' : '听解读：') + text}
                 onClick={() => playLine(index, true)}
               >
-                听解读
+                {clipId === `${index}:true` ? '停止' : '听解读'}
               </button>
               {showNotes && <span className="poetry-note">{explanation}</span>}
             </p>

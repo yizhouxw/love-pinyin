@@ -1,4 +1,4 @@
-import { waitForPlaybackGap } from './playback-gap';
+import { playQueue } from './playback-queue';
 
 type PlayAudio = (id: string, signal: AbortSignal) => Promise<void>;
 
@@ -66,30 +66,30 @@ export class WordPlayback {
     if (!ids.length) return;
     const controller = new AbortController();
     this.controller = controller;
-    void (async () => {
-      for (let index = from; index < ids.length; index++) {
-        if (controller.signal.aborted) return;
-        const id = ids[index]!;
+    let index = from;
+    void playQueue({
+      items: ids,
+      from,
+      signal: controller.signal,
+      play: (id, position) => {
+        index = position;
         this.update({ ...idle, playingId: id, continuous, index, total: ids.length });
-        try {
-          await playAudio(id, controller.signal);
-          if (this.controller !== controller || controller.signal.aborted) return;
-          if (index < ids.length - 1 && gap > 0) {
-            this.update({ ...this.state, waiting: true });
-            await waitForPlaybackGap(gap, controller.signal);
-          }
-        } catch {
-          if (this.controller !== controller || controller.signal.aborted) return;
-          this.retryPlan = { ids, index, gap, continuous, playAudio };
-          this.controller = null;
-          this.update({ ...idle, failureId: id, index, total: ids.length });
-          return;
-        }
-      }
-      if (this.controller === controller) {
+        return playAudio(id, controller.signal);
+      },
+      gap: () => gap,
+      waiting: () => this.update({ ...this.state, waiting: true }),
+    }).then(
+      () => {
+        if (this.controller !== controller) return;
         this.controller = null;
         this.update(idle);
-      }
-    })();
+      },
+      () => {
+        if (this.controller !== controller) return;
+        this.retryPlan = { ids, index, gap, continuous, playAudio };
+        this.controller = null;
+        this.update({ ...idle, failureId: ids[index]!, index, total: ids.length });
+      },
+    );
   }
 }

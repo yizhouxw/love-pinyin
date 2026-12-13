@@ -1,7 +1,7 @@
 import { HomeButton } from './home-button';
 import { ContextHelp } from './quick-settings';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import playback from '../../content/playback.json';
+
 import type {
   Answer,
   Bootstrap,
@@ -12,12 +12,8 @@ import type {
   Progress,
   Session,
 } from '../domain/learning-api';
-import { isGuest, leaveGuest, setStandardAudioPrefix } from '../platform/guest';
-import {
-  readGuidancePreference,
-  resolveGuidance,
-  saveGuidancePreference,
-} from '../platform/guidance-preference';
+import { isGuest, leaveGuest } from '../platform/guest';
+import { usePlaybackSettings } from './use-playback-settings';
 import { useLearningSection } from './use-learning-section';
 import {
   loadLearningSnapshot,
@@ -29,17 +25,12 @@ import { nativeOperation, isNativeApp } from '../platform/ios-app';
 import { IOSClassroomSettings } from './ios-classroom-settings';
 import { isMacApp } from '../platform/mac-app';
 import {
-  readPlaybackPreference,
-  resolvePlaybackGap,
-  savePlaybackPreference,
-} from '../platform/playback-preference';
-import {
   clearPendingAnswer,
   idempotencyKey,
   readPendingAnswer,
   savePendingAnswer,
 } from '../platform/pending-answer';
-import type { PracticePacks, PracticeSource } from '../domain/practice-packs';
+import { usePracticePacks } from './use-practice-packs';
 import { MaterialInfo, MaterialSettings } from './material-settings';
 import { Poetry } from './poetry';
 import { WordPractice } from './word-practice';
@@ -106,24 +97,8 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
       void nativeOperation('classroomReady').catch(() => undefined);
     }
   }, [classroomReady]);
-  const [guidancePreference, setGuidancePreference] = useState(readGuidancePreference);
-  const [playbackPreference, setPlaybackPreference] = useState(() =>
-    readPlaybackPreference(isGuest()),
-  );
-  const familyGap = progress?.settings.playbackGapSeconds ?? playback.gap.defaultSeconds;
-  const gapSeconds = resolvePlaybackGap(familyGap, playbackPreference);
-  function changePlaybackGap(seconds: number) {
-    const preference = { seconds, familyDefault: familyGap };
-    setPlaybackPreference(preference);
-    savePlaybackPreference(preference, isGuest());
-  }
-  const familyGuidance = progress?.settings.soundEnabled !== false;
-  const guidanceEnabled = resolveGuidance(familyGuidance, guidancePreference);
-  function changeGuidance(enabled: boolean) {
-    const preference = { enabled, familyDefault: familyGuidance };
-    setGuidancePreference(preference);
-    saveGuidancePreference(preference);
-  }
+  const { guidanceEnabled, changeGuidance, gapSeconds, changePlaybackGap } =
+    usePlaybackSettings(progress);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -141,78 +116,14 @@ export function LearningApp({ onBootstrap }: { onBootstrap: (value: Bootstrap) =
   const gamesOpen = section.route === 'games';
   const wordsOpen = section.route === 'word-practice';
   const dailyOpen = section.route === 'daily-reading';
-  const [practicePacks, setPracticePacks] = useState<PracticePacks | null>(null);
-  const [practiceLoadError, setPracticeLoadError] = useState(false);
-  const [practiceSource, setPracticeSource] = useState<PracticeSource>(() => {
-    try {
-      return localStorage.getItem('love-pinyin-ios-practice-source') === 'household'
-        ? 'household'
-        : 'original';
-    } catch {
-      return 'original';
-    }
-  });
-  const preferredSource = isNativeApp() ? practiceSource : practicePacks?.selected;
-  const activePracticeSource =
-    preferredSource === 'household' && practicePacks?.household ? 'household' : 'original';
-  const activePractice = practicePacks?.[activePracticeSource];
-  const activeDaily = useMemo(() => {
-    const daily = activePractice?.daily;
-    const family = practicePacks?.household?.daily;
-    if (!daily || !family || activePracticeSource === 'household') return daily;
-    return {
-      ...daily,
-      days: daily.days.map((day) => {
-        const supplement = family.days.find((source) => source.id === day.id);
-        return {
-          ...day,
-          sections: [
-            ...day.sections,
-            ...(supplement?.sections.filter(
-              (section) => section.kind === 'words' || section.kind === 'sentences',
-            ) ?? []),
-          ],
-        };
-      }),
-    };
-  }, [activePractice, activePracticeSource, practicePacks]);
-  async function changePracticeSource(source: PracticeSource) {
-    if (source === activePracticeSource) return;
-    if (isNativeApp()) {
-      localStorage.setItem('love-pinyin-ios-practice-source', source);
-      setPracticeSource(source);
-    } else {
-      await api('/household/material-source', {
-        method: 'PUT',
-        body: JSON.stringify({ source }),
-      });
-    }
-    window.location.reload();
-  }
-  const paired = Boolean(boot?.paired);
-  useEffect(() => {
-    if (!paired) return;
-    let active = true;
-    const load = isNativeApp()
-      ? nativeOperation<PracticePacks>('practicePacks')
-      : api('/practice-packs').then((value) => value as unknown as PracticePacks);
-    void load
-      .then((packs) => {
-        if (!active) return;
-        const selected = isNativeApp() ? practiceSource : packs.selected;
-        const pack =
-          selected === 'household' ? (packs.household ?? packs.original) : packs.original;
-        setStandardAudioPrefix(pack.audioPrefix);
-        setPracticePacks(packs);
-        setPracticeLoadError(false);
-      })
-      .catch(() => {
-        if (active) setPracticeLoadError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [paired, practiceSource]);
+  const {
+    practicePacks,
+    practiceLoadError,
+    activePracticeSource,
+    activePractice,
+    activeDaily,
+    changePracticeSource,
+  } = usePracticePacks(Boolean(boot?.paired));
   const [parentOpen, setParentOpen] = useState(false);
   const [parentGateOpen, setParentGateOpen] = useState(false);
   const [lessonChoice, setLessonChoice] = useState('');

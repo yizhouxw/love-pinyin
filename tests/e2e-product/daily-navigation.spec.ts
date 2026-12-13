@@ -27,8 +27,8 @@ test('DAILY-07: multi-column navigation follows autoplay without moving page or 
   const play = page.getByRole('button', { name: '连播本节' });
   await play.focus();
   await play.click();
-  const guidance = page.getByRole('checkbox', { name: '语音引导', exact: true });
-  await guidance.focus();
+  const settings = page.locator('.daily-actions summary');
+  await settings.focus();
   const pageTop = await page.evaluate(() => window.scrollY);
   await expect
     .poll(async () => list.evaluate((node) => node.scrollTop), { timeout: 25000 })
@@ -40,7 +40,7 @@ test('DAILY-07: multi-column navigation follows autoplay without moving page or 
   expect(target.y).toBeGreaterThanOrEqual(bounds.y);
   expect(target.y + target.height).toBeLessThanOrEqual(bounds.y + bounds.height);
   expect(await page.evaluate(() => window.scrollY)).toBe(pageTop);
-  await expect(guidance).toBeFocused();
+  await expect(settings).toBeFocused();
   await page.getByRole('button', { name: '停止示范' }).click();
   const last = list.getByRole('button').last();
   await last.click();

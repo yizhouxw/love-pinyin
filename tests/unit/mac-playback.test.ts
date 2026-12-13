@@ -7,35 +7,60 @@ import {
   readPlaybackPreference,
   savePlaybackPreference,
 } from '../../src/platform/playback-preference';
-import { readMacPlayback, saveMacPlayback } from '../../src/platform/mac-app';
-
+import { readMode, saveMode } from '../../src/platform/device-preferences';
+import { readPoemId, rememberPoem } from '../../src/platform/poetry-preference';
+import { readScenePreference, saveScenePreference } from '../../src/platform/game-preferences';
+import { readWordProgress, saveWordProgress } from '../../src/platform/word-practice-progress';
+import { gameCatalog } from '../../src/domain/games';
 afterEach(() => vi.unstubAllGlobals());
 
-it('restores Mac playback choices on a fresh origin without persisting guest gaps', () => {
-  const defaults: Record<string, string> = {};
-  const postMessage = ({ key, value }: { key: string; value: string }) => {
-    defaults[key] = value;
-  };
-  function launch() {
-    vi.stubGlobal('window', {
-      __LOVE_PINYIN_MAC_APP__: true,
-      macPlayback: { ...defaults },
-      webkit: { messageHandlers: { playback: { postMessage } } },
-    });
-    for (const name of ['localStorage', 'sessionStorage'])
-      vi.stubGlobal(name, { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
-  }
-  launch();
+function launch(defaults: Record<string, string>, accept = true) {
+  const postMessage = vi.fn(async ({ key, value }: { key: string; value: string }) => {
+    if (accept) defaults[key] = value;
+    return accept;
+  });
+  vi.stubGlobal('window', {
+    __LOVE_PINYIN_MAC_APP__: true,
+    devicePreferences: { ...defaults },
+    webkit: { messageHandlers: { preferences: { postMessage } } },
+  });
+  for (const name of ['localStorage', 'sessionStorage'])
+    vi.stubGlobal(name, { getItem: () => null, setItem: vi.fn(), removeItem: vi.fn() });
+  return postMessage;
+}
+it('restores settings, games and separate word marks across native port changes without persisting guest gaps', async () => {
+  const defaults = {};
+  launch(defaults);
   const guidance = { enabled: false, familyDefault: true };
   const gap = { seconds: 1.5, familyDefault: 1 };
   saveGuidancePreference(guidance);
   savePlaybackPreference(gap, false);
   savePlaybackPreference({ ...gap, seconds: 2 }, true);
-  saveMacPlayback('dailyMode', 'spelling');
-  launch();
+  saveMode('dailyMode', 'spelling');
+  rememberPoem(4);
+  for (const [i, game] of gameCatalog.games.entries())
+    saveScenePreference(game.id, { speed: 'slow', difficulty: 'auto', taskCount: 5 + i });
+  await saveWordProgress(['word-01:read'], 'original');
+  await saveWordProgress(['word-02:write'], 'household');
+  launch(defaults);
   expect(readGuidancePreference()).toEqual(guidance);
   expect(readPlaybackPreference(false)).toEqual(gap);
   expect(readPlaybackPreference(true)).toBeNull();
-  expect(readMacPlayback('dailyMode')).toBe('spelling');
-  expect(readMacPlayback('wordMode')).toBeUndefined();
+  expect(readMode('dailyMode')).toBe('spelling');
+  expect(readMode('wordMode')).toBe('direct');
+  expect(readPoemId()).toBe(4);
+  for (const [i, game] of gameCatalog.games.entries())
+    expect(readScenePreference(game.id).taskCount).toBe(5 + i);
+  expect(readWordProgress('original')).toEqual(['word-01:read']);
+  expect(readWordProgress('household')).toEqual(['word-02:write']);
+});
+it('refuses to replace damaged records', () => {
+  const post = launch({ 'words.original': '[42]' });
+  expect(() => saveWordProgress(['new'], 'original')).toThrow('INVALID_WORD_PROGRESS');
+  expect(post).not.toHaveBeenCalled();
+});
+it('does not report success or replace the cached marks if the native host refuses', async () => {
+  launch({ 'words.original': '["old"]' }, false);
+  await expect(saveWordProgress(['next'], 'original')).rejects.toThrow('MAC_STORAGE_FAILED');
+  expect(readWordProgress('original')).toEqual(['old']);
 });

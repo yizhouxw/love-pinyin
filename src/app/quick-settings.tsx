@@ -1,6 +1,4 @@
-import { createContext, useEffect, useRef, type ReactNode } from 'react';
-
-export const InQuickSettings = createContext(false);
+import { useEffect, useRef, type ReactNode } from 'react';
 
 /** A local settings panel: changes retain their existing save semantics. */
 export function QuickSettings({
@@ -63,7 +61,7 @@ export function QuickSettings({
   }, []);
   return (
     <details ref={ref} name="local-quick-settings" className={`quick-settings ${className}`}>
-      <InQuickSettings.Provider value={true}>{children}</InQuickSettings.Provider>
+      {children}
     </details>
   );
 }

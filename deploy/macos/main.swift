@@ -1,7 +1,7 @@
 import AppKit
 import WebKit
 
-final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandlerWithReply {
     var window: NSWindow!
     var web: WKWebView!
     var server: Process?
@@ -43,8 +43,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScript
         do { try process.run(); server = process } catch { fail("无法启动本地服务：\(error.localizedDescription)"); return }
         let config = WKWebViewConfiguration()
         let controller = config.userContentController
-        controller.add(self, name: "playback")
-        configurePlayback(controller)
+        controller.addScriptMessageHandler(self, contentWorld: .page, name: "preferences")
+        configurePreferences(controller)
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
@@ -55,31 +55,37 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScript
         NSApp.activate(ignoringOtherApps: true)
         awaitReady(attempt: 0)
     }
-    private func configurePlayback(_ controller: WKUserContentController) {
+    private func configurePreferences(_ controller: WKUserContentController) {
         controller.removeAllUserScripts()
         let saved = UserDefaults.standard.dictionary(forKey: "playback") as? [String: String] ?? [:]
         let encoded = (try? JSONEncoder().encode(saved)) ?? Data("{}".utf8)
         let script = """
         if (location.origin === 'http://127.0.0.1:\(port)') {
             window.__LOVE_PINYIN_MAC_APP__ = true;
-            window.macPlayback = \(String(decoding: encoded, as: UTF8.self));
+            window.devicePreferences = \(String(decoding: encoded, as: UTF8.self));
         }
         """
         controller.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     }
 
-    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
         let origin = message.frameInfo.securityOrigin
         guard message.frameInfo.isMainFrame, origin.protocol == "http",
               origin.host == "127.0.0.1", origin.port == Int(port),
               let body = message.body as? [String: String],
-              let key = body["key"], let value = body["value"], value.utf8.count <= 256,
-              ["guidance", "gap", "dailyMode", "wordMode"].contains(key) else { return }
+              let key = body["key"], let value = body["value"],
+              ["guidance", "gap", "dailyMode", "wordMode", "poem", "words.household", "words.original",
+               "scene.sound", "scene.shape", "scene.tone", "scene.blend"].contains(key),
+              value.utf8.count <= (key.hasPrefix("words.") ? 16384 : 256) else {
+            replyHandler(false, nil)
+            return
+        }
         let defaults = UserDefaults.standard
         var saved = defaults.dictionary(forKey: "playback") as? [String: String] ?? [:]
         saved[key] = value
         defaults.set(saved, forKey: "playback")
-        configurePlayback(userContentController)
+        configurePreferences(userContentController)
+        replyHandler(true, nil)
     }
 
     func awaitReady(attempt: Int) {

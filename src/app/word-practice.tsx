@@ -1,4 +1,5 @@
-import { readMacPlayback, saveMacPlayback } from '../platform/mac-app';
+import { usePlaybackInterruption } from './use-playback-interruption';
+import { useReadingMode } from './use-playback-settings';
 import { HomeButton } from './home-button';
 import { QuickSettings, CloseQuickSettings, SettingsGlyph, ContextHelp } from './quick-settings';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -16,7 +17,7 @@ import { audioPlayer } from '../platform/audio/browser-audio-player';
 import { WordCoursePicker } from './word-course-picker';
 import { WordImage } from './word-image';
 import { PinyinLegend, PhoneticText, ReadingModeControl } from './pinyin-reading';
-import { pinyinSyllables, spellingPlan, type ReadingMode } from '../domain/pinyin-spelling';
+import { pinyinSyllables, spellingPlan } from '../domain/pinyin-spelling';
 import { playSpelling } from '../platform/audio/spelling-playback';
 import './word-practice.css';
 import { useReadingFollow } from './use-reading-follow';
@@ -49,15 +50,15 @@ export function WordPractice({
   const passagePane = useRef<HTMLDivElement>(null);
   const [lessonId, setLessonId] = useState(wordPractice.lessons[0]!.id);
   const [mode, setMode] = useState<WordMode>('read');
-  const [readingMode, setReadingMode] = useState<ReadingMode>(() =>
-    readMacPlayback('wordMode') === 'spelling' ? 'spelling' : 'direct',
-  );
+  const [readingMode, setReadingMode] = useReadingMode('wordMode');
   const isOriginal = contentId === 'original';
   const [revealed, setRevealed] = useState(false);
   const [index, setIndex] = useState(0);
   const [hidden, setHidden] = useState(false);
   const [selectedText, setSelectedText] = useState('');
   const [notice, setNotice] = useState('');
+  const [saving, setSaving] = useState(false);
+  const selection = useRef(0);
   const [done, setDone] = useState<string[]>(() => {
     try {
       return readWordProgress(contentId);
@@ -77,16 +78,8 @@ export function WordPractice({
       : audioPlayer.playPrivate(id, signal);
   };
   const playback = useSyncExternalStore(voice.subscribe, voice.snapshot);
-  useEffect(() => {
-    const onHidden = () => {
-      if (document.hidden) voice.stop();
-    };
-    document.addEventListener('visibilitychange', onHidden);
-    return () => {
-      document.removeEventListener('visibilitychange', onHidden);
-      voice.stop();
-    };
-  }, [voice]);
+  usePlaybackInterruption(voice.stop);
+  useEffect(() => voice.stop, [voice]);
   useEffect(() => {
     if (!guidanceEnabled && voice.snapshot().playingId?.startsWith('word-ui-')) voice.stop();
   }, [guidanceEnabled, voice]);
@@ -99,6 +92,7 @@ export function WordPractice({
     [voice, lesson],
   );
   function reset() {
+    selection.current++;
     voice.stop();
     setIndex(0);
     setRevealed(false);
@@ -131,6 +125,18 @@ export function WordPractice({
       : mode === 'write'
         ? lesson.write.length > 0
         : lesson.passages.length > 0;
+  const dictationLesson =
+    !target && mode === 'write'
+      ? [
+          ...wordPractice.lessons.slice(lessonIndex + 1),
+          ...wordPractice.lessons.slice(0, lessonIndex),
+        ].find((item) => item.write.length)
+      : undefined;
+  function chooseMode(next: WordMode) {
+    reset();
+    setMode(next);
+    if (guidanceEnabled && (next !== 'write' || lesson.write.length)) voice.play(`word-ui-${next}`);
+  }
   const selectedKey = practiceKey(lesson.id, mode);
   const playbackSettings = (
     <QuickSettings className="word-settings practice-settings">
@@ -155,7 +161,7 @@ export function WordPractice({
               onChange={(nextMode) => {
                 if (nextMode === readingMode) return;
                 voice.stop();
-                saveMacPlayback('wordMode', nextMode);
+
                 setReadingMode(nextMode);
               }}
             />
@@ -287,15 +293,7 @@ export function WordPractice({
       </nav>
       <nav className="word-modes" aria-label="练习分类">
         {modes.map((item) => (
-          <button
-            key={item.id}
-            aria-pressed={mode === item.id}
-            onClick={() => {
-              reset();
-              setMode(item.id);
-              if (guidanceEnabled) voice.play(`word-ui-${item.id}`);
-            }}
-          >
+          <button key={item.id} aria-pressed={mode === item.id} onClick={() => chooseMode(item.id)}>
             {item.id === 'recite' && isOriginal ? '拓展朗读' : item.title}
             <span
               className="word-mode-mark"
@@ -391,11 +389,21 @@ export function WordPractice({
             <WordImage word={target} concealed={!revealed} />
           </article>
         ) : (
-          <>
-            {playbackControls}
-            {audioStatus}
-            <p className="word-empty">{wordPractice.ui.emptyWrite}</p>
-          </>
+          <div className="word-empty word-empty-actions">
+            <p>{wordPractice.ui.emptyWrite}</p>
+            <button onClick={() => chooseMode('read')}>回到词语拼读</button>
+            {dictationLesson && (
+              <button
+                className="word-play-primary"
+                onClick={() => {
+                  selectLesson(dictationLesson.id);
+                  if (guidanceEnabled) voice.play(dictationLesson.audioId);
+                }}
+              >
+                去听写《{dictationLesson.title}》 →
+              </button>
+            )}
+          </div>
         ))}
       {mode === 'recite' && (
         <section className="word-recite-workspace">
@@ -511,15 +519,20 @@ export function WordPractice({
         {available && (
           <button
             className="word-complete"
-            disabled={done.includes(selectedKey)}
-            onClick={() => {
+            disabled={saving || done.includes(selectedKey)}
+            onClick={async () => {
+              const current = selection.current;
+              setSaving(true);
               const next = [...new Set([...done, selectedKey])];
               try {
-                saveWordProgress(next, contentId);
+                await saveWordProgress(next, contentId);
                 setDone(next);
-                setNotice('已记录本次练习。');
+                if (current === selection.current) setNotice('已记录本次练习。');
               } catch {
-                setNotice('设备存储不可用，练习记录未保存，请重试。');
+                if (current === selection.current)
+                  setNotice('设备存储不可用，练习记录未保存，请重试。');
+              } finally {
+                setSaving(false);
               }
             }}
           >

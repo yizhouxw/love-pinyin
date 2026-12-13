@@ -62,7 +62,7 @@
   padding: clamp(1rem, 3vw, 2rem);
 }
 .daily-page .guidance-switch {
-  min-height: 44px;
+  min-height: 48px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -122,7 +122,7 @@
 }
 .daily-parent summary {
   cursor: pointer;
-  min-height: 44px;
+  min-height: 48px;
 }
 .daily-list {
   max-height: min(650px, 75dvh);
@@ -470,13 +470,13 @@
     padding: 2px;
   }
   .daily-page .daily-section-navigation button {
-    min-height: 44px;
+    min-height: 48px;
   }
   .daily-page .daily-section-arrow {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex-basis: 44px;
+    flex-basis: 48px;
   }
   .daily-section-arrow > span:nth-child(2) {
     display: none;
@@ -509,7 +509,7 @@
     gap: 4px;
   }
   .daily-reader-controls :is(.daily-actions, .daily-next) > button {
-    min-height: 44px;
+    min-height: 48px;
     padding: 4px 6px;
     font-size: 0.87rem;
   }

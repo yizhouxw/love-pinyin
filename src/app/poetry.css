@@ -46,6 +46,21 @@
 .poetry-byline p {
   margin: 0;
 }
+.poetry-toolbar .word-course-trigger,
+.poetry-controls button,
+.poetry-lines .poetry-meaning {
+  border: 1px solid #cadac2;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--green);
+  padding: 6px 12px;
+  font-weight: 650;
+}
+.poetry-controls button[aria-pressed='true'],
+.poetry-lines .poetry-meaning[aria-pressed='true'] {
+  background: var(--green);
+  color: white;
+}
 .poetry-controls {
   margin-top: 0.625rem;
 }
@@ -128,7 +143,8 @@
 }
 .poetry-lines .poetry-meaning {
   display: block;
-  min-height: 24px;
+  min-height: 48px;
+  min-width: 4.6rem;
   padding: 1px 0.65rem;
   margin: 0 auto;
   font-size: 0.82rem;
@@ -142,7 +158,10 @@
   padding-block: 0.4rem;
 }
 @media (min-width: 48rem) {
-  .poetry-lines:has(> :nth-child(9)) p {
+  .poetry-lines:has(> :nth-child(7)) {
+    font-size: min(2.7vw, 1.55rem);
+  }
+  .poetry-lines:has(> :nth-child(7)) p {
     display: grid;
     grid-template-columns: auto auto;
     align-items: center;
@@ -163,8 +182,7 @@
     max-width: 100cqi;
   }
   .poetry-lines .poetry-meaning {
-    min-height: 44px;
-    width: max-content;
+    width: 4.6rem;
   }
   .poetry-lines[data-side-controls] p {
     display: grid;

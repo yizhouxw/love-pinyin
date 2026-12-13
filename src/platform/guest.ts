@@ -30,10 +30,14 @@ export function startGuest() {
 export function leaveGuest() {
   sessionStorage.removeItem(CACHE_KEY);
   sessionStorage.removeItem('lp.guest.playback-gap');
-  sessionStorage.removeItem('lp.last-poem');
   leaving = true;
   for (const key of Object.keys(sessionStorage)) {
-    if (key.startsWith('lp.guest.pending-answer.')) sessionStorage.removeItem(key);
+    if (
+      key.startsWith('lp.guest.pending-answer.') ||
+      key.startsWith('lp.guest.pref.') ||
+      key.startsWith('love-pinyin.scene-view.')
+    )
+      sessionStorage.removeItem(key);
   }
   window.location.reload();
 }

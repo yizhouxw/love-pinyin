@@ -1,4 +1,5 @@
-import { readMacPlayback, saveMacPlayback } from './mac-app';
+import { readDevice, savePreference } from './device-preferences';
+
 export type GuidancePreference = { enabled: boolean; familyDefault: boolean };
 const KEY = 'love-pinyin.guidance';
 
@@ -8,9 +9,7 @@ export function resolveGuidance(defaultEnabled: boolean, preference: GuidancePre
 
 export function readGuidancePreference(): GuidancePreference | null {
   try {
-    const value: unknown = JSON.parse(
-      readMacPlayback('guidance') ?? localStorage.getItem(KEY) ?? 'null',
-    );
+    const value: unknown = JSON.parse(readDevice('guidance', KEY) ?? 'null');
     if (
       value &&
       typeof value === 'object' &&
@@ -18,23 +17,15 @@ export function readGuidancePreference(): GuidancePreference | null {
       'familyDefault' in value &&
       typeof value.enabled === 'boolean' &&
       typeof value.familyDefault === 'boolean'
-    )
+    ) {
       return value as GuidancePreference;
-    // Preserve an explicit old opt-out; the old default opt-in must not override family settings.
-    return localStorage.getItem('love-pinyin.daily-guidance') === 'off'
-      ? { enabled: false, familyDefault: true }
-      : null;
+    }
+    return null;
   } catch {
     return null;
   }
 }
 
 export function saveGuidancePreference(value: GuidancePreference) {
-  try {
-    saveMacPlayback('guidance', JSON.stringify(value));
-    localStorage.setItem(KEY, JSON.stringify(value));
-    localStorage.removeItem('love-pinyin.daily-guidance');
-  } catch {
-    /* The current page remains usable without storage. */
-  }
+  savePreference('guidance', KEY, JSON.stringify(value));
 }

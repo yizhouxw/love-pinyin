@@ -424,6 +424,19 @@
   font-size: 0.8rem;
   color: #6b7c70;
 }
+.word-empty-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.word-empty-actions p {
+  flex-basis: 100%;
+  margin: 0;
+}
 .word-empty {
   min-height: 100px;
   padding: 20px;
@@ -527,7 +540,7 @@
     font-size: 0.85rem;
   }
   .word-course-bar {
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
   }
   .word-practice .word-course-bar > button:last-child {
     display: none;
