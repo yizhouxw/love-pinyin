@@ -1,3 +1,4 @@
+import { readMacPlayback, saveMacPlayback } from '../platform/mac-app';
 import { HomeButton } from './home-button';
 import { readDailyProgress, saveDailyProgress } from '../platform/daily-progress';
 import { useReadingFollow } from './use-reading-follow';
@@ -84,7 +85,9 @@ export function DailyReadingPage({
   const [sectionId, setSectionId] = useState<string | null>(null);
   const [choosingDay, setChoosingDay] = useState(false);
   const [characterReading, setCharacterReading] = useState(false);
-  const [readingMode, setReadingMode] = useState<ReadingMode>('direct');
+  const [readingMode, setReadingMode] = useState<ReadingMode>(() =>
+    readMacPlayback('dailyMode') === 'spelling' ? 'spelling' : 'direct',
+  );
   const helpVoice = useLearningVoice(sectionId ?? 'daily-materials');
   const stopHelpVoice = helpVoice.stop;
   useEffect(() => {
@@ -381,7 +384,10 @@ export function DailyReadingPage({
               onGapChange={onGapChange}
               section={section}
               readingMode={readingMode}
-              onReadingModeChange={setReadingMode}
+              onReadingModeChange={(mode) => {
+                saveMacPlayback('dailyMode', mode);
+                setReadingMode(mode);
+              }}
               spellingSyllables={spellingSyllables}
               characterReading={characterReading}
               onCharacterReadingChange={setCharacterReading}

@@ -1,7 +1,7 @@
 import AppKit
 import WebKit
 
-final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
+final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKScriptMessageHandler {
     var window: NSWindow!
     var web: WKWebView!
     var server: Process?
@@ -42,7 +42,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         process.standardError = FileHandle.nullDevice
         do { try process.run(); server = process } catch { fail("无法启动本地服务：\(error.localizedDescription)"); return }
         let config = WKWebViewConfiguration()
-        config.userContentController.addUserScript(WKUserScript(source: "window.__LOVE_PINYIN_MAC_APP__ = true;", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        let controller = config.userContentController
+        controller.add(self, name: "playback")
+        configurePlayback(controller)
         web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = self
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
@@ -53,6 +55,33 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         awaitReady(attempt: 0)
     }
+    private func configurePlayback(_ controller: WKUserContentController) {
+        controller.removeAllUserScripts()
+        let saved = UserDefaults.standard.dictionary(forKey: "playback") as? [String: String] ?? [:]
+        let encoded = (try? JSONEncoder().encode(saved)) ?? Data("{}".utf8)
+        let script = """
+        if (location.origin === 'http://127.0.0.1:\(port)') {
+            window.__LOVE_PINYIN_MAC_APP__ = true;
+            window.macPlayback = \(String(decoding: encoded, as: UTF8.self));
+        }
+        """
+        controller.addUserScript(WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    }
+
+    func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        let origin = message.frameInfo.securityOrigin
+        guard message.frameInfo.isMainFrame, origin.protocol == "http",
+              origin.host == "127.0.0.1", origin.port == Int(port),
+              let body = message.body as? [String: String],
+              let key = body["key"], let value = body["value"], value.utf8.count <= 256,
+              ["guidance", "gap", "dailyMode", "wordMode"].contains(key) else { return }
+        let defaults = UserDefaults.standard
+        var saved = defaults.dictionary(forKey: "playback") as? [String: String] ?? [:]
+        saved[key] = value
+        defaults.set(saved, forKey: "playback")
+        configurePlayback(userContentController)
+    }
+
     func awaitReady(attempt: Int) {
         guard let server = server, server.isRunning else { fail("本地服务启动失败，请重新打开应用。"); return }
         let url = URL(string: "http://127.0.0.1:\(port)/api/v1/health")!

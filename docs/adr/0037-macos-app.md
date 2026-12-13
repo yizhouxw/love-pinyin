@@ -7,3 +7,5 @@
 发行包在创建版本标签后由 Actions 发布到现有仓库；用户于 2026-11-03 明确授权公开发布安装包。签名、公证及素材各自许可仍需如实说明。安装包不能冒充真实家庭及移动设备验收。
 
 运行时使用 uv 0.12.5 管理的 [python-build-standalone](https://github.com/astral-sh/python-build-standalone) CPython 3.12.12；CPython 采用 Python Software Foundation License，发行运行时自带其许可文件。此为已锁定 Python 版本的打包方式，构建期用锁文件安装既有依赖；不新增应用 npm 或 Python 包。
+
+MAC-07：动态端口隔离各次启动的网页存储。由原生 UserDefaults 保存限定的播放偏好，仅当前回环主框架可读写。页面加载时恢复，修改即写入，不固定端口，不搬运会话或学习记录。

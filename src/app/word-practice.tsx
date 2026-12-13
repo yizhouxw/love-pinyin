@@ -1,3 +1,4 @@
+import { readMacPlayback, saveMacPlayback } from '../platform/mac-app';
 import { HomeButton } from './home-button';
 import { QuickSettings, CloseQuickSettings, SettingsGlyph, ContextHelp } from './quick-settings';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -48,7 +49,9 @@ export function WordPractice({
   const passagePane = useRef<HTMLDivElement>(null);
   const [lessonId, setLessonId] = useState(wordPractice.lessons[0]!.id);
   const [mode, setMode] = useState<WordMode>('read');
-  const [readingMode, setReadingMode] = useState<ReadingMode>('direct');
+  const [readingMode, setReadingMode] = useState<ReadingMode>(() =>
+    readMacPlayback('wordMode') === 'spelling' ? 'spelling' : 'direct',
+  );
   const isOriginal = contentId === 'original';
   const [revealed, setRevealed] = useState(false);
   const [index, setIndex] = useState(0);
@@ -152,6 +155,7 @@ export function WordPractice({
               onChange={(nextMode) => {
                 if (nextMode === readingMode) return;
                 voice.stop();
+                saveMacPlayback('wordMode', nextMode);
                 setReadingMode(nextMode);
               }}
             />
