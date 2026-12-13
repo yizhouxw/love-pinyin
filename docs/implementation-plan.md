@@ -97,3 +97,5 @@ SPEC-013的DOCKER-05/06补充Windows x86-64宿主的linux/amd64部署及CPU Whis
 本轮实际验收范围、REDESIGN-05 卡住路径与字音对齐证据见[触屏与阅读验收](engineering/touch-redesign-acceptance.md)。
 
 2026-11-14 新增 [SPEC-025](specs/SPEC-025-web-screen-debug.md)：Web 家长高级设置提供真实页面的手机/桌面尺寸调试，修复预览尺寸、焦点恢复和窄屏课堂切换定位；桌面与手机浏览器回归范围见 [验收记录](engineering/web-screen-debug-acceptance.md)，不替代原生或真机验收。
+
+2026-12-13 新增 [SPEC-027](specs/SPEC-027-offline-pronunciation.md) PRON-01～07。确认已知目标、发音规范性与具体纠正、单音/分步/连续拼读、允许本地训练和全端离线目标。先统一题面、示范与评测步骤，再验证开放读法和真实儿童纠错。见 [ADR-0045](adr/0045-target-pronunciation.md) 和[前置实验](research/target-reading-diagnostic.md)。本次为方案和基线诊断，旧 ASR 与研究模型启用状态不变。
