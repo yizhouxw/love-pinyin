@@ -1,8 +1,6 @@
 import { readingLesson } from '../domain/practice-packs';
 import { readPosition, rememberPosition } from '../platform/study-position';
 import type { PracticePacks, PracticeSource } from '../domain/practice-packs';
-import { rememberPoem } from '../platform/poetry-preference';
-import poems from '../../content/poetry.json';
 import { TeachingHeader, CourseNavigation, PracticeSettings } from './teaching-controls';
 import { usePlaybackInterruption } from './use-playback-interruption';
 import { useReadingMode } from './use-playback-settings';
@@ -35,7 +33,6 @@ export function WordPractice({
   contentId: activeSource,
   packs,
   texts,
-  onPoetry,
   onReadingChange,
   spellingSyllables,
   onBack,
@@ -48,7 +45,6 @@ export function WordPractice({
   contentId: PracticeSource;
   packs: PracticePacks;
   texts: boolean;
-  onPoetry: () => void;
   onReadingChange: (text: boolean) => void;
   spellingSyllables: readonly string[];
   onBack: () => void;
@@ -89,7 +85,6 @@ export function WordPractice({
   const [selectedText, setSelectedText] = useState(() =>
     saved.book === lessonId && saved.word ? (entry.read[saved.word]?.text ?? '') : '',
   );
-  const poem = poems.find((p) => p.category === '课内' && p.title === lesson.passages[0]?.title);
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
   const selection = useRef(0);
@@ -136,14 +131,14 @@ export function WordPractice({
   function reset() {
     selection.current++;
     voice.stop();
-    setIndex(0);
     setRevealed(false);
     setHidden(false);
     setNotice('');
-    setSelectedText('');
   }
   function selectLesson(id: string) {
     reset();
+    setIndex(0);
+    setSelectedText('');
     setLessonId(id);
     setExtension(false);
     if (mode === 'write' && !wordPractice.lessons.find((l) => l.id === id)?.write.length)
@@ -276,7 +271,7 @@ export function WordPractice({
           voice.stop();
           onBack();
         }}
-        title={mode === 'recite' ? '课文' : '词语天天练'}
+        title="课文学习"
       >
         <ContextHelp label="玩法与提示">
           <p>{wordPractice.ui[mode]}</p>
@@ -341,19 +336,6 @@ export function WordPractice({
               </span>
             </button>
           ))}
-        {mode === 'recite' && (
-          <button
-            id="entry-poetry"
-            aria-label="进入古诗词积累"
-            onClick={() => {
-              voice.stop();
-              if (poem) rememberPoem(poem.id);
-              onPoetry();
-            }}
-          >
-            {poem ? '古诗解读' : '古诗词'}
-          </button>
-        )}
       </nav>
       {mode === 'read' && (
         <div className="word-reading-layout">

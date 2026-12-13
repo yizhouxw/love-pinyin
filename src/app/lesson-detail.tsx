@@ -109,13 +109,12 @@ export function LessonDetail({
         <button
           className="quiet"
           id="entry-daily-reading"
-          aria-label="进入天天练拼音"
           onClick={() => {
             stopPlayback();
             onDaily();
           }}
         >
-          跟读
+          本课天天练
         </button>
       </TeachingHeader>
       <div className="lesson-activities" role="group" aria-label="选择本课活动">

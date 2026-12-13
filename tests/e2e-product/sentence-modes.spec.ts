@@ -27,7 +27,6 @@ test('DAILY-11: complete sentences default to connected reading; character mode 
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   const data = await (await page.request.get(`${appUrl}/api/v1/guest/daily-reading`)).json();
   const sentences = data.days.flatMap(
@@ -106,7 +105,6 @@ test('DAILY-11: complete sentences default to connected reading; character mode 
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.screenshot({ path: test.info().outputPath('sentence-modes-320.png'), fullPage: true });
   await page.getByRole('button', { name: /返回首页/ }).click();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 14);
   await page.getByRole('button', { name: /^读句子/ }).click();
@@ -122,7 +120,6 @@ test('DAILY-11: queued sentences keep the chosen mode; pending recording locks t
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 5);
   await page.getByRole('button', { name: /^拼读句子/ }).click();

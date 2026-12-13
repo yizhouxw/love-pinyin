@@ -1064,12 +1064,3 @@
   margin-inline: 8px;
   font-size: 1rem;
 }
-@media (max-width: 440px) {
-  .word-practice .word-modes:has(#entry-poetry) {
-    gap: 4px;
-  }
-  .word-practice .word-modes:has(#entry-poetry) button {
-    padding-inline: 2px;
-    font-size: 0.94rem;
-  }
-}

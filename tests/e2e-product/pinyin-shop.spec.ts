@@ -43,7 +43,7 @@ test.use({
 async function guest(page: Page, url: string) {
   await page.goto(url);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await expect(page.getByRole('button', { name: '课堂学习', exact: false })).toBeVisible();
+  await expect(page.getByRole('button', { name: '拼音课堂', exact: false })).toBeVisible();
 }
 
 async function openHarness(page: Page, devUrl: string, query = '') {

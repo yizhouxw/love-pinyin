@@ -295,21 +295,6 @@
 .start-actions .start-button {
   margin: 0;
 }
-.listen-lesson-button {
-  min-height: 65px;
-  padding: 14px;
-  border: 2px solid #abc8b0;
-  border-radius: 16px;
-  color: #345542;
-  background: #edf6ee;
-  font-size: 18px;
-  font-weight: 700;
-}
-.listen-lesson-button span {
-  display: block;
-  margin-bottom: 4px;
-  font-size: 30px;
-}
 .family-course-audio {
   display: flex;
   gap: 20px;

@@ -21,12 +21,12 @@ test('WORD-01/02/03: real voices, hidden dictation, text highlights and device p
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await expect(page.getByRole('button', { name: '选择课程，当前天地人' })).toBeVisible();
   await page.getByRole('button', { name: '返回首页' }).click();
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
-  await expect(page.getByRole('heading', { name: '词语天天练', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '课文学习', exact: true })).toBeVisible();
   const voice = page.waitForResponse(
     (response) => response.url().includes('/voice/word-say-') && response.ok(),
   );
@@ -79,14 +79,14 @@ test('WORD-01/02/03: real voices, hidden dictation, text highlights and device p
 test('WORD-03: guest leaves no persistent marks', async ({ page, appUrl }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.getByRole('button', { name: '这部分我练习过了', exact: true }).click();
   expect(
     await page.evaluate(() => localStorage.getItem('love-pinyin-word-practice-v1')),
   ).toBeNull();
   await page.getByRole('button', { name: '清除并退出访客', exact: true }).click();
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await expect(page.getByRole('heading', { name: '词语天天练', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '课文学习', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: '这部分我练习过了', exact: true })).toBeEnabled();
 });
 
@@ -96,7 +96,7 @@ test('WORD-03: blocked storage is retryable without claiming saved marks', async
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
@@ -117,7 +117,7 @@ test('WORD-04/05/06: shared guidance, finite continuous words and stable playing
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.getByLabel('播放设置', { exact: true }).click();
   const guidance = page.getByRole('checkbox', { name: '语音引导', exact: true });
   if (!(await guidance.isVisible())) await page.getByLabel('播放设置', { exact: true }).click();
@@ -150,7 +150,7 @@ test('WORD-04/05/06: shared guidance, finite continuous words and stable playing
   await page.getByRole('button', { name: '词语拼读', exact: true }).click();
   await page.getByRole('button', { name: '返回首页' }).click();
   await expect(page.getByRole('checkbox', { name: '语音引导', exact: true })).not.toBeChecked();
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.setViewportSize({ width: 375, height: 812 });
   await expect(page.locator('.word-course-trigger')).toContainText('金木水火土');
   await page.getByRole('button', { name: '上一课', exact: true }).click();
@@ -224,15 +224,31 @@ test('WORD-07/08/09: touch course units, selected pictures and home entry order'
   await page.setViewportSize({ width: 375, height: 812 });
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await expect(page.locator('.study-tracks strong')).toHaveText(['拼音', '词语', '课文']);
+  const tracks = page.getByRole('navigation', { name: '学习内容' });
+  await expect(tracks.locator('.study-track strong')).toHaveText([
+    '拼音学习',
+    '课文学习',
+    '诗词积累',
+  ]);
+  await expect(tracks.getByRole('group', { name: '拼音学习' }).getByRole('button')).toHaveText([
+    '拼音天天练',
+    '拼音课堂',
+  ]);
+  await expect(tracks.getByRole('group', { name: '课文学习' }).getByRole('button')).toHaveText([
+    '词语练习',
+    '课文背诵',
+  ]);
+  await expect(tracks.getByRole('button')).toHaveCount(5);
 
   for (const width of [320, 375, 820, 1280]) {
     await page.setViewportSize({ width, height: 680 });
     for (const entry of [
       '开始今天的练习',
-      '拼音 · 课堂学习',
-      '词语 · 进入词语天天练 →',
-      '课文 · 朗读与背诵',
+      '拼音天天练',
+      '拼音课堂',
+      '词语练习',
+      '课文背诵',
+      '诗词积累',
     ]) {
       const button = page.getByRole('button', { name: entry, exact: true });
       const frame = (await button.boundingBox())!;
@@ -242,7 +258,7 @@ test('WORD-07/08/09: touch course units, selected pictures and home entry order'
     }
   }
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   const course = page.getByRole('button', { name: /^选择课程/ });
   expect((await page.locator('.word-header').boundingBox())!.height).toBeLessThanOrEqual(64);
   const settings = page.getByLabel('播放设置', { exact: true });
@@ -449,7 +465,7 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
   await expect(panel.getByText('CC-BY-SA-3.0', { exact: true })).toBeVisible();
   await panel.screenshot({ path: info.outputPath('material-settings.png') });
   await page.getByRole('button', { name: '返回首页', exact: true }).click();
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
 
   await expect(page.getByRole('button', { name: '连读本课' })).toBeInViewport();
   await expect(page.getByRole('button', { name: '直接读', exact: true })).toBeHidden();
@@ -502,7 +518,6 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
 
   await page.getByRole('button', { name: '返回首页' }).click();
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 3);
   await page.getByRole('button', { name: /读词语/ }).click();
@@ -523,7 +538,7 @@ test('DIST-07/08/WORD-10/DAILY-13: integrated settings and real direct and spell
 test('WORD-14: dictation actions and settings stay together', async ({ page, appUrl }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.getByRole('button', { name: /^选择课程/ }).click();
   const picker = page.getByRole('dialog');
   await picker.getByRole('button', { name: '第5单元', exact: true }).click();
@@ -588,7 +603,7 @@ test('WORD-14: dictation actions and settings stay together', async ({ page, app
 
 test('快捷设置覆盖内容、Escape 返回入口并保留即时偏好', async ({ page, appUrl }) => {
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   const trigger = page.getByLabel('播放设置', { exact: true });
   const content = page.locator('.word-header');
   for (const width of [1280, 390, 320]) {
@@ -620,7 +635,7 @@ test('UI-01: portrait word practice keeps the mark visible and the return label 
 }) => {
   await page.setViewportSize({ width: 390, height: 763 });
   await pairForHouseholdMaterial(page, appUrl);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   const mark = page.locator('.word-complete');
   await expect(mark).toBeInViewport({ ratio: 1 });
   await page.locator('.word-grid button').last().scrollIntoViewIfNeeded();

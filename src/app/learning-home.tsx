@@ -19,7 +19,7 @@ import { PairingManagement } from './pairing-management';
 import { ParentPanel } from './parent-panel';
 import { playPinyin, productName } from '../platform/product';
 import { readingLesson } from '../domain/practice-packs';
-import { readPosition, rememberPosition } from '../platform/study-position';
+import { readPosition } from '../platform/study-position';
 import { readPoemId } from '../platform/poetry-preference';
 import poems from '../../content/poetry.json';
 
@@ -89,7 +89,7 @@ export function LearningHome({
   const day = materials.activeDaily?.days.find((d) => d.id === saved.day);
   const resumeTitle =
     saved.last === 'poetry'
-      ? '古诗 · ' +
+      ? '诗词积累 · ' +
         (poems.find((p) => p.id === readPoemId()) ?? poems.find((p) => p.category === '课内'))!
           .title
       : saved.last === 'texts' && reading
@@ -102,7 +102,7 @@ export function LearningHome({
               activePractice?.words.lessons[0]
             )?.title
           : saved.last === 'daily-reading' && day
-            ? '跟读 · ' + day.title
+            ? '拼音天天练 · ' + day.title
             : pinyinLesson
               ? `第 ${pinyinLesson.order} 课 · ${pinyinLesson.title}`
               : '请选择当前课';
@@ -168,7 +168,8 @@ export function LearningHome({
               <div className="study-heading">
                 <h1>{saved.last ? '接着学' : '今天学什么？'}</h1>
                 <ContextHelp label="学习帮助">
-                  <VoiceButton id="ui-lesson" voice={voice} label="听拼音玩法" />
+                  <VoiceButton id="daily-ui-intro" voice={voice} label="听天天练说明" />
+                  <VoiceButton id="ui-lesson" voice={voice} label="听拼音课堂玩法" />
                   <VoiceButton id="word-ui-read" voice={voice} label="听词语玩法" />
                   <VoiceButton id="word-ui-recite" voice={voice} label="听课文玩法" />
                 </ContextHelp>
@@ -200,71 +201,49 @@ export function LearningHome({
                 </button>
               </div>
               <nav className="study-tracks" aria-label="学习内容">
-                <button
-                  id="entry-pinyin"
-                  className="listen-lesson-button"
-                  aria-label="拼音 · 课堂学习"
-                  onClick={() => {
-                    stopVoice();
-                    openLesson(pinyinLesson.id);
-                  }}
+                <div
+                  className="study-track track-pinyin"
+                  role="group"
+                  aria-labelledby="track-pinyin-label"
                 >
                   <span className="track-icon" aria-hidden="true">
                     <svg viewBox="0 0 80 64">
                       <path
-                        d="M5 14H75M5 27H75M5 40H75M5 53H75"
+                        d="M5 13H75M5 26H75M5 39H75M5 52H75"
                         stroke="currentColor"
                         opacity=".35"
-                        fill="none"
                       />
-                      <text x="40" y="40" textAnchor="middle" fontSize="32" fill="currentColor">
+                      <text x="40" y="39" textAnchor="middle" fontSize="32" fill="currentColor">
                         ā
                       </text>
                     </svg>
                   </span>
-                  <strong>拼音</strong>
-                  <small>听读 · 书写 · 练习</small>
-                </button>
-                <button
-                  id="entry-word-practice"
-                  aria-label="词语 · 进入词语天天练 →"
-                  onClick={() => {
-                    stopVoice();
-                    section.open('word-practice');
-                  }}
-                >
-                  <span className="track-icon" aria-hidden="true">
-                    <svg viewBox="0 0 80 64" fill="none" stroke="currentColor" strokeWidth="3">
-                      <rect
-                        x="14"
-                        y="10"
-                        width="36"
-                        height="44"
-                        rx="6"
-                        transform="rotate(-12 32 32)"
-                      />
-                      <rect
-                        x="29"
-                        y="10"
-                        width="36"
-                        height="44"
-                        rx="6"
-                        fill="var(--tile)"
-                        transform="rotate(8 47 32)"
-                      />
-                      <path d="M39 23l18 3M38 32l18 3M37 41l11 2" />
-                    </svg>
-                  </span>
-                  <strong>词语</strong>
-                  <small>拼读 · 听写</small>
-                </button>
-                <button
-                  id="entry-texts"
-                  aria-label="课文 · 朗读与背诵"
-                  onClick={() => {
-                    stopVoice();
-                    section.open('texts');
-                  }}
+                  <strong id="track-pinyin-label">拼音学习</strong>
+                  <div className="track-actions">
+                    <button
+                      id="entry-daily-reading"
+                      onClick={() => {
+                        stopVoice();
+                        section.open('daily-reading');
+                      }}
+                    >
+                      拼音天天练
+                    </button>
+                    <button
+                      id="entry-pinyin"
+                      onClick={() => {
+                        stopVoice();
+                        openLesson(pinyinLesson.id);
+                      }}
+                    >
+                      拼音课堂
+                    </button>
+                  </div>
+                </div>
+                <div
+                  className="study-track track-texts"
+                  role="group"
+                  aria-labelledby="track-texts-label"
                 >
                   <span className="track-icon" aria-hidden="true">
                     <svg
@@ -277,8 +256,54 @@ export function LearningHome({
                       <path d="M40 18Q26 8 8 13V49Q26 44 40 54Q54 44 72 49V13Q54 8 40 18V54M16 22Q24 20 32 24M16 32Q24 30 32 34M48 24Q56 20 64 22M48 34Q56 30 64 32" />
                     </svg>
                   </span>
-                  <strong>课文</strong>
-                  <small>朗读 · 背诵 · 古诗</small>
+                  <strong id="track-texts-label">课文学习</strong>
+                  <div className="track-actions">
+                    <button
+                      id="entry-word-practice"
+                      onClick={() => {
+                        stopVoice();
+                        section.open('word-practice');
+                      }}
+                    >
+                      词语练习
+                    </button>
+                    <button
+                      id="entry-texts"
+                      onClick={() => {
+                        stopVoice();
+                        section.open('texts');
+                      }}
+                    >
+                      课文背诵
+                    </button>
+                  </div>
+                </div>
+                <button
+                  className="study-track track-poetry"
+                  id="entry-poetry"
+                  aria-label="诗词积累"
+                  onClick={() => {
+                    stopVoice();
+                    section.open('poetry');
+                  }}
+                >
+                  <span className="track-icon" aria-hidden="true">
+                    <svg
+                      viewBox="0 0 80 64"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="53" cy="17" r="9" fill="#ffcf7a" stroke="none" />
+                      <path d="M8 44 28 17 47 43M39 33 46 26 66 44M53 33 59 28 72 44M12 46H68M24 52H45M42 57H56" />
+                    </svg>
+                  </span>
+                  <strong>诗词积累</strong>
+                  <span className="track-poetry-action">
+                    课内 · 课外<span aria-hidden="true">›</span>
+                  </span>
                 </button>
               </nav>
               <VoiceFailure voice={voice} />
@@ -405,15 +430,8 @@ export function LearningHome({
                     const day = materials.activeDaily?.days.find(
                       (d) => d.number === lessonById.get(lessonViewId)?.order,
                     );
-                    if (day && day.id !== saved.day)
-                      rememberPosition({
-                        last: 'daily-reading',
-                        day: day.id,
-                        section: undefined,
-                        item: undefined,
-                      });
                     setLessonViewId(null);
-                    section.open('daily-reading');
+                    section.open('daily-reading', day?.id);
                   }}
                   onBack={() => setLessonViewId(null)}
                   onReview={(knowledgeId: string) =>

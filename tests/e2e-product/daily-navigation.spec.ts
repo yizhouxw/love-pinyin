@@ -11,7 +11,6 @@ test('DAILY-07: multi-column navigation follows autoplay without moving page or 
 }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   await openSection(page, '播放设置');

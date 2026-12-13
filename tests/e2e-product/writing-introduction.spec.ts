@@ -12,7 +12,7 @@ test('WRITE-04: names single targets, repeats the introduction during continuous
   await observeReadingMedia(page);
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await clearReadingMedia(page);
   await openSection(page, '播放设置');
@@ -104,7 +104,7 @@ test('WRITE-04: an unavailable target name stops the explanation; retry starts w
   await observeReadingMedia(page);
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await page.route('**/audio/original-audio-final-e', (route) => route.abort('failed'));
   await clearReadingMedia(page);

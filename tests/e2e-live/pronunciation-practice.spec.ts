@@ -53,7 +53,7 @@ test('MATCH-16: course demonstration and local-only replay are separate', async 
   await page.getByRole('checkbox', { name: '语音引导' }).uncheck();
   if (await page.getByRole('button', { name: '完成', exact: true }).isVisible())
     await page.getByRole('button', { name: '完成', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   const course = page.getByRole('region', { name: '课程拼读跟读' });
   const record = course.getByRole('button', { name: '录下我的跟读' });
   await expect(record).toBeHidden();
@@ -89,7 +89,6 @@ test('SHOP-09: daily capture is local and can be confirmed by a parent before mo
   await installCapture(page);
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await page.getByRole('button', { name: '开始第 1 份跟读' }).click();
   await page.getByLabel('播放设置', { exact: true }).click();
@@ -141,7 +140,7 @@ test('MATCH-15: microphone refusal leaves the course usable and creates no recog
   await page.getByRole('checkbox', { name: '语音引导' }).uncheck();
   if (await page.getByRole('button', { name: '完成', exact: true }).isVisible())
     await page.getByRole('button', { name: '完成', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   const course = page.getByRole('region', { name: '课程拼读跟读' });
   await course.getByText('录音回放（可选）', { exact: false }).click();
   await course.getByRole('button', { name: '录下我的跟读' }).click();
@@ -155,7 +154,7 @@ test('MATCH-15: narrow and enlarged-text course controls remain usable', async (
   appUrl,
 }) => {
   await guest(page, appUrl);
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.addStyleTag({ content: 'html { font-size: 150%; }' });
   for (const width of [390, 768]) {
     await page.setViewportSize({ width, height: 900 });
@@ -186,7 +185,7 @@ for (const action of ['demonstration', 'activity'] as const) {
     await page.getByRole('checkbox', { name: '语音引导' }).uncheck();
     if (await page.getByRole('button', { name: '完成', exact: true }).isVisible())
       await page.getByRole('button', { name: '完成', exact: true }).click();
-    await page.getByRole('button', { name: '课堂学习' }).click();
+    await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
     const course = page.getByRole('region', { name: '课程拼读跟读' });
     await course.getByText('录音回放（可选）', { exact: false }).click();
     await course.getByRole('button', { name: '录下我的跟读' }).click();
@@ -222,7 +221,7 @@ test('MATCH-15: interrupted pending microphone permission cannot stop the newer 
   await page.getByRole('checkbox', { name: '语音引导' }).uncheck();
   if (await page.getByRole('button', { name: '完成', exact: true }).isVisible())
     await page.getByRole('button', { name: '完成', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.evaluate(() => {
     const capture = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (constraints) => {

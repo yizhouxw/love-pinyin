@@ -10,7 +10,7 @@ test('WRITE-03: automatic strokes, optional cross-target playback and cancellati
 }) => {
   await page.goto(appUrl);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await page.getByRole('button', { name: '课堂学习' }).click();
+  await page.getByRole('button', { name: '拼音课堂', exact: true }).click();
   await page.getByRole('button', { name: '写一写', exact: true }).click();
   await page.getByRole('button', { name: '观察 a 的书写', exact: true }).click();
   await expect(page.locator('.writing-instruction')).toContainText('第 1 / 2 笔', {

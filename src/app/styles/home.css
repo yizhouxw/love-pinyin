@@ -542,12 +542,6 @@ footer {
 .learning-welcome .start-actions button > span {
   font-size: 1rem;
 }
-.learning-welcome .listen-lesson-button {
-  border: 1px solid #abc7b5;
-  border-radius: 14px;
-  color: var(--green);
-  background: #f0f7ef;
-}
 .home-help summary {
   color: #526c59;
   font-size: 14px;

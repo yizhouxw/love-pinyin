@@ -20,8 +20,12 @@ function readRoute(): Route {
 
 export function useLearningSection() {
   const [route, setRoute] = useState(readRoute);
+  const [requestedDay, setRequestedDay] = useState<string>();
   useEffect(() => {
-    const sync = () => setRoute(readRoute());
+    const sync = () => {
+      setRequestedDay(undefined);
+      setRoute(readRoute());
+    };
     window.addEventListener('popstate', sync);
     window.addEventListener('hashchange', sync);
     return () => {
@@ -30,10 +34,11 @@ export function useLearningSection() {
     };
   }, []);
 
-  function open(section: Section) {
+  function open(section: Section, dayId?: string) {
     if (readRoute() === section) return;
     if (readRoute() === 'home') history.pushState({ learningHomeBehind: true }, '', '#' + section);
     else history.replaceState(history.state, '', '#' + section);
+    setRequestedDay(dayId);
     setRoute(section);
   }
 
@@ -45,5 +50,5 @@ export function useLearningSection() {
     }
   }
 
-  return { route, open, close };
+  return { route, open, close, requestedDay };
 }

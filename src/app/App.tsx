@@ -104,16 +104,7 @@ function ApplicationShell({
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.getElementById(`page-${destination}`)?.focus({ preventScroll: true });
     } else if (previousDestination.current) {
-      document
-        .getElementById(
-          'entry-' +
-            (previousDestination.current === 'poetry'
-              ? 'texts'
-              : previousDestination.current === 'daily-reading'
-                ? 'pinyin'
-                : previousDestination.current),
-        )
-        ?.focus();
+      document.getElementById('entry-' + previousDestination.current)?.focus();
     }
     previousDestination.current = destination;
   }, [destination, showDestination]);
@@ -234,18 +225,12 @@ function ApplicationShell({
 
   if (!Play && wordsOpen && activePractice)
     return (
-      <main
-        className="home-page"
-        id={'page-' + section.route}
-        tabIndex={-1}
-        aria-label={section.route === 'texts' ? '课文' : '词语天天练'}
-      >
+      <main className="home-page" id={'page-' + section.route} tabIndex={-1} aria-label="课文学习">
         <WordPractice
           key={activePracticeSource}
           onReadingChange={(text) => section.open(text ? 'texts' : 'word-practice')}
           packs={practicePacks}
           texts={section.route === 'texts'}
-          onPoetry={() => section.open('poetry')}
           content={activePractice.words}
           contentId={activePracticeSource}
           spellingSyllables={practicePacks.spellingSyllables ?? []}
@@ -262,11 +247,12 @@ function ApplicationShell({
 
   if (!Play && dailyOpen)
     return (
-      <main className="home-page" id="page-daily-reading" tabIndex={-1} aria-label="天天练拼音">
+      <main className="home-page" id="page-daily-reading" tabIndex={-1} aria-label="拼音天天练">
         <DailyReadingPage
           key={activePracticeSource}
           contentId={activePracticeSource}
           offline={activeDaily}
+          requestedDay={section.requestedDay}
           spellingSyllables={practicePacks.spellingSyllables ?? []}
           gapSeconds={gapSeconds}
           onGapChange={changePlaybackGap}

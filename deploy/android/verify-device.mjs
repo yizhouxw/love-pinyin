@@ -131,7 +131,7 @@ try {
   await probe();
   if (mode === 'reading') {
     await home();
-    await page.getByRole('button', { name: /词语天天练/ }).click();
+    await page.getByRole('button', { name: '词语练习', exact: true }).click();
     await page.getByRole('button', { name: '词语拼读', exact: true }).click();
     await played(page.getByRole('button', { name: /^听读/ }).first());
     checks.push('word pronunciation media decoded, played and ended on device');
@@ -153,8 +153,17 @@ try {
     shot('reading-hidden');
     checks.push('passage audio and hidden reading');
     await home();
-    await page.click('#entry-pinyin');
-    await page.click('#entry-daily-reading');
+    await page.getByRole('button', { name: '诗词积累', exact: true }).click();
+    await expect(page.getByRole('button', { name: /^选择篇目，当前/ })).toBeVisible();
+    await home();
+    await page.getByRole('button', { name: '课文背诵', exact: true }).click();
+    await expect(page.getByRole('main', { name: '课文学习' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '选择课程，当前金木水火土' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '听第1段', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: '诗词积累' })).toHaveCount(0);
+    checks.push('independent poetry entry and shared word/recitation lesson');
+    await home();
+    await page.getByRole('button', { name: '拼音天天练', exact: true }).click();
     writeFileSync(
       `${out}/daily-controls.json`,
       JSON.stringify(
@@ -172,13 +181,12 @@ try {
   } else if (mode === 'marks-save' || mode === 'marks-check') {
     if (mode === 'marks-save') {
       await home();
-      await page.getByRole('button', { name: /词语天天练/ }).click();
+      await page.getByRole('button', { name: '词语练习', exact: true }).click();
       const mark = page.getByRole('button', { name: '这部分我练习过了', exact: true });
       if (await mark.isVisible()) await mark.click();
       await expect(page.getByRole('button', { name: '本部分已练习 ✓', exact: true })).toBeVisible();
       await home();
-      await page.click('#entry-pinyin');
-      await page.click('#entry-daily-reading');
+      await page.getByRole('button', { name: '拼音天天练', exact: true }).click();
       await page.getByRole('button', { name: '开始第 1 份跟读', exact: true }).click();
       await played(page.getByRole('button', { name: /开始跟读/ }));
       await page.getByRole('button', { name: /读过了，下一条/ }).click();

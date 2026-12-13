@@ -9,7 +9,6 @@ test('UX-18: short reading directory, help and keyboard navigation', async ({ pa
   await page.setViewportSize({ width: 1100, height: 800 });
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.locator('#entry-pinyin').click();
   await page.locator('#entry-daily-reading').click();
   await selectDailyMaterial(page, 14);
   await page.getByRole('button', { name: /^读整体认读并组词/ }).click();
@@ -34,7 +33,7 @@ test('UX-18: short reading directory, help and keyboard navigation', async ({ pa
   await page.getByRole('button', { name: '下一节', exact: true }).click();
   await expect(page.locator('.daily-section-tabs [aria-current]')).toContainText('读一读');
   await page.getByRole('button', { name: '返回首页' }).press('Enter');
-  await expect(page.locator('#entry-pinyin')).toBeFocused();
+  await expect(page.locator('#entry-daily-reading')).toBeFocused();
 });
 
 test.describe('touch reading', () => {
@@ -45,7 +44,6 @@ test.describe('touch reading', () => {
   }) => {
     await pairForHouseholdMaterial(page, appUrl);
     await useHouseholdMaterial(page);
-    await page.locator('#entry-pinyin').tap();
     await page.locator('#entry-daily-reading').tap();
     await selectDailyMaterial(page, 14);
     await page.getByRole('button', { name: /^读整体认读并组词/ }).tap();

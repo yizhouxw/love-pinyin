@@ -9,7 +9,7 @@ test('WORD-16: long word list keeps illustration and selected card together acro
   await page.setViewportSize({ width: 390, height: 844 });
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   const pane = page.getByRole('region', { name: '本课词语' });
   await expect(pane).toBeVisible();
   const cards = pane.getByRole('button');
@@ -42,7 +42,7 @@ test('WORD-17: each syllable stays centered over its character in cards, picture
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   const assertAligned = async (selector: string) => {
     const columns = page.locator(selector).locator('.hanzi-pinyin > ruby');
     expect(await columns.count()).toBeGreaterThan(1);
@@ -101,7 +101,7 @@ test('WORD-18: four-character cards stay on one line without stretching short wo
 }) => {
   await pairForHouseholdMaterial(page, appUrl);
   await useHouseholdMaterial(page);
-  await page.getByRole('button', { name: '进入词语天天练 →' }).click();
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
   await page.getByRole('button', { name: /^选择课程/ }).click();
   await page.getByRole('dialog').getByRole('button', { name: '第6单元', exact: true }).click();
   await page.getByRole('dialog').getByRole('button', { name: '选择对韵歌', exact: true }).click();
