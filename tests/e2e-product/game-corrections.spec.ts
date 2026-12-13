@@ -66,3 +66,59 @@ for (const game of catalog.games) {
     },
   );
 }
+
+test('UX-09 keyboard and pointer jumps wait for audio, focused fruit uses its own action', async ({
+  page,
+  appUrl,
+}) => {
+  const { correct } = await start(page, appUrl, '森林跑酷');
+  const canvas = page.locator('.adventure-canvas');
+  await page.getByRole('button', { name: '听拼音', exact: true }).click();
+  await canvas.focus();
+  await page.keyboard.press('ArrowUp');
+  await canvas.click();
+  await page.waitForTimeout(200);
+  await expect(canvas).toHaveAttribute('data-world-y', '330');
+  const pick = page.locator('[data-option-id="' + correct + '"]');
+  await expect(pick).toBeEnabled({ timeout: 10000 });
+  await pick.press('Space');
+  await expect(page.locator('.scene-nav')).toContainText('任务 2 /');
+});
+
+test('UX-10 tapping the actual pinyin at the dock routes around reefs', async ({
+  page,
+  appUrl,
+}) => {
+  const { correct } = await start(page, appUrl, '河湾划船');
+  const target = page.locator('[data-option-id="' + correct + '"]');
+  const index = await target.evaluate((el) => Array.from(el.parentElement!.children).indexOf(el));
+  const label = page.locator('.adventure-canvas svg text').nth(index);
+  const box = (await label.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator('.scene-nav')).toContainText('任务 2 /', { timeout: 12000 });
+  expect(
+    (await (await page.request.get(appUrl + '/api/v1/games')).json()).report.independentCorrect,
+  ).toBe(1);
+});
+
+test('UX-10 narrow drum pads stay below the entire track, empty beats do not submit', async ({
+  page,
+  appUrl,
+}) => {
+  await start(page, appUrl, '节奏鼓岛');
+  for (const [width, height] of [
+    [320, 568],
+    [667, 375],
+    [390, 844],
+    [1280, 720],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const track = (await page.locator('.adventure-canvas').boundingBox())!;
+    const pad = (await page.locator('.adventure-drum-picks button').first().boundingBox())!;
+    expect(pad.y).toBeGreaterThan(track.y + track.height);
+    expect(pad.y + pad.height).toBeLessThanOrEqual(height);
+  }
+  await page.locator('.adventure-drum-picks button[data-beat="false"]').first().click();
+  await expect(page.locator('.adventure-motor-note')).toBeVisible();
+  expect((await (await page.request.get(appUrl + '/api/v1/games')).json()).report.answered).toBe(0);
+});

@@ -2171,6 +2171,14 @@
       "sha256": "f496c57a40c41b2c43156500d0ebac5e11de6bd8ed645f3a43cdf3944c4aba05",
       "changes": "filename only"
     },
+    "chan1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-chan1.mp3",
+      "sourceSha256": "29bf5368d38528751d135cbebc2c73678e22d398dc3cdff37e4489f87804f434",
+      "file": "29bf5368d38528751d135cbebc2c73678e22d398dc3cdff37e4489f87804f434.mp3",
+      "sha256": "29bf5368d38528751d135cbebc2c73678e22d398dc3cdff37e4489f87804f434",
+      "changes": "filename only"
+    },
     "chang1": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-chang1.mp3",
@@ -2257,6 +2265,14 @@
       "sourceSha256": "9df5177214a7830e8560ef198242e6b65d337e8b6b6096ea26780444fdfbd781",
       "file": "9df5177214a7830e8560ef198242e6b65d337e8b6b6096ea26780444fdfbd781.mp3",
       "sha256": "9df5177214a7830e8560ef198242e6b65d337e8b6b6096ea26780444fdfbd781",
+      "changes": "filename only"
+    },
+    "chi4": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-chi4.mp3",
+      "sourceSha256": "466d47d3dcb8b0e37b40bd7d39d43ed1f47dadfec954e0c9bbb0b7c3e2a80a16",
+      "file": "466d47d3dcb8b0e37b40bd7d39d43ed1f47dadfec954e0c9bbb0b7c3e2a80a16.mp3",
+      "sha256": "466d47d3dcb8b0e37b40bd7d39d43ed1f47dadfec954e0c9bbb0b7c3e2a80a16",
       "changes": "filename only"
     },
     "chong2": {
@@ -2481,6 +2497,14 @@
       "sourceSha256": "4382917121e5b6dabc6406b3c2ba77e1205629a27e4ce27a622cfe3be799fa6e",
       "file": "4382917121e5b6dabc6406b3c2ba77e1205629a27e4ce27a622cfe3be799fa6e.mp3",
       "sha256": "4382917121e5b6dabc6406b3c2ba77e1205629a27e4ce27a622cfe3be799fa6e",
+      "changes": "filename only"
+    },
+    "dan1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-dan1.mp3",
+      "sourceSha256": "4f33a20eb94dd14c833ee6b489e01d4128022df4bd6963285c77e817ad3fc9cf",
+      "file": "4f33a20eb94dd14c833ee6b489e01d4128022df4bd6963285c77e817ad3fc9cf.mp3",
+      "sha256": "4f33a20eb94dd14c833ee6b489e01d4128022df4bd6963285c77e817ad3fc9cf",
       "changes": "filename only"
     },
     "dan4": {
@@ -3089,6 +3113,14 @@
       "sourceSha256": "a8e72ec6d0be28e9d02e994ea30f4a5ba172c27f35fb02e0fad988e7b63bbd53",
       "file": "a8e72ec6d0be28e9d02e994ea30f4a5ba172c27f35fb02e0fad988e7b63bbd53.mp3",
       "sha256": "a8e72ec6d0be28e9d02e994ea30f4a5ba172c27f35fb02e0fad988e7b63bbd53",
+      "changes": "filename only"
+    },
+    "gen1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-gen1.mp3",
+      "sourceSha256": "5430d510f88672fc9b6756b25ed675c608c377e5fc616e068295cf5fffe96823",
+      "file": "5430d510f88672fc9b6756b25ed675c608c377e5fc616e068295cf5fffe96823.mp3",
+      "sha256": "5430d510f88672fc9b6756b25ed675c608c377e5fc616e068295cf5fffe96823",
       "changes": "filename only"
     },
     "geng1": {
@@ -3771,6 +3803,14 @@
       "sha256": "be099ef5f4587e80388db8463e50a69541690df8ae2987331946815555a3b719",
       "changes": "filename only"
     },
+    "kao3": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-kao3.mp3",
+      "sourceSha256": "4003bdc750167d4278aecdad95262c0c3985eb7165e5055a15af81c13f28f7a1",
+      "file": "4003bdc750167d4278aecdad95262c0c3985eb7165e5055a15af81c13f28f7a1.mp3",
+      "sha256": "4003bdc750167d4278aecdad95262c0c3985eb7165e5055a15af81c13f28f7a1",
+      "changes": "filename only"
+    },
     "ke1": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-ke1.mp3",
@@ -4115,6 +4155,14 @@
       "sha256": "7ded2a9e9ae04efeeddce909b8384dee7166362e89dfd65812502cc03d43a0a4",
       "changes": "filename only"
     },
+    "ling3": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ling3.mp3",
+      "sourceSha256": "38eb6bd525abea2aecfe94207e4c4f02866e159a06f7ce60bbc7d85aac7cb354",
+      "file": "38eb6bd525abea2aecfe94207e4c4f02866e159a06f7ce60bbc7d85aac7cb354.mp3",
+      "sha256": "38eb6bd525abea2aecfe94207e4c4f02866e159a06f7ce60bbc7d85aac7cb354",
+      "changes": "filename only"
+    },
     "liu1": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-liu1.mp3",
@@ -4161,6 +4209,14 @@
       "sourceSha256": "1f153682324cf350c1728c46979d024e060b96cde14add3839ce22d0bc416f09",
       "file": "1f153682324cf350c1728c46979d024e060b96cde14add3839ce22d0bc416f09.mp3",
       "sha256": "1f153682324cf350c1728c46979d024e060b96cde14add3839ce22d0bc416f09",
+      "changes": "filename only"
+    },
+    "lu2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-lu2.mp3",
+      "sourceSha256": "285648b113bb1a259f738df5033f3bd66f2af129dfee87bbaf78835d9c890539",
+      "file": "285648b113bb1a259f738df5033f3bd66f2af129dfee87bbaf78835d9c890539.mp3",
+      "sha256": "285648b113bb1a259f738df5033f3bd66f2af129dfee87bbaf78835d9c890539",
       "changes": "filename only"
     },
     "lu4": {
@@ -4251,6 +4307,14 @@
       "sha256": "f210f267f27a8ef835629894cbdf816b970ffcee32daa4fdbcebded93047bea2",
       "changes": "filename only"
     },
+    "man2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-man2.mp3",
+      "sourceSha256": "5fe6ac245a0ce0ae8fcc421c52f410075bfb3c7422d0f77cf91dd1cd1464cde7",
+      "file": "5fe6ac245a0ce0ae8fcc421c52f410075bfb3c7422d0f77cf91dd1cd1464cde7.mp3",
+      "sha256": "5fe6ac245a0ce0ae8fcc421c52f410075bfb3c7422d0f77cf91dd1cd1464cde7",
+      "changes": "filename only"
+    },
     "man4": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-man4.mp3",
@@ -4323,6 +4387,22 @@
       "sha256": "6b3055c320e18077a26ed52772487dfb435c3cb0c2f8e1b665ebfd0483f9f05e",
       "changes": "filename only"
     },
+    "mi1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-mi1.mp3",
+      "sourceSha256": "97f4ac00a231a62b0580a0f1b77d8ad1314d1f92e32942fa34175bddf7b811f2",
+      "file": "97f4ac00a231a62b0580a0f1b77d8ad1314d1f92e32942fa34175bddf7b811f2.mp3",
+      "sha256": "97f4ac00a231a62b0580a0f1b77d8ad1314d1f92e32942fa34175bddf7b811f2",
+      "changes": "filename only"
+    },
+    "mi2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-mi2.mp3",
+      "sourceSha256": "1fc609d893ba99dceb4e5b94459f9bfd4b2806090e73d12cbbdb75a7659245bb",
+      "file": "1fc609d893ba99dceb4e5b94459f9bfd4b2806090e73d12cbbdb75a7659245bb.mp3",
+      "sha256": "1fc609d893ba99dceb4e5b94459f9bfd4b2806090e73d12cbbdb75a7659245bb",
+      "changes": "filename only"
+    },
     "mi3": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-mi3.mp3",
@@ -4369,6 +4449,14 @@
       "sourceSha256": "8ed61a5fee02ebe07b375492aa6383e3751ff183984e14f451a753473bef212f",
       "file": "8ed61a5fee02ebe07b375492aa6383e3751ff183984e14f451a753473bef212f.mp3",
       "sha256": "8ed61a5fee02ebe07b375492aa6383e3751ff183984e14f451a753473bef212f",
+      "changes": "filename only"
+    },
+    "mo1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-mo1.mp3",
+      "sourceSha256": "661f2c65f598a3c529c9d33f947a96ceb56b3df54ae8ed75989682c4b036211d",
+      "file": "661f2c65f598a3c529c9d33f947a96ceb56b3df54ae8ed75989682c4b036211d.mp3",
+      "sha256": "661f2c65f598a3c529c9d33f947a96ceb56b3df54ae8ed75989682c4b036211d",
       "changes": "filename only"
     },
     "mo2": {
@@ -4459,6 +4547,14 @@
       "sha256": "3e6c211e36175c92567a30bc9bec1834456846c4411b68fb9b40d2cb2427ebdd",
       "changes": "filename only"
     },
+    "ne4": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-ne4.mp3",
+      "sourceSha256": "c04baafe8adbb7ea76aff83c939af3b012028865fe40aed5dcde1b93f7c72019",
+      "file": "c04baafe8adbb7ea76aff83c939af3b012028865fe40aed5dcde1b93f7c72019.mp3",
+      "sha256": "c04baafe8adbb7ea76aff83c939af3b012028865fe40aed5dcde1b93f7c72019",
+      "changes": "filename only"
+    },
     "nei3": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-nei3.mp3",
@@ -4537,6 +4633,14 @@
       "sourceSha256": "7baca1f5ceea8202f3bd798a1f98e8cd0b837c8cc8af368ae5f1df1f0122bd13",
       "file": "7baca1f5ceea8202f3bd798a1f98e8cd0b837c8cc8af368ae5f1df1f0122bd13.mp3",
       "sha256": "7baca1f5ceea8202f3bd798a1f98e8cd0b837c8cc8af368ae5f1df1f0122bd13",
+      "changes": "filename only"
+    },
+    "nu4": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-nu4.mp3",
+      "sourceSha256": "4bac2758bbdf3449ccc45841cdae0bbf8f75d80b3fa90dabaa1a9918679a6b91",
+      "file": "4bac2758bbdf3449ccc45841cdae0bbf8f75d80b3fa90dabaa1a9918679a6b91.mp3",
+      "sha256": "4bac2758bbdf3449ccc45841cdae0bbf8f75d80b3fa90dabaa1a9918679a6b91",
       "changes": "filename only"
     },
     "nv3": {
@@ -4705,6 +4809,14 @@
       "sourceSha256": "a8765fcfdbf2d92dd257201175927c951360ec2a9fcafb309e81508728692c46",
       "file": "a8765fcfdbf2d92dd257201175927c951360ec2a9fcafb309e81508728692c46.mp3",
       "sha256": "a8765fcfdbf2d92dd257201175927c951360ec2a9fcafb309e81508728692c46",
+      "changes": "filename only"
+    },
+    "pi3": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-pi3.mp3",
+      "sourceSha256": "718b9ae2464ca644f5a3ed6de013d26038515a4b992647cee8f8efdb48008065",
+      "file": "718b9ae2464ca644f5a3ed6de013d26038515a4b992647cee8f8efdb48008065.mp3",
+      "sha256": "718b9ae2464ca644f5a3ed6de013d26038515a4b992647cee8f8efdb48008065",
       "changes": "filename only"
     },
     "pian1": {
@@ -6051,6 +6163,14 @@
       "sha256": "57847c68fa484864bd52a1c43d007f495041fdc5a64fa3b0b4c3206847164e4e",
       "changes": "filename only"
     },
+    "xue1": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-xue1.mp3",
+      "sourceSha256": "34c0b4bc86103ec1258f4b3b041ff6eec771b2870832443a8808e7ba3af202a1",
+      "file": "34c0b4bc86103ec1258f4b3b041ff6eec771b2870832443a8808e7ba3af202a1.mp3",
+      "sha256": "34c0b4bc86103ec1258f4b3b041ff6eec771b2870832443a8808e7ba3af202a1",
+      "changes": "filename only"
+    },
     "xue2": {
       "source": "chen",
       "sourceFile": "64k/syllabs/cmn-xue2.mp3",
@@ -6065,6 +6185,14 @@
       "sourceSha256": "ff7d3e3494dbc97c9c70adbf4634b832dd7f5d69ee68816e799bd7f92a7a66b9",
       "file": "ff7d3e3494dbc97c9c70adbf4634b832dd7f5d69ee68816e799bd7f92a7a66b9.mp3",
       "sha256": "ff7d3e3494dbc97c9c70adbf4634b832dd7f5d69ee68816e799bd7f92a7a66b9",
+      "changes": "filename only"
+    },
+    "xue4": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-xue4.mp3",
+      "sourceSha256": "12518d68359d0a9497d226501aabde9ee133fcfc2eb0c7958e52940ca9d014d4",
+      "file": "12518d68359d0a9497d226501aabde9ee133fcfc2eb0c7958e52940ca9d014d4.mp3",
+      "sha256": "12518d68359d0a9497d226501aabde9ee133fcfc2eb0c7958e52940ca9d014d4",
       "changes": "filename only"
     },
     "xun4": {
@@ -6585,6 +6713,14 @@
       "sourceSha256": "b746bae292f50590906038b916f8c5bfefe33d6d6b95ec7bf7e3133f76a424c1",
       "file": "b746bae292f50590906038b916f8c5bfefe33d6d6b95ec7bf7e3133f76a424c1.mp3",
       "sha256": "b746bae292f50590906038b916f8c5bfefe33d6d6b95ec7bf7e3133f76a424c1",
+      "changes": "filename only"
+    },
+    "zhi2": {
+      "source": "chen",
+      "sourceFile": "64k/syllabs/cmn-zhi2.mp3",
+      "sourceSha256": "ebf1094775b5bc6cb29ea8207fd587bc224ee102afb29672b951d5d581f3a3e8",
+      "file": "ebf1094775b5bc6cb29ea8207fd587bc224ee102afb29672b951d5d581f3a3e8.mp3",
+      "sha256": "ebf1094775b5bc6cb29ea8207fd587bc224ee102afb29672b951d5d581f3a3e8",
       "changes": "filename only"
     },
     "zhi3": {

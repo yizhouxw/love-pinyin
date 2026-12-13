@@ -50,26 +50,62 @@
 .adventure-targets button:focus-visible {
   outline: 4px solid white;
 }
+.adventure-boat .adventure-targets button {
+  /* Covers both the label above the dock and the wooden landing below it. */
+  height: 27%;
+  width: 19%;
+  border-radius: 12px;
+}
+.adventure-drum {
+  max-width: 720px;
+  margin: auto;
+}
+.adventure-drum .adventure-canvas {
+  max-width: 100%;
+}
 .adventure-drum-picks {
-  position: absolute;
-  display: flex;
-  gap: 10px;
-  bottom: 16%;
-  left: 4%;
-  right: 4%;
-  justify-content: center;
+  position: relative;
+  height: 68px;
+  margin-top: 4px;
 }
 .adventure-drum-picks button {
-  background: #fff0d4;
-  border: 3px solid #a87554;
-  color: #3c524a;
-  border-radius: 50%;
-  min-width: 54px;
-  min-height: 56px;
-  padding: 8px;
-  flex: 1;
-  max-width: 105px;
-  box-shadow: 0 6px 0 #9c7051;
+  position: absolute;
+  width: 22%;
+  min-width: 48px;
+  min-height: 52px;
+  padding: 4px 1px;
+  font-family: var(--pinyin-font);
+  font-size: clamp(1rem, 4.7vw, 1.45rem);
+  transform: translate(-50%, -50%);
+  color: #dcfbff;
+  background: #193450;
+  border: 2px solid #65d5df;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 #0b192e;
+}
+.adventure-drum-picks button[data-beat='true'] {
+  color: #332913;
+  background: #ffe08a;
+  border-color: #f4b944;
+  box-shadow:
+    0 4px 0 #9a6115,
+    0 0 12px #fbc65f;
+}
+.adventure-drum-picks button:active:not(:disabled) {
+  transform: translate(-50%, -46%);
+}
+@media (min-width: 900px) and (min-height: 501px) {
+  .scene-page .adventure-drum {
+    max-width: min(720px, calc((100dvh - 255px) * 1.2));
+  }
+  .scene-page.scene-enlarged .adventure-drum {
+    max-width: min(860px, calc((100dvh - 215px) * 1.2));
+  }
+}
+@media (min-width: 540px) and (max-height: 500px) {
+  .scene-page .adventure-drum {
+    max-width: max(238px, calc((100dvh - 180px) * 1.2));
+  }
 }
 .adventure-overlay {
   position: absolute;
@@ -239,18 +275,6 @@
 .adventure-space .adventure-canvas {
   background: #09152c;
 }
-.adventure-drum-picks {
-  bottom: 3%;
-  gap: 8px;
-}
-.adventure-drum-picks button {
-  background: #193450;
-  color: #dcfbff;
-  border: 1px solid #65d5df;
-  border-radius: 8px;
-  box-shadow: 0 4px 0 #0b192e;
-  font-size: 1.35rem;
-}
 .adventure button:active {
   transform: translateY(2px);
   filter: brightness(1.2);
@@ -278,24 +302,9 @@
 .adventure-canvas > svg {
   pointer-events: none;
 }
-.adventure-targets,
-.adventure-drum-picks {
+.adventure-targets {
   z-index: 2;
 }
 .adventure-targets button:active {
   transform: translate(-50%, -50%);
-}
-.adventure-drum-picks {
-  inset: 0;
-  display: block;
-  pointer-events: none;
-}
-.adventure-drum-picks button {
-  position: absolute;
-  width: 15%;
-  transform: translate(-50%, -50%);
-  pointer-events: auto;
-}
-.adventure-drum-picks button:active {
-  transform: translate(-50%, -48%);
 }

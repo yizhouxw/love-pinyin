@@ -20,6 +20,7 @@ it('keeps uncertain clock records separate from independent, hinted, skipped and
   const html = renderToStaticMarkup(
     createElement(SessionSummary, {
       voice,
+      guidanceEnabled: true,
       busy: false,
       error: '',
       onFinish: () => {},

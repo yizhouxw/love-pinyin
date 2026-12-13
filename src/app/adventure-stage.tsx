@@ -30,6 +30,7 @@ type Props = {
   paused: boolean;
   started: boolean;
   onStart: () => void;
+  onJumpChange: (jumping: boolean) => void;
   assist: boolean;
   speed: number;
   difficulty: 'gentle' | 'steady' | 'challenge';
@@ -59,6 +60,11 @@ export function AdventureStage(p: Props) {
     };
   });
   const world = useSyncExternalStore(store.subscribe, store.read);
+  const { onJumpChange } = p;
+  useEffect(() => {
+    onJumpChange(world.jumping);
+    return () => onJumpChange(false);
+  }, [onJumpChange, world.jumping]);
   const config = useRef(p);
   useEffect(() => {
     config.current = p;
@@ -71,7 +77,16 @@ export function AdventureStage(p: Props) {
   useEffect(() => {
     sent.current = false;
     const old = store.read();
-    store.write({ ...old, hit: null, shot: null, chosen: null });
+    store.write({
+      ...old,
+      hit: null,
+      shot: null,
+      chosen: null,
+      misses: 0,
+      flash: 0,
+      timing: null,
+      jumping: false,
+    });
   }, [p.taskKey, store]);
   useEffect(() => {
     const clear = () => held.current.clear();
@@ -199,11 +214,12 @@ export function AdventureStage(p: Props) {
     stage.current?.focus({ preventScroll: true });
     if (p.scene === 'drum') {
       drums.current?.hit(i % 2 === 1);
-      if (
-        Math.abs(rhythmNote(store.read().time, i) - playgrounds.drum.strikeY) >
-        playgrounds.drum.window
-      )
+      const current = store.read();
+      const delta = rhythmNote(current.time, i) - playgrounds.drum.strikeY;
+      if (Math.abs(delta) > playgrounds.drum.window) {
+        store.write({ ...current, timing: delta < 0 ? 'early' : 'late', flash: 0.85 });
         return;
+      }
       sent.current = true;
       store.write({ ...store.read(), hit: i });
       p.onChoose(i);
@@ -335,26 +351,6 @@ export function AdventureStage(p: Props) {
             })}
           </div>
         )}
-        {p.scene === 'drum' && (
-          <div className="adventure-drum-picks">
-            {p.options.map((o, i) => (
-              <button
-                disabled={!canPlay}
-                key={o.id}
-                data-option-id={o.id}
-                className={o.id === p.highlight ? 'highlight' : ''}
-                style={{
-                  left: `${(60 + (i * 360) / Math.max(1, p.options.length - 1)) / 4.8}%`,
-                  top: '88%',
-                }}
-                onClick={() => choose(i)}
-                aria-label={`敲响 ${o.label}`}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
-        )}
         {!p.started && (
           <div className="adventure-overlay">
             <strong>准备好了吗？</strong>
@@ -451,9 +447,36 @@ export function AdventureStage(p: Props) {
         </div>
       )}
       {p.scene === 'drum' && (
-        <p className="adventure-caption">听拼音，在音符经过金线时敲对应轨道；可等待下一轮。</p>
+        <div className="adventure-drum-picks">
+          {p.options.map((o, i) => (
+            <button
+              disabled={!canPlay}
+              key={o.id}
+              data-option-id={o.id}
+              data-beat={
+                Math.abs(rhythmNote(world.time, i) - playgrounds.drum.strikeY) <=
+                  playgrounds.drum.window && canPlay
+              }
+              className={o.id === p.highlight ? 'highlight' : ''}
+              style={{
+                left: `${(60 + (i * 360) / Math.max(1, p.options.length - 1)) / 4.8}%`,
+                top: '50%',
+              }}
+              onClick={() => choose(i)}
+              aria-label={`敲响 ${o.label}`}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
       )}
-      {world.misses > 0 && world.hit === null && (
+
+      {world.flash > 0 && world.timing && world.hit === null && (
+        <p className="adventure-motor-note" role="status">
+          {world.timing === 'early' ? '再等一拍，亮起来再敲。' : '慢了一点，下一轮再来！'}
+        </p>
+      )}
+      {world.flash > 0 && world.misses > 0 && world.hit === null && (
         <p className="adventure-motor-note" role="status">
           {p.scene === 'boat'
             ? '碰到礁石啦，绕个弯继续。'

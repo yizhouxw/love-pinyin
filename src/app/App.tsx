@@ -207,6 +207,7 @@ function ApplicationShell({
   if (active && taskIndex < 0)
     return (
       <SessionSummary
+        guidanceEnabled={guidanceEnabled}
         session={active}
         voice={voice}
         busy={busy}

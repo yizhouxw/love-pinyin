@@ -1,5 +1,6 @@
 import { usePlaybackInterruption } from './use-playback-interruption';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { gameGuidance } from '../domain/game-guidance';
 import { gameCatalog } from '../domain/games';
 import type { GameSettings, Scene } from '../domain/scene-game';
 import type { Answer, Exercise, Hint } from '../domain/learning-api';
@@ -25,6 +26,7 @@ type Props = {
   index: number;
   total: number;
   voice: ReturnType<typeof useLearningVoice>;
+  guidanceEnabled: boolean;
   busy: boolean;
   locked: boolean;
   error: string;
@@ -81,7 +83,43 @@ export function SceneGame(props: Props) {
       : null,
   }));
   const hit = selection.task === props.taskId ? selection.index : null;
-  const [attempt, setAttempt] = useState(0);
+  const [retry, setRetry] = useState({ task: props.taskId, count: 0 });
+  const attempt = retry.task === props.taskId ? retry.count : 0;
+  const [helpedTask, setHelpedTask] = useState('');
+  const reveal =
+    !!hint || helpedTask === props.taskId || attempt >= 2 || (attempt === 1 && hit !== null);
+  const guide = gameGuidance(scene, question, answer?.selectedOptionId);
+  const announced = useRef('');
+  const { playSequence } = voice;
+  const { taskId, guidanceEnabled } = props;
+  useEffect(() => {
+    if (!started || paused || busy || sending || !props.clockReady || props.error) return;
+    if (answer && !answer.correct && !corrected && hit !== null) {
+      const key = taskId + '/wrong/' + attempt;
+      if (announced.current === key) return;
+      announced.current = key;
+      if (guidanceEnabled) playSequence(attempt === 0 ? guide.clue : guide.hint);
+    } else if (!answer && hint && announced.current !== taskId + '/hint') {
+      announced.current = taskId + '/hint';
+      playSequence(guide.hint);
+    }
+  }, [
+    started,
+    paused,
+    busy,
+    sending,
+    props.clockReady,
+    props.error,
+    answer,
+    corrected,
+    hit,
+    taskId,
+    attempt,
+    hint,
+    guidanceEnabled,
+    playSequence,
+    guide,
+  ]);
   const nextRef = useRef(props.onNext);
   useEffect(() => {
     nextRef.current = props.onNext;
@@ -100,10 +138,15 @@ export function SceneGame(props: Props) {
     busy ||
     sending ||
     !!voice.playingId ||
+    !!voice.failureId ||
     done;
   const { playStandard, play, playingId, failureId, completedIds } = voice;
   const audioId = question.audioRef ?? `prompt-${question.id}`;
   const heard = completedIds.has(audioId);
+  const airborne = useRef(false);
+  const onJumpChange = useCallback((value: boolean) => {
+    airborne.current = value;
+  }, []);
   useEffect(() => {
     if (
       !started ||
@@ -120,13 +163,15 @@ export function SceneGame(props: Props) {
     )
       return;
     if (heard && (scene !== 'runner' || locked)) return;
-    const timer = window.setTimeout(
-      () => {
-        if (question.audioRef) playStandard(question.audioRef);
-        else play(audioId);
-      },
-      heard ? 2000 : 0,
-    );
+    function replay() {
+      if (heard && airborne.current) {
+        timer = window.setTimeout(replay, 80);
+        return;
+      }
+      if (question.audioRef) playStandard(question.audioRef);
+      else play(audioId);
+    }
+    let timer = window.setTimeout(replay, heard ? 2000 : 0);
     return () => window.clearTimeout(timer);
   }, [
     started,
@@ -168,12 +213,13 @@ export function SceneGame(props: Props) {
     if (answer && !done && hit !== null) {
       const timer = window.setTimeout(() => {
         setSelection({ task: props.taskId, index: null });
-        setAttempt((n) => n + 1);
+        setRetry({ task: props.taskId, count: attempt + 1 });
       }, 400);
       return () => window.clearTimeout(timer);
     }
   }, [
     started,
+    attempt,
     answer,
     busy,
     sending,
@@ -438,23 +484,30 @@ export function SceneGame(props: Props) {
               <button
                 className="quiet"
                 disabled={
-                  !started ||
-                  paused ||
-                  !props.clockReady ||
-                  busy ||
-                  sending ||
-                  hit !== null ||
-                  !!answer
+                  !started || paused || !props.clockReady || busy || sending || hit !== null || done
                 }
-                onClick={props.onHint}
+                onClick={() => {
+                  if (!answer && !hint) props.onHint();
+                  else {
+                    setHelpedTask(props.taskId);
+                    playSequence(guide.hint);
+                  }
+                }}
               >
                 听提示
               </button>
               {voice.failureId && locked && (
                 <button
                   className="quiet"
-                  disabled={!started || paused || !props.clockReady || busy || sending || !!answer}
-                  onClick={props.onSkip}
+                  disabled={!started || paused || !props.clockReady || busy || sending || done}
+                  onClick={() => {
+                    if (!answer) props.onSkip();
+                    else {
+                      // The server has already saved the first attempt. Only skip the local retry.
+                      voice.stop();
+                      props.onNext();
+                    }
+                  }}
                 >
                   先跳过这题
                 </button>
@@ -494,8 +547,9 @@ export function SceneGame(props: Props) {
             }
             difficulty={level}
             index={props.index}
-            highlight={answer?.correctOptionId ?? hint?.answer.optionId}
+            highlight={reveal ? (answer?.correctOptionId ?? hint?.answer.optionId) : undefined}
             done={done}
+            onJumpChange={onJumpChange}
             onChoose={choose}
             onResume={() => {
               props.onResumeClock();
@@ -523,15 +577,22 @@ export function SceneGame(props: Props) {
                   重试保存这次选择
                 </button>
               )}
-            {answer && !done && (
-              <p className="scene-hint" role="status">
-                再试一次，亮起的是正确目标。
-              </p>
-            )}
-            {hint && !answer && (
-              <p className="scene-hint" role="status">
-                {hint.explanation}
-              </p>
+            {(answer || hint) && !done && (
+              <div className="scene-correction">
+                <p className="scene-hint" role="status">
+                  {reveal ? guide.text : guide.clueText}
+                  {reveal ? '亮起的是正确目标。' : '再试一次。'}
+                </p>
+                {answer && guide.compare.length > 0 && (
+                  <button
+                    className="quiet"
+                    disabled={paused || !started || !props.clockReady || busy || sending}
+                    onClick={() => playSequence(guide.compare)}
+                  >
+                    🔊 对比听
+                  </button>
+                )}
+              </div>
             )}
             <Notice
               error={props.error}

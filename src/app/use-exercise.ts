@@ -137,7 +137,8 @@ export function useExercise(
   const autoStandardId =
     question && !answer && !hint && !gameClock.paused ? question.audioRef : undefined;
   useEffect(() => {
-    if (active?.gameId && question && !answer && !hint) return stopVoice;
+    // The standalone game owns its prompts, contextual clues and comparisons.
+    if (active?.gameId && question && !gameClock.paused) return;
     if (autoVoiceId && voiceStarted.current && autoStandardId) {
       playSequence([
         ...(guidanceEnabled && !active?.gameId
@@ -218,7 +219,7 @@ export function useExercise(
     await act(async () => {
       if (answer) {
         if (optionId === answer.correctOptionId) setCorrectedInstance(task.instanceId);
-        else playVoice(answer.explanationAudioId ?? 'ui-incorrect');
+        else if (!active?.gameId) playVoice(answer.explanationAudioId ?? 'ui-incorrect');
         setBlendDraft(null);
         return;
       }

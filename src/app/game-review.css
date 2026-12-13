@@ -1,0 +1,29 @@
+.game-review {
+  width: min(100%, 440px);
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid #e6d6ac;
+  border-radius: 16px;
+  background: #fff8e7;
+  color: #604917;
+}
+.game-review-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.game-review strong,
+.game-review .game-review-options button {
+  font-family: var(--pinyin-font);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--green);
+}
+.game-review .game-review-options button {
+  padding: 6px 12px;
+  background-color: white;
+  min-width: 56px;
+  overflow-wrap: anywhere;
+}

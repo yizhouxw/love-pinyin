@@ -46,7 +46,7 @@ function waveformPath(levels: number[]) {
 }
 
 const messages: Record<Feedback, string> = {
-  welcome: '挑一件喜欢的商品，看看右边的拼音，直接读出来。',
+  welcome: '挑一件喜欢的商品，读出屏幕上的拼音。',
   manual_added: '已确认读完，商品放进购物车啦！',
   ready: '准备好了可以再读一次，也可以先听示范。',
   matched: '读音匹配，商品已自动加入购物车！',
@@ -317,6 +317,8 @@ export function PinyinShop({
     });
   }
   function openCart() {
+    // A lost game lease can unmount the dialog without a DOM cancel event.
+    controls.cancelCheckout();
     if (phase !== 'ready') {
       cancel();
       setPhase('ready');
@@ -354,7 +356,7 @@ export function PinyinShop({
       : phase === 'listening'
         ? adapter.mock
           ? '正在模拟识别，不判断真实读音…'
-          : '我在听，直接读出右边的拼音…'
+          : '我在听，直接读出屏幕上的拼音…'
         : manual && selected && (feedback === 'ready' || feedback === 'welcome')
           ? '听示范，读一读。读完后请自己或家长确认。'
           : feedback === 'matched' && adapter.mock

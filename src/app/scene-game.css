@@ -637,12 +637,6 @@
     align-items: center;
     font-size: 0.75rem;
   }
-  .adventure-drum .adventure-canvas {
-    margin-left: 0;
-  }
-  .scene-drum .scene-playfield {
-    padding-right: 180px;
-  }
   .adventure-rhythm {
     position: absolute;
     right: 6px;
@@ -742,4 +736,17 @@
   .flight-controls button:nth-child(2) {
     font-size: 0.85rem;
   }
+}
+.scene-correction {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.scene-correction p {
+  flex: 1 1 165px;
+}
+.scene-correction button {
+  min-height: var(--touch-target);
+  padding: 4px 12px;
 }

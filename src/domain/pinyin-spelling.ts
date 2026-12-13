@@ -13,7 +13,7 @@ const audioParts = new Map(
 const writtenFinals: Readonly<Record<string, string>> = spelling.writtenWithoutInitial;
 const compoundFinals: Readonly<Record<string, string[]>> = spelling.compoundFinals;
 
-function plainSyllable(value: string) {
+export function plainSyllable(value: string) {
   return value
     .toLowerCase()
     .normalize('NFD')

@@ -19,6 +19,7 @@ export type PlaygroundState = {
   misses: number;
   collected: number[];
   flash: number;
+  timing: 'early' | 'late' | null;
   destination: Point | null;
   route: Point[];
   chosen: number | null;
@@ -39,6 +40,7 @@ export function startPlayground(): PlaygroundState {
     misses: 0,
     collected: [],
     flash: 0,
+    timing: null,
     destination: null,
     route: [],
     chosen: null,
@@ -150,7 +152,7 @@ export function stepPlayground(
     const fruit = tree(s, c.count);
     if (s.jumping && Math.abs(fruit.x - 110) < 32 && s.y < 280) s.hit = fruit.index;
     const logX = fruit.x - 120;
-    if (Math.abs(logX - 110) < 22 && s.y > 306 && s.flash === 0) {
+    if (c.interactive !== false && Math.abs(logX - 110) < 22 && s.y > 306 && s.flash === 0) {
       s.misses++;
       s.flash = 0.8;
       s.vy = -220;

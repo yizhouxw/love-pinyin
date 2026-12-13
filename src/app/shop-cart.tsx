@@ -10,7 +10,11 @@ export function useCheckout(basket: string[], guidanceEnabled: boolean, finish: 
   const [checkoutAudio] = useState(() => new ShopCheckoutAudio());
   const paid = useRef(false);
   const [paymentAudioFailed, setPaymentAudioFailed] = useState(false);
-  usePlaybackInterruption(() => checkoutAudio.stop());
+  function cancelCheckout() {
+    checkoutAudio.stop();
+    if (!paid.current) setPayment('cart');
+  }
+  usePlaybackInterruption(cancelCheckout);
   function playCheckoutGuide(name: ShopCheckoutCue) {
     checkoutAudio.stop();
     if (!guidanceEnabled) return;
@@ -49,7 +53,7 @@ export function useCheckout(basket: string[], guidanceEnabled: boolean, finish: 
     cart,
     checkoutAudio,
     payment,
-    setPayment,
+    cancelCheckout,
     pay,
     completePayment,
     paymentAudioFailed,
@@ -82,24 +86,26 @@ export function ShopCart({
     cart,
     checkoutAudio,
     payment,
-    setPayment,
+    cancelCheckout,
     pay,
     completePayment,
     paymentAudioFailed,
     setPaymentAudioFailed,
   } = controls;
+  function closeCart() {
+    cancelCheckout();
+    cart.current?.close();
+  }
   return (
     <dialog
       ref={cart}
       className="shop-basket"
       data-payment={payment}
       aria-label="我的购物车"
-      onClose={() => checkoutAudio.stop()}
       onCancel={(event) => {
-        if (finished) {
-          event.preventDefault();
-          exit();
-        }
+        event.preventDefault();
+        if (finished) exit();
+        else closeCart();
       }}
     >
       <div className="shop-register" aria-hidden="true">
@@ -185,14 +191,7 @@ export function ShopCart({
         {finished ? '休息，回游戏乐园 →' : payment === 'cart' ? '确认结算 →' : '请选择上方支付方式'}
       </button>
       {!finished && (
-        <button
-          className="quiet"
-          onClick={() => {
-            checkoutAudio.stop();
-            setPayment('cart');
-            cart.current?.close();
-          }}
-        >
+        <button className="quiet" onClick={closeCart}>
           关闭购物车
         </button>
       )}

@@ -71,6 +71,7 @@ export function PlayApp({ classroom, exercise, navigation }: ActivityProps) {
         index={taskIndex}
         total={active.tasks.length}
         voice={voice}
+        guidanceEnabled={guidanceEnabled}
         busy={busy}
         locked={answerNeedsAudio}
         error={error}

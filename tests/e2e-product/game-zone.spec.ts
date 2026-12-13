@@ -68,7 +68,25 @@ test('GAME-01/03: spoken game, first-answer evidence, corrections, skips and fro
   const wrong = question.options.find((o) => o.id !== question.answer.optionId)!;
   await expect(page.locator('.scene-nav')).toContainText('任务 1 /');
   await playScene(page, wrong.id);
+  await expect(page.getByLabel('本关反馈')).toContainText('再试一次');
+  await expect(page.locator('[data-option-id].highlight')).toHaveCount(0);
+  await expect(page.locator('[data-option-id]').first()).toBeEnabled({ timeout: 20000 });
+  await page.getByRole('button', { name: '对比听' }).click();
+  await expect
+    .poll(() => voices.some((url) => url.endsWith('/voice/ui-game_target')), { timeout: 15000 })
+    .toBe(true);
+  expect(voices.some((url) => url.endsWith('/voice/ui-game_chosen'))).toBe(true);
+  await expect(page.locator('[data-option-id]').first()).toBeEnabled({ timeout: 20000 });
+  await page.getByRole('button', { name: '听提示', exact: true }).click();
   await expect(page.getByLabel('本关反馈')).toContainText('亮起的是正确目标');
+  await expect(page.locator('[data-option-id].highlight')).toHaveAttribute(
+    'data-option-id',
+    question.answer.optionId!,
+  );
+  await expect
+    .poll(() => voices.some((url) => url.endsWith('/voice/ui-game_find_drum')), { timeout: 15000 })
+    .toBe(true);
+  expect(voices.some((url) => url.includes('/voice/hint-'))).toBe(false);
   await playScene(page, question.answer.optionId!);
   await expect(page.locator('.scene-nav')).toContainText('任务 2 /');
   await page.reload();

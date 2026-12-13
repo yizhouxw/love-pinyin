@@ -1,6 +1,7 @@
 import { onPlaybackInterruption } from '../platform/audio/interruption';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { gameCatalog, type GameClock } from '../domain/games';
+import { isNativeApp } from '../platform/ios-app';
 import { api } from '../platform/api-client';
 
 // The shop and the four scenes share this page's lease. A late pause reply must
@@ -38,16 +39,16 @@ export function useGameClock(enabled: boolean, stopVoice: () => void, manualStar
 
   // Local pause and dialogs keep the scene mounted. Release the lease immediately
   // and require a new one before actions or movement can resume.
-  const suspend = useCallback(() => {
+  const suspend = useCallback((release = true) => {
     request.current?.abort();
     request.current = null;
     deadline.current = 0;
     setReady(false);
-    void releaseLease().catch(() => undefined);
+    if (release) void releaseLease().catch(() => undefined);
   }, []);
   const pause = useCallback(
-    (message: string) => {
-      suspend();
+    (message: string, release = true) => {
+      suspend(release);
       setPaused(true);
       setReason(message);
       stop.current();
@@ -126,7 +127,9 @@ export function useGameClock(enabled: boolean, stopVoice: () => void, manualStar
     const check = window.setInterval(() => {
       if (deadline.current && performance.now() >= deadline.current) pause(expiryReason.current);
     }, 100);
-    const unsubscribe = onPlaybackInterruption(() => pause('GAME_PAUSED'));
+    // A closing WebKit document can no longer issue a same-origin fetch.
+    // Stop renewals and let its bounded grant expire. Explicit pause still releases immediately.
+    const unsubscribe = onPlaybackInterruption(() => pause('GAME_PAUSED', isNativeApp()));
     return () => {
       disposed = true;
       request.current?.abort();

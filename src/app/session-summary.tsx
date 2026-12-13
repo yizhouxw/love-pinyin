@@ -1,9 +1,12 @@
+import { GameReview } from './game-review';
+import { gameReview } from '../domain/game-review';
 import type { Json, Session } from '../domain/learning-api';
 import type { useLearningVoice } from './learning-voice';
 import { VoiceButton, VoiceFailure } from './learning-voice';
 import { Notice } from './notice';
 export function SessionSummary({
   session,
+  guidanceEnabled,
   voice,
   busy,
   error,
@@ -11,6 +14,7 @@ export function SessionSummary({
   onReconnect,
 }: {
   session: Session;
+  guidanceEnabled: boolean;
   voice: ReturnType<typeof useLearningVoice>;
   busy: boolean;
   error: string;
@@ -18,6 +22,7 @@ export function SessionSummary({
   onReconnect: () => void;
 }) {
   const results = Object.values(session.results as Record<string, Json>);
+  const review = gameReview(session);
   const pending = results.filter((item) => item.clockPending && !item.skipped).length;
   return (
     <main className="play-page summary-page">
@@ -55,6 +60,15 @@ export function SessionSummary({
           </li>
           {pending > 0 && <li>待校时，不计成绩：{pending} 题</li>}
         </ul>
+        {review && (
+          <GameReview
+            key={review.instanceId}
+            review={review}
+            voice={voice}
+            guidanceEnabled={guidanceEnabled}
+            busy={busy}
+          />
+        )}
         <button className="next-button" disabled={busy} onClick={onFinish}>
           {session.gameId ? '回到游戏乐园' : '返回首页'}
         </button>

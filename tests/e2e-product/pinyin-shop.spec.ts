@@ -1,4 +1,3 @@
-import { openPlay } from '../support/open-play';
 import { spawn } from 'node:child_process';
 import { mkdir, readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -41,9 +40,11 @@ test.use({
   launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
 });
 async function guest(page: Page, url: string) {
-  await page.goto(url);
+  const games = new URL(url);
+  games.pathname = '/play.html';
+  await page.goto(games.href);
   await page.getByRole('button', { name: '访客体验', exact: true }).click();
-  await expect(page.getByRole('button', { name: '课堂学习', exact: false })).toBeVisible();
+  await page.getByRole('button', { name: '进入拼音小卖部', exact: true }).waitFor();
 }
 
 async function openHarness(page: Page, devUrl: string, query = '') {
@@ -57,7 +58,6 @@ test('SHOP-04/06: eight shelves, 96 unique pictures/prices, global guidance, key
   appUrl,
 }) => {
   await guest(page, new URL('/?shopRecognition=mock', appUrl).href);
-  await openPlay(page);
   const backdrop = page.waitForResponse(
     (response) => response.url().endsWith('/shop/store-interior.jpg') && response.ok(),
   );
@@ -314,7 +314,6 @@ test('SHOP-22: short sentences, optional Chinese text and stable checkout withou
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await guest(page, appUrl);
-  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部' }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
   await expect
@@ -416,7 +415,6 @@ test('SHOP-10: manual confirmation requires an explicit action for each item', a
     Object.defineProperty(window.crypto, 'randomUUID', { value: undefined, configurable: true });
   });
   await guest(page, appUrl);
-  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部', exact: false }).click();
   expect(await page.evaluate(() => navigator.mediaDevices)).toBeUndefined();
   expect(await page.evaluate(() => typeof window.crypto.randomUUID)).toBe('undefined');
@@ -443,7 +441,6 @@ test('SHOP-10: manual confirmation requires an explicit action for each item', a
 
 test('SHOP-10: audible manual instructions and explicit confirmation', async ({ page, appUrl }) => {
   await guest(page, appUrl);
-  await openPlay(page);
   const intro = page.waitForResponse(
     (response) => response.url().includes('/voice/ui-shop_manual_welcome') && response.ok(),
   );
@@ -501,7 +498,6 @@ for (const mode of ['syllable', 'sentence'] as const) {
       [...audio],
     );
     await guest(page, appUrl);
-    await openPlay(page);
     await page.getByRole('button', { name: '进入拼音小卖部', exact: false }).click();
     await expect(page.getByText('本地语音识别', { exact: true })).toBeVisible();
     await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
@@ -548,7 +544,6 @@ test('SHOP-24/26: shelves, full basket and both simulated payments fit every scr
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined }),
   );
   await guest(page, appUrl);
-  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部', exact: true }).click();
   await page.getByRole('checkbox', { name: '语音引导', exact: true }).uncheck();
   for (let i = 0; i < 6; i++) {
@@ -603,7 +598,6 @@ test('SHOP-25: Alipay keyboard confirmation, reduced motion and cancelled paymen
     Object.defineProperty(navigator, 'mediaDevices', { value: undefined }),
   );
   await guest(page, appUrl);
-  await openPlay(page);
   await page.getByRole('button', { name: '进入拼音小卖部', exact: true }).click();
   await page.locator('.shop-product').first().click();
   await page.getByRole('button', { name: '读完了，加入购物车' }).click();
@@ -611,6 +605,14 @@ test('SHOP-25: Alipay keyboard confirmation, reduced motion and cancelled paymen
   await page.getByRole('button', { name: '支付宝 · 模拟付款', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
+  // UX-12: reopening via the basket must not silently resume a cancelled payment.
+  await page.getByRole('button', { name: '购物车 1 / 6' }).click();
+  const cart = page.getByRole('dialog', { name: '我的购物车' });
+  await expect(cart.getByRole('button', { name: '确认结算' })).toBeVisible();
+  await expect(cart.locator('.shop-phone')).toHaveCount(0);
+  await expect(cart.locator('li')).toHaveText(/薯片/);
+  await expect(cart.locator('.shop-total strong')).toHaveText('¥3.50');
+  await cart.getByRole('button', { name: '关闭购物车' }).click();
   await page.getByRole('button', { name: '结算购物车', exact: false }).click();
   await page.getByRole('button', { name: '支付宝 · 模拟付款', exact: true }).click();
   await page.locator('.shop-phone').focus();
