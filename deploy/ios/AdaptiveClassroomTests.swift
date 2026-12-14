@@ -266,6 +266,20 @@ final class AdaptiveClassroomTests: XCTestCase {
             download.tap()
             let progress = labeled("正在下载并校验", in: app)
             XCTAssertTrue(progress.waitForExistence(timeout: 15), app.debugDescription)
+            // Exercise a partial transfer and require the resumed model to pass full verification.
+            let partial = labeled("%", in: app)
+            let stop = app.buttons["停止下载"]
+            if partial.waitForExistence(timeout: 30), stop.isHittable, !installed.exists {
+                stop.tap()
+                let paused = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+                    download.exists || installed.exists
+                }, object: app)
+                XCTAssertEqual(XCTWaiter.wait(for: [paused], timeout: 20), .completed)
+                if !installed.exists {
+                    download.tap()
+                    XCTAssertTrue(progress.waitForExistence(timeout: 15) || installed.exists)
+                }
+            }
             let failed = labeled("下载或校验失败", in: app)
             let stopped = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
                 installed.exists || failed.exists

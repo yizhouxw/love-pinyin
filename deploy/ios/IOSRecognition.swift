@@ -23,6 +23,20 @@ private enum IOSRecognitionError: Error {
     case unavailable, storage, download, integrity, microphone, cancelled
 }
 
+private final class ModelDownloadLimit: NSObject, URLSessionDownloadDelegate {
+    let limit: Int64
+    init(_ bytes: Int) { limit = Int64(bytes) }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didFinishDownloadingTo location: URL) {}
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask,
+                    didWriteData bytesWritten: Int64, totalBytesWritten: Int64,
+                    totalBytesExpectedToWrite: Int64) {
+        if totalBytesExpectedToWrite > limit || totalBytesWritten > limit { downloadTask.cancel() }
+    }
+}
+
 actor IOSRecognition {
     private typealias Asset = (path: String, bytes: Int, sha256: String)
     private let manifest: IOSModelManifest
@@ -108,10 +122,9 @@ actor IOSRecognition {
 
     private func download() async {
         let files = FileManager.default
-        let parent = directory.deletingLastPathComponent()
         let configuration = URLSessionConfiguration.ephemeral
-        configuration.timeoutIntervalForRequest = 45
-        configuration.timeoutIntervalForResource = 900
+        configuration.timeoutIntervalForRequest = 12
+        configuration.timeoutIntervalForResource = 90
         configuration.httpMaximumConnectionsPerHost = 6
         configuration.urlCache = nil
         let session = URLSession(configuration: configuration)
@@ -137,18 +150,13 @@ actor IOSRecognition {
                     remaining.append(entry)
                 }
             }
-            if let capacity = try? parent.resourceValues(
-                forKeys: [.volumeAvailableCapacityForImportantUsageKey]
-            ).volumeAvailableCapacityForImportantUsage, capacity < total - received + 100_000_000 {
-                throw IOSRecognitionError.storage
-            }
             var hosts = ["huggingface.co", "modelscope.cn", "hf-mirror.com"]
             if Locale.current.region?.identifier == "CN" { hosts.swapAt(0, 1) }
-            for entry in remaining {
+            for (index, entry) in remaining.enumerated() {
                 let destination = staging.appendingPathComponent(entry.path)
                 try files.createDirectory(at: destination.deletingLastPathComponent(),
                                           withIntermediateDirectories: true)
-                let preferred = try await transfer(entry, to: destination, using: session, hosts: hosts)
+                let preferred = try await transfer(entry, to: destination, using: session, hosts: hosts, probe: index == 0)
                 hosts = [preferred] + hosts.filter { $0 != preferred }
             }
             try Task.checkCancellation()
@@ -164,50 +172,83 @@ actor IOSRecognition {
     }
 
     private func transfer(
-        _ entry: Asset, to destination: URL, using session: URLSession, hosts: [String]
+        _ entry: Asset, to destination: URL, using session: URLSession, hosts: [String], probe: Bool
     ) async throws -> String {
-        let chunkSize = 8 * 1024 * 1024
+        // Old builds saved a contiguous prefix in multiples of 8 MiB.
+        let size = 4 * 1024 * 1024
         let partial = destination.appendingPathExtension("partial")
         let files = FileManager.default
         var offset = (try? partial.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-        if offset > entry.bytes || (offset != entry.bytes && offset % chunkSize != 0) {
+        if offset > entry.bytes || (offset != entry.bytes && offset % size != 0) {
             try files.removeItem(at: partial)
             offset = 0
         }
         if offset == 0 { files.createFile(atPath: partial.path, contents: nil) }
-        var preferred = hosts
         received += offset
-        while offset < entry.bytes {
-            try Task.checkCancellation()
-            let ranges = stride(from: offset, to: min(offset + 6 * chunkSize, entry.bytes), by: chunkSize)
-                .map { $0..<min($0 + chunkSize, entry.bytes) }
-            let chunks = try await withThrowingTaskGroup(of: (Int, Data, String).self) { group in
-                let currentHosts = preferred
-                for range in ranges {
+        let ranges = stride(from: offset, to: entry.bytes, by: size).map { $0..<min($0 + size, entry.bytes) }
+        func part(_ start: Int) -> URL { partial.appendingPathExtension(String(start)) }
+        var missing: [Range<Int>] = []
+        for range in ranges {
+            if (try? part(range.lowerBound).resourceValues(forKeys: [.fileSizeKey]).fileSize) == range.count {
+                received += range.count
+            } else {
+                missing.append(range)
+            }
+        }
+        // Count only missing bytes on resume, plus space to append one part.
+        if let capacity = try? staging.resourceValues(
+            forKeys: [.volumeAvailableCapacityForImportantUsageKey]
+        ).volumeAvailableCapacityForImportantUsage,
+           capacity < missing.reduce(0, { $0 + $1.count }) + 100_000_000 {
+            throw IOSRecognitionError.storage
+        }
+        var preferred = hosts
+        try await withThrowingTaskGroup(of: (Int, Data, String).self) { group in
+            var next = 0
+            var active = 0
+            while next < missing.count || active > 0 {
+                // Measure the first real request and first weight range rather than trusting locale.
+                let race = next == 0 && (probe || entry.bytes > size)
+                while next < missing.count && active < (race ? 1 : 6) {
+                    let range = missing[next]
+                    let candidates = preferred
                     group.addTask {
                         let (data, host) = try await self.fetch(
-                            entry, range: entry.bytes > chunkSize ? range : nil,
-                            using: session, hosts: currentHosts
+                            entry, range: entry.bytes > size ? range : nil,
+                            using: session, hosts: candidates, race: race
                         )
                         return (range.lowerBound, data, host)
                     }
+                    next += 1
+                    active += 1
                 }
-                var chunks: [(Int, Data, String)] = []
-                for try await chunk in group { chunks.append(chunk) }
-                return chunks.sorted { $0.0 < $1.0 }
-            }
-            let handle = try FileHandle(forWritingTo: partial)
-            defer { try? handle.close() }
-            try handle.seek(toOffset: UInt64(offset))
-            for (_, data, host) in chunks {
-                try handle.write(contentsOf: data)
+                guard let (start, data, host) = try await group.next() else { break }
+                active -= 1
+                try data.write(to: part(start), options: .atomic)
                 received += data.count
-                offset += data.count
                 preferred = [host] + preferred.filter { $0 != host }
             }
         }
+        // Append in order, releasing each part immediately. No second full-size model copy.
         do {
-            try verify(partial, entry: entry)
+            let handle = try FileHandle(forWritingTo: partial)
+            defer { try? handle.close() }
+            try handle.seekToEnd()
+            for range in ranges {
+                try Task.checkCancellation()
+                let url = part(range.lowerBound)
+                do {
+                    try handle.write(contentsOf: Data(contentsOf: url))
+                } catch {
+                    try handle.truncate(atOffset: UInt64(range.lowerBound))
+                    throw error
+                }
+                try files.removeItem(at: url)
+            }
+        }
+        do {
+            // The earlier fileSize query may still be cached on the partial URL.
+            try verify(URL(fileURLWithPath: partial.path), entry: entry)
         } catch {
             try? files.removeItem(at: partial)
             throw error
@@ -217,8 +258,24 @@ actor IOSRecognition {
     }
 
     private func fetch(
-        _ entry: Asset, range: Range<Int>?, using session: URLSession, hosts: [String]
+        _ entry: Asset, range: Range<Int>?, using session: URLSession, hosts: [String], race: Bool
     ) async throws -> (Data, String) {
+        if race {
+            return try await withThrowingTaskGroup(of: (Data, String)?.self) { group in
+                for host in hosts {
+                    group.addTask {
+                        try? await self.fetch(entry, range: range, using: session, hosts: [host], race: false)
+                    }
+                }
+                for try await result in group {
+                    if let result {
+                        group.cancelAll()
+                        return result
+                    }
+                }
+                throw IOSRecognitionError.download
+            }
+        }
         for (attempt, host) in (hosts + hosts).enumerated() {
             try Task.checkCancellation()
             var components = URLComponents()
@@ -237,7 +294,11 @@ actor IOSRecognition {
                 request.setValue("bytes=\(range.lowerBound)-\(range.upperBound - 1)", forHTTPHeaderField: "Range")
             }
             do {
-                let (temp, response) = try await session.download(for: request)
+                if range != nil {
+                    // Bound the transfer even if a mirror ignores Range and sends the whole model.
+                    request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+                }
+                let (temp, response) = try await session.download(for: request, delegate: ModelDownloadLimit(range?.count ?? entry.bytes))
                 defer { try? FileManager.default.removeItem(at: temp) }
                 guard let http = response as? HTTPURLResponse, http.url?.scheme == "https" else {
                     throw IOSRecognitionError.download
@@ -254,7 +315,12 @@ actor IOSRecognition {
                 }
                 guard try temp.resourceValues(forKeys: [.fileSizeKey]).fileSize == (range?.count ?? entry.bytes)
                 else { throw IOSRecognitionError.integrity }
-                return (try Data(contentsOf: temp), host)
+                let data = try Data(contentsOf: temp)
+                if range == nil {
+                    let digest = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                    guard digest == entry.sha256 else { throw IOSRecognitionError.integrity }
+                }
+                return (data, host)
             } catch {
                 let failure = error as NSError
                 recognitionLog.notice("Model download from \(host, privacy: .public): \(failure.domain, privacy: .public) \(failure.code)")
