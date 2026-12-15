@@ -15,7 +15,7 @@ dependencies = [
 [dependency-groups]
 assessment-poc = [
     "librosa==1.0.0",
-    "numpy==2.5.4",
+    "numpy==2.5.5",
     "scipy==1.18.1",
 ]
 audio-asr = [
