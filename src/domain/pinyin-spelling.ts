@@ -63,7 +63,13 @@ export function spellingPlan(
     const fullId = exact ?? (recorded.includes(key) ? `spelling-${key}` : null);
     if (!fullId) return [];
     const full: SpellingClip & { position: number } = { kind: 'daily-audio', id: fullId, position };
-    if (!tone || wholeSyllables.has(plain) || (exact && !marked && !exact.endsWith('1')))
+    // A rhotacized final is one recorded syllable, never a separate ér.
+    if (
+      (plain.endsWith('r') && plain !== 'er') ||
+      !tone ||
+      wholeSyllables.has(plain) ||
+      (exact && !marked && !exact.endsWith('1'))
+    )
       return [full];
 
     const parts = splitPinyinCandidate(plain, curriculum.inventory.initials);

@@ -127,6 +127,7 @@ def generate(
     assets = []
     seen = {}
     generated = 0
+    bundled = learning_audio.read_manifest()
     for asset_id, text in scripts.items():
         selected_config = sentence_config if asset_id.startswith("daily-sentence-") else config
         key = learning_audio.text_digest(
@@ -134,12 +135,28 @@ def generate(
                 {"config": selected_config, "text": text}, sort_keys=True, ensure_ascii=False
             )
         )
+        # Selected word takes include context crops. Rebuilding from bare text would
+        # lose those readings. Their filenames are the SHA256 of the finished audio.
+        take = bundled.get(asset_id, {})
+        selected = (
+            asset_id.startswith("word-say-")
+            and take.get("textSha256") == learning_audio.text_digest(text)
+            and take.get("file") == f"narration/{take.get('sha256')}.wav"
+        )
+        if selected:
+            key = take["sha256"]
         if int(key, 16) % shards != shard:
             continue
         relative = f"narration/{key}.wav"
         path = output / relative
         if key not in seen:
-            if not path.exists():
+            if selected:
+                source, _, digest = learning_audio.registered_file(take, expected[asset_id])
+                if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
+                    raise ValueError(f"Damaged word recording: {asset_id}")
+                if source != path.resolve():
+                    shutil.copyfile(source, path)
+            elif not path.exists():
                 profile = selected_config["instruct"]
                 if profile not in synthesize:
                     synthesize[profile] = create_engine(model, selected_config)

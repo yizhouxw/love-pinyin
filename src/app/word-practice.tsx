@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import {
   highlightWords,
   practiceKey,
+  wordSpellingPlan,
   type WordPracticeContent,
   type WordMode,
 } from '../domain/word-practice';
@@ -18,7 +19,6 @@ import { audioPlayer } from '../platform/audio/browser-audio-player';
 import { WordCoursePicker } from './word-course-picker';
 import { WordImage } from './word-image';
 import { PinyinLegend, PhoneticText, ReadingModeControl } from './pinyin-reading';
-import { pinyinSyllables, spellingPlan } from '../domain/pinyin-spelling';
 import { playSpelling } from '../platform/audio/spelling-playback';
 import './word-practice.css';
 import { useReadingFollow } from './use-reading-follow';
@@ -111,7 +111,7 @@ export function WordPractice({
   const playWord = (id: string, signal: AbortSignal) => {
     const word = lesson.read.find((item) => item.audioId === id);
     return readingMode === 'spelling' && word
-      ? playSpelling(spellingPlan(pinyinSyllables(word.pinyin), spellingSyllables), id, signal)
+      ? playSpelling(wordSpellingPlan(word.pinyin, spellingSyllables), id, signal)
       : audioPlayer.playPrivate(id, signal);
   };
   const playback = useSyncExternalStore(voice.subscribe, voice.snapshot);

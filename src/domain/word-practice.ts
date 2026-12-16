@@ -1,4 +1,15 @@
 import content from '../../content/word-practice/lessons.json';
+import { pinyinSyllables, spellingPlan } from './pinyin-spelling';
+
+export function wordSpellingPlan(pinyin: string, recordings: readonly string[]) {
+  const syllables = pinyinSyllables(pinyin);
+  const parts = spellingPlan(syllables, recordings);
+  // A single indivisible syllable already sounds in the whole-word recording.
+  // Older offline packs may lack a neutral or rhotacized clip. Never spell half a word.
+  if (parts.length === 1 || new Set(parts.map((part) => part.position)).size !== syllables.length)
+    return [];
+  return parts;
+}
 
 export const wordPractice = content;
 export type WordPracticeContent = typeof content;

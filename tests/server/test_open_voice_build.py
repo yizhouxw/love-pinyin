@@ -179,3 +179,15 @@ def test_fixed_voice_screens_sustained_high_register_within_a_sentence():
     assert not voice.high_register(normal, rate)
     assert not voice.high_register(np.concatenate([normal, high[: rate // 10], normal]), rate)
     assert voice.high_register(np.concatenate([normal, high, normal]), rate)
+
+
+def test_preserves_selected_word_take_in_clean_voice_build(tmp_path, monkeypatch):
+    model, texts, calls = setup_voice(tmp_path, monkeypatch)
+    texts.clear()
+    texts["word-say-" + voice.learning_audio.text_digest("找着")[:16]] = "找着"
+    output = tmp_path / "clean"
+    voice.generate(output, model)
+    item = json.loads((output / "manifest.json").read_text())["assets"][0]
+    assert not calls
+    assert item["file"] == f"narration/{item['sha256']}.wav"
+    assert hashlib.sha256((output / item["file"]).read_bytes()).hexdigest() == item["sha256"]

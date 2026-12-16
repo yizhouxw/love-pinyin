@@ -20,7 +20,7 @@
       "revision": "52f4770fd9726457eae3d3b6aa92047a25a10776",
       "license": "Apache-2.0",
       "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0",
-      "attribution": "轻声补音 · Qwen3-TTS Serena 本机生成词语，按字切分。"
+      "attribution": "轻声与儿化补音 · Qwen3-TTS Serena 本机生成，按音节切分。"
     }
   },
   "clips": {
@@ -8449,6 +8449,46 @@
       "file": "0c05692f714cb82bf9f77c438b80b87fe1b82841f71334d1988805bfffef1afe.wav",
       "sha256": "0c05692f714cb82bf9f77c438b80b87fe1b82841f71334d1988805bfffef1afe",
       "changes": "宝贝 · 提取 3725–4150 毫秒，淡入淡出及音量平衡"
+    },
+    "fa5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/头发",
+      "sourceSha256": "b701d3871ffd4f4b8a6421b022ed0c00bf3c51dd12422ef0c588362b2f7b4b34",
+      "file": "a03e6fc97284b45c82fb51d18b6a7ec84cf21425505b5f17325d4fffc74bf95f.wav",
+      "sha256": "a03e6fc97284b45c82fb51d18b6a7ec84cf21425505b5f17325d4fffc74bf95f",
+      "changes": "头发 · 从 333 毫秒至结尾"
+    },
+    "gong5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/公公",
+      "sourceSha256": "b1059fb21fc7699ff2efb55ab8a25dc3a325f075dab6c797f732f57bead210d7",
+      "file": "e7c2a1a06e9af57580d751172913a100665b2dff5f4660e2f4761af9e1e7682b.wav",
+      "sha256": "e7c2a1a06e9af57580d751172913a100665b2dff5f4660e2f4761af9e1e7682b",
+      "changes": "公公 · 从 249 毫秒至结尾"
+    },
+    "fang5": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/比方",
+      "sourceSha256": "1e5b2f6d3af4f34db061c603c36f176a5c7300b168b478a6e99f3e1abc41f4a5",
+      "file": "be00b2549225a44b77feb04b7f50f48350dd980b6bb675d54d79de4265db8255.wav",
+      "sha256": "be00b2549225a44b77feb04b7f50f48350dd980b6bb675d54d79de4265db8255",
+      "changes": "比方 · 从 180 毫秒至结尾"
+    },
+    "huir4": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/一会儿",
+      "sourceSha256": "f783e3e8b11d48b8001964f5b9647614d03ed2fc67a5e9d7c0df9bf885ed995e",
+      "file": "ccb162b9e8647ff860b688a04999975482cb1a711b472a3d967a880d9410b099.wav",
+      "sha256": "ccb162b9e8647ff860b688a04999975482cb1a711b472a3d967a880d9410b099",
+      "changes": "一会儿 · 从 321 毫秒至结尾"
+    },
+    "yur2": {
+      "source": "neutral",
+      "sourceFile": "Qwen3-TTS/Serena/鱼儿",
+      "sourceSha256": "92afae37931fcc0b0d83ff5feb707be227096105b6867c875b89a65bce7bb690",
+      "file": "92afae37931fcc0b0d83ff5feb707be227096105b6867c875b89a65bce7bb690.wav",
+      "sha256": "92afae37931fcc0b0d83ff5feb707be227096105b6867c875b89a65bce7bb690",
+      "changes": "保留完整儿化音节"
     }
   }
 }

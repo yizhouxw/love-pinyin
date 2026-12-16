@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { highlightWords, practiceKey, wordPractice } from '../../src/domain/word-practice';
+import {
+  highlightWords,
+  practiceKey,
+  wordPractice,
+  wordSpellingPlan,
+} from '../../src/domain/word-practice';
 
 describe('source-backed word practice', () => {
   it('keeps all 38 lessons and source tasks, without inventing dictation', () => {
@@ -38,4 +43,17 @@ describe('source-backed word practice', () => {
     expect(practiceKey('word-01', 'read')).not.toBe(practiceKey('word-01', 'write'));
     expect(practiceKey('word-01', 'read')).not.toBe(practiceKey('word-02', 'read'));
   });
+});
+
+it('keeps rhotacized finals together and never plays a partial spelling from an older pack', () => {
+  const plan = (pinyin: string, keys: string[]) => wordSpellingPlan(pinyin, keys).map((x) => x.id);
+  expect(plan('yī huìr', ['yi1', 'huir4', 'hui4', 'er2'])).toEqual([
+    'spelling-yi1',
+    'spelling-huir4',
+  ]);
+  expect(plan('yī huìr', ['yi1', 'hui4', 'er2'])).toEqual([]);
+  expect(plan('yúr', ['yur2'])).toEqual([]);
+  expect(plan('yuè ér', ['yue4', 'er2'])).toEqual(['spelling-yue4', 'spelling-er2']);
+  expect(plan('tóu fa', ['tou2', 'fa4', 'fa5'])).toEqual(['spelling-tou2', 'spelling-fa5']);
+  expect(plan('gōng gong', ['gong1', 'gong5'])).toEqual(['spelling-gong1', 'spelling-gong5']);
 });

@@ -8,7 +8,9 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from server import learning_audio, word_practice
+from pypinyin.contrib.tone_convert import to_tone3
+
+from server import learning_audio, materials, word_practice
 
 
 def validate(release: bool = False) -> None:
@@ -19,6 +21,9 @@ def validate(release: bool = False) -> None:
     source = Path(data["source"]["file"])
     assert hashlib.sha256(source.read_bytes()).hexdigest() == data["source"]["sha256"]
     rows = word_practice.CONTENT.with_name("source-words.txt").read_text().splitlines()
+    spelling = materials.standard_manifest()["spelling"]
+    readings = {}
+    keys = set()
     for lesson, row in zip(lessons, rows, strict=True):
         title, read, write = row.split("|")
         assert lesson["title"] == title, title
@@ -31,7 +36,14 @@ def validate(release: bool = False) -> None:
                 assert word["text"].strip() == word["text"] and not any(
                     char.isspace() for char in word["text"]
                 )
-                assert unicodedata.normalize("NFC", word["pinyin"]) == word["pinyin"]
+                text, pinyin = word["text"], word["pinyin"]
+                assert pinyin and unicodedata.normalize("NFC", pinyin) == pinyin
+                assert readings.setdefault(text, pinyin) == pinyin, text
+                assert word["audioId"] == word_practice.character_audio(text), text
+                for syllable in pinyin.split():
+                    key = to_tone3(syllable, neutral_tone_with_five=True)
+                    keys.add(key)
+                    assert key in spelling, (text, syllable, key)
         if lesson["reciteRequirement"] or lesson["reading"]:
             assert lesson["passages"]
         for passage in lesson["passages"]:
@@ -62,6 +74,10 @@ def validate(release: bool = False) -> None:
     scripts = word_practice.scripts()
     assert scripts.keys() <= learning_audio.narration_scripts().keys()
     if release:
+        for public in (True, False):
+            for key in keys:
+                path, digest = materials.standard_recording(key, public=public)
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == digest, key
         assets = learning_audio.available_assets()
         missing = {key for key in scripts if not assets.get(key)}
         assert not missing, f"Missing word practice voices: {sorted(missing)}"
