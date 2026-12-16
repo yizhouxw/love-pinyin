@@ -8,6 +8,7 @@ export async function playDailyDemo(
   signal: AbortSignal,
   {
     kind,
+    gapSeconds,
     readingMode,
     characterReading,
     spellingSyllables,
@@ -15,6 +16,7 @@ export async function playDailyDemo(
     onStage: setAudioStage,
   }: {
     kind: DailySection['kind'];
+    gapSeconds: number;
     readingMode: ReadingMode;
     characterReading: boolean;
     spellingSyllables: readonly string[];
@@ -22,6 +24,7 @@ export async function playDailyDemo(
     onStage: (stage: 'loading' | 'playing') => void;
   },
 ) {
+  const drillGap = kind === 'phonics' || kind === 'comparison' ? gapSeconds : undefined;
   if (kind !== 'sentences' && readingMode === 'spelling') {
     const narration = target.narrationId;
     const exact =
@@ -30,10 +33,16 @@ export async function playDailyDemo(
         : [];
     const parts = spellingPlan(target.syllables, spellingSyllables, exact);
     if (parts.length || narration) {
-      await playSpelling(parts, narration, signal, {
-        onState: setAudioStage,
-        onSegment: setHighlight,
-      });
+      await playSpelling(
+        parts,
+        narration,
+        signal,
+        {
+          onState: setAudioStage,
+          onSegment: setHighlight,
+        },
+        drillGap,
+      );
       if (!signal.aborted) setHighlight(-1);
       return;
     }
@@ -65,10 +74,15 @@ export async function playDailyDemo(
       onTime: (seconds) => setHighlight(highlightedSyllable(target.timings ?? [], seconds)),
     });
   } else if (target.audioIds.length > 1) {
-    await audioPlayer.playDailySequence(target.audioIds, signal, {
-      onSegment: setHighlight,
-      onState: setAudioStage,
-    });
+    await audioPlayer.playDailySequence(
+      target.audioIds,
+      signal,
+      {
+        onSegment: setHighlight,
+        onState: setAudioStage,
+      },
+      drillGap,
+    );
   } else {
     for (const [position, id] of target.audioIds.entries()) {
       await audioPlayer.playDaily(id, signal, {

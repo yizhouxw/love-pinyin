@@ -9,6 +9,7 @@ import {
   spaceReadingCharacters,
   readingSegmentAt,
   type ReadingSegment,
+  type ReadingRhythm,
 } from './reading-word-audio';
 
 type ActivePlayback = { stop: () => void };
@@ -57,11 +58,13 @@ export class BrowserAudioPlayer implements AudioPlayer {
     audioIds: string[],
     signal?: AbortSignal,
     observer?: PlaybackObserver,
+    pauseSeconds?: number,
   ): Promise<void> {
     return this.playReadingSequence(
       audioIds.map((id) => ({ kind: 'daily-audio', id })),
       signal,
       observer,
+      { pauseSeconds },
     );
   }
 
@@ -69,14 +72,14 @@ export class BrowserAudioPlayer implements AudioPlayer {
     clips: SpellingClip[],
     signal?: AbortSignal,
     observer?: PlaybackObserver,
-    spellingPauses?: readonly number[],
+    rhythm: ReadingRhythm = {},
   ): Promise<void> {
     if (signal?.aborted) return Promise.reject(aborted());
     this.stop();
     if (typeof document !== 'undefined' && document.hidden) return Promise.reject(aborted());
     if (!clips.length || clips.some(({ id }) => !id.trim()))
       return Promise.reject(new Error('AUDIO_ID_INVALID'));
-    return this.playBufferedReading(clips, signal, observer, undefined, spellingPauses);
+    return this.playBufferedReading(clips, signal, observer, undefined, rhythm);
   }
 
   /** Private narration and family course recordings share the same playback lifetime. */
@@ -253,7 +256,7 @@ export class BrowserAudioPlayer implements AudioPlayer {
     signal?: AbortSignal,
     observer?: PlaybackObserver,
     characterTimings?: { start: number; end: number }[],
-    spellingPauses?: readonly number[],
+    rhythm: ReadingRhythm = {},
   ): Promise<void> {
     const sources = clips.map(({ kind, id }) => learningAssetUrl(kind, id));
     const cleanup = clips.map(onsetCleanup);
@@ -361,9 +364,9 @@ export class BrowserAudioPlayer implements AudioPlayer {
         );
         if (characterTimings)
           return spaceReadingCharacters(blobs[0]!, characterTimings, controller.signal);
-        if (sources.length === 1 && !spellingPauses && !cleanup[0])
+        if (sources.length === 1 && !rhythm.spellingPauses && !cleanup[0])
           return { blob: blobs[0]!, segments: [] };
-        return combineReadingAudio(blobs, controller.signal, spellingPauses, cleanup);
+        return combineReadingAudio(blobs, controller.signal, rhythm, cleanup);
       };
       void Promise.all([activation, prepare()])
         .then(([, prepared]) => {

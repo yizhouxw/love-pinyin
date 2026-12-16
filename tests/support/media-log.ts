@@ -4,6 +4,7 @@ export type MediaEvent = {
   sequence?: string[];
   type: 'start' | 'end';
   time: number;
+  duration: number;
 };
 declare global {
   interface Window {
@@ -31,7 +32,13 @@ export async function observeReadingMedia(page: Page) {
             event,
             () => {
               if (calls.get(this) === call)
-                window.readingMediaEvents.push({ source, sequence, type, time: performance.now() });
+                window.readingMediaEvents.push({
+                  source,
+                  sequence,
+                  type,
+                  time: performance.now(),
+                  duration: this.duration,
+                });
             },
             // Capture completion before the player advances the reused element to its next clip.
             { once: true, capture: true },

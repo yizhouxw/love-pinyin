@@ -166,6 +166,7 @@ export function useDailySession({
     setInstructionPlaying(false);
     return playDailyDemo(target, signal, {
       kind: section.kind,
+      gapSeconds,
       readingMode,
       characterReading,
       spellingSyllables,

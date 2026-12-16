@@ -1,6 +1,7 @@
 import { cleanPinyinOnset, type OnsetCleanup } from './pinyin-onset';
 import playback from '../../../content/playback.json';
 
+export type ReadingRhythm = { spellingPauses?: readonly number[]; pauseSeconds?: number };
 export type ReadingSegment = { startSeconds: number; endSeconds: number };
 export type CombinedReadingAudio = { blob: Blob; segments: ReadingSegment[] };
 type DecodedAudio = Pick<
@@ -14,7 +15,7 @@ const cancelled = () => new DOMException('Reading audio cancelled.', 'AbortError
 export async function combineReadingAudio(
   sources: Blob[],
   signal: AbortSignal,
-  spellingPauses?: readonly number[],
+  rhythm: ReadingRhythm = {},
   cleanup: readonly OnsetCleanup[] = [],
 ): Promise<CombinedReadingAudio> {
   if (signal.aborted) throw cancelled();
@@ -31,8 +32,8 @@ export async function combineReadingAudio(
       decoded.push(buffer);
     }
     return joinReadingSamples(decoded, {
-      spellingPauses,
-      preserveEdges: !spellingPauses && sources.length === 1,
+      ...rhythm,
+      preserveEdges: !rhythm.spellingPauses && sources.length === 1,
     });
   } catch (error) {
     if (signal.aborted) throw cancelled();
@@ -78,11 +79,7 @@ function analyzeSpellingClip(channels: Float32Array[], length: number, sampleRat
 /** Keep guarded edges and replace surplus edge silence with a short join. */
 export function joinReadingSamples(
   sources: DecodedAudio[],
-  options: {
-    preserveEdges?: boolean;
-    pauseSeconds?: number;
-    spellingPauses?: readonly number[];
-  } = {},
+  options: ReadingRhythm & { preserveEdges?: boolean } = {},
 ): CombinedReadingAudio {
   if (!sources.length) throw new Error('AUDIO_DECODE_FAILED');
   const sampleRate = sources[0]!.sampleRate;
