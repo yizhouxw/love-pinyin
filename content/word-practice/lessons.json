@@ -3290,6 +3290,11 @@
           "audioId": "word-say-76d6eb09650a7e29"
         },
         {
+          "text": "就是",
+          "pinyin": "jiù shì",
+          "audioId": "word-say-88aa006eb3d80a05"
+        },
+        {
           "text": "就医",
           "pinyin": "jiù yī",
           "audioId": "word-say-f72fa04076812e42"
@@ -6662,24 +6667,9 @@
           "audioId": "word-say-abd3aa25a3b626d1"
         },
         {
-          "text": "回答",
-          "pinyin": "huí dá",
-          "audioId": "word-say-f3f512648742020f"
-        },
-        {
-          "text": "回去",
-          "pinyin": "huí qù",
-          "audioId": "word-say-8fa02ce7cc62b0cf"
-        },
-        {
           "text": "天空",
           "pinyin": "tiān kōng",
           "audioId": "word-say-6c8c7a77cdfd4fd3"
-        },
-        {
-          "text": "答复",
-          "pinyin": "dá fù",
-          "audioId": "word-say-28275eff0e3fe3f6"
         },
         {
           "text": "空间",
@@ -6692,24 +6682,44 @@
           "audioId": "word-say-33a8618cb6710e43"
         },
         {
-          "text": "方向",
-          "pinyin": "fāng xiàng",
-          "audioId": "word-say-1121471a0ff440f8"
-        },
-        {
           "text": "问号",
           "pinyin": "wèn hào",
           "audioId": "word-say-bcadaf2c56029821"
         },
         {
-          "text": "久远",
-          "pinyin": "jiǔ yuǎn",
-          "audioId": "word-say-0bfcab25f638a616"
-        },
-        {
           "text": "问好",
           "pinyin": "wèn hǎo",
           "audioId": "word-say-ea81087e8e698485"
+        },
+        {
+          "text": "回答",
+          "pinyin": "huí dá",
+          "audioId": "word-say-f3f512648742020f"
+        },
+        {
+          "text": "回去",
+          "pinyin": "huí qù",
+          "audioId": "word-say-8fa02ce7cc62b0cf"
+        },
+        {
+          "text": "答复",
+          "pinyin": "dá fù",
+          "audioId": "word-say-28275eff0e3fe3f6"
+        },
+        {
+          "text": "方正",
+          "pinyin": "fāng zhèng",
+          "audioId": "word-say-c073c0960cafda25"
+        },
+        {
+          "text": "方向",
+          "pinyin": "fāng xiàng",
+          "audioId": "word-say-1121471a0ff440f8"
+        },
+        {
+          "text": "久远",
+          "pinyin": "jiǔ yuǎn",
+          "audioId": "word-say-0bfcab25f638a616"
         },
         {
           "text": "长久",
@@ -6725,6 +6735,16 @@
           "text": "更好",
           "pinyin": "gèng hǎo",
           "audioId": "word-say-bd5a043855a4c7df"
+        },
+        {
+          "text": "长大",
+          "pinyin": "zhǎng dà",
+          "audioId": "word-say-6edcbb95dac1e004"
+        },
+        {
+          "text": "成长",
+          "pinyin": "chéng zhǎng",
+          "audioId": "word-say-16cc0bf3dd255549"
         }
       ],
       "write": [
@@ -6737,21 +6757,6 @@
           "text": "出来",
           "pinyin": "chū lái",
           "audioId": "word-say-8491cffebe6126ea"
-        },
-        {
-          "text": "长大",
-          "pinyin": "zhǎng dà",
-          "audioId": "word-say-6edcbb95dac1e004"
-        },
-        {
-          "text": "方正",
-          "pinyin": "fāng zhèng",
-          "audioId": "word-say-c073c0960cafda25"
-        },
-        {
-          "text": "成长",
-          "pinyin": "chéng zhǎng",
-          "audioId": "word-say-16cc0bf3dd255549"
         },
         {
           "text": "半日",

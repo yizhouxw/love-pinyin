@@ -82,8 +82,8 @@ export function WordPractice({
       : 0,
   );
   const [hidden, setHidden] = useState(false);
-  const [selectedText, setSelectedText] = useState(() =>
-    saved.book === lessonId && saved.word ? (entry.read[saved.word]?.text ?? '') : '',
+  const [selectedIndex, setSelectedIndex] = useState(() =>
+    saved.book === lessonId && saved.word && entry.read[saved.word] ? saved.word : 0,
   );
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
@@ -123,10 +123,10 @@ export function WordPractice({
   useEffect(
     () =>
       voice.subscribe(() => {
-        const word = lesson.read.find((word) => word.audioId === voice.snapshot().playingId);
-        if (word) setSelectedText(word.text);
+        const { continuous, playingId, index } = voice.snapshot();
+        if (mode === 'read' && continuous && playingId) setSelectedIndex(index);
       }),
-    [voice, lesson],
+    [voice, mode],
   );
   function reset() {
     selection.current++;
@@ -138,18 +138,15 @@ export function WordPractice({
   function selectLesson(id: string) {
     reset();
     setIndex(0);
-    setSelectedText('');
+    setSelectedIndex(0);
     setLessonId(id);
     setExtension(false);
     if (mode === 'write' && !wordPractice.lessons.find((l) => l.id === id)?.write.length)
       setMode('read');
   }
   const target = lesson.write[index];
-  const selected =
-    lesson.read.find((word) => word.audioId === playback.playingId) ??
-    lesson.read.find((word) => word.text === selectedText) ??
-    lesson.read[0]!;
-  const word = lesson.read.indexOf(selected);
+  const word = lesson.read[selectedIndex] ? selectedIndex : 0;
+  const selected = lesson.read[word]!;
   useEffect(() => {
     rememberPosition({
       last: mode === 'recite' ? 'texts' : 'word-practice',
@@ -160,7 +157,7 @@ export function WordPractice({
       writing: mode === 'write',
     });
   }, [mode, lessonId, extension, word, index]);
-  useReadingFollow(wordPane, `${mode}:${lessonId}:${selected.text}`, '[aria-pressed="true"]');
+  useReadingFollow(wordPane, `${mode}:${lessonId}:${word}`, '[aria-pressed="true"]');
   useReadingFollow(
     passagePane,
     `${mode}:${lessonId}:${playback.playingId}`,
@@ -350,9 +347,9 @@ export function WordPractice({
               aria-label="本课词语"
               tabIndex={0}
             >
-              {lesson.read.map((word) => (
+              {lesson.read.map((word, position) => (
                 <button
-                  key={word.text}
+                  key={position}
                   data-word-width={
                     Array.from(word.text).length >= 4
                       ? 'long'
@@ -361,10 +358,14 @@ export function WordPractice({
                         : undefined
                   }
                   aria-label={`听读${word.text}`}
-                  aria-pressed={selected.text === word.text}
-                  aria-current={playback.playingId === word.audioId ? 'true' : undefined}
+                  aria-pressed={position === selectedIndex}
+                  aria-current={
+                    position === selectedIndex && playback.playingId === word.audioId
+                      ? 'true'
+                      : undefined
+                  }
                   onClick={() => {
-                    setSelectedText(word.text);
+                    setSelectedIndex(position);
                     voice.play(word.audioId, playWord);
                   }}
                 >
@@ -534,8 +535,8 @@ export function WordPractice({
             </div>
             <h3>词语</h3>
             <div className="word-character-list">
-              {lesson.read.map((item) => (
-                <button key={item.text} onClick={() => voice.play(item.audioId)}>
+              {lesson.read.map((item, position) => (
+                <button key={position} onClick={() => voice.play(item.audioId)}>
                   {item.text}
                 </button>
               ))}

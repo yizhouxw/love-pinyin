@@ -646,3 +646,28 @@ test('UI-01: portrait word practice keeps the mark visible and the return label 
   await expect(home).toBeInViewport({ ratio: 1 });
   expect(await home.evaluate((el) => el.clientHeight)).toBeLessThan(60);
 });
+
+test('WORD-20: repeated source words select independently and rain words stay in reading', async ({
+  page,
+  appUrl,
+}) => {
+  await pairForHouseholdMaterial(page, appUrl);
+  await page.getByRole('button', { name: '词语练习', exact: true }).click();
+  const course = page.getByRole('button', { name: /^选择课程/ });
+  await course.click();
+  await page.getByRole('button', { name: '第5单元', exact: true }).click();
+  await page.getByRole('button', { name: '选择四季', exact: true }).click();
+  const copies = page.getByRole('button', { name: '听读就是', exact: true });
+  await expect(copies).toHaveCount(2);
+  await copies.last().click();
+  await expect(copies.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(copies.first()).toHaveAttribute('aria-pressed', 'false');
+  await course.click();
+  await page.getByRole('button', { name: '第8单元', exact: true }).click();
+  await page.getByRole('button', { name: '选择雨点儿', exact: true }).click();
+  const cards = page.locator('.word-grid button');
+  await expect(cards).toHaveCount(24);
+  await expect(cards.nth(16)).toHaveAccessibleName('听读方正');
+  await expect(cards.nth(22)).toHaveAccessibleName('听读长大');
+  await expect(cards.last()).toHaveAccessibleName('听读成长');
+});

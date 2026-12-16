@@ -55,9 +55,12 @@ def test_new_word_practice_reuses_the_complete_textbook_sequence(test_client):
 
     textbook = json.loads(CONTENT.read_text())["lessons"]
     assert len(original) == 38
-    assert sum(len(lesson["read"]) for lesson in original) == 687
-    assert sum(len(lesson["write"]) for lesson in original) == 156
-    for new, old in zip(original, textbook, strict=True):
+    rows = CONTENT.with_name("source-words.txt").read_text().splitlines()
+    for new, old, row in zip(original, textbook, rows, strict=True):
+        title, read, write = row.split("|")
+        assert new["title"] == title
+        assert [word["text"] for word in new["read"]] == read.split()
+        assert [word["text"] for word in new["write"]] == write.split()
         for key in (
             "id",
             "unit",

@@ -18,12 +18,15 @@ def validate(release: bool = False) -> None:
     assert len(set("".join(lesson["characters"] for lesson in lessons))) == 280
     source = Path(data["source"]["file"])
     assert hashlib.sha256(source.read_bytes()).hexdigest() == data["source"]["sha256"]
-    for lesson in lessons:
+    rows = word_practice.CONTENT.with_name("source-words.txt").read_text().splitlines()
+    for lesson, row in zip(lessons, rows, strict=True):
+        title, read, write = row.split("|")
+        assert lesson["title"] == title, title
         assert lesson["read"] and 1 <= lesson["page"] <= 4
         assert len(lesson["characterItems"]) == len(set(lesson["characters"]))
-        for mode in ("read", "write"):
+        for mode, expected in (("read", read), ("write", write)):
             words = lesson[mode]
-            assert len(words) == len({word["text"] for word in words})
+            assert [word["text"] for word in words] == expected.split(), (title, mode)
             for word in words:
                 assert word["text"].strip() == word["text"] and not any(
                     char.isspace() for char in word["text"]
