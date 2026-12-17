@@ -1,3 +1,4 @@
+import { paragraphGap } from '../platform/audio/recitation';
 import { readingLesson } from '../domain/practice-packs';
 import { readPosition, rememberPosition } from '../platform/study-position';
 import type { PracticePacks, PracticeSource } from '../domain/practice-packs';
@@ -476,7 +477,10 @@ export function WordPractice({
                   </div>
                   <button
                     onClick={() =>
-                      voice.playSequence(passage.paragraphs.map((paragraph) => paragraph.audioId))
+                      voice.playSequence(
+                        passage.paragraphs.map((paragraph) => paragraph.audioId),
+                        paragraphGap,
+                      )
                     }
                   >
                     🔊 听全文

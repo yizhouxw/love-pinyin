@@ -1,3 +1,4 @@
+import { pacePoem } from '../platform/audio/recitation';
 import { rememberPosition } from '../platform/study-position';
 import { TeachingHeader } from './teaching-controls';
 import { audioPlayer } from '../platform/audio/browser-audio-player';
@@ -86,15 +87,17 @@ export function Poetry({ onBack }: { onBack: () => void }) {
     player.current?.pause();
     stopClip();
   });
+  const poem = poems.find((item) => item.id === id)!;
   useEffect(() => {
+    const detachPace = player.current && pacePoem(player.current, id, poem.lines);
     const detach = player.current && audioPlayer.registerExternalMedia(player.current);
     return () => {
+      detachPace?.();
       detach?.();
       clip.current?.abort();
       clip.current = null;
     };
-  }, [id]);
-  const poem = poems.find((item) => item.id === id)!;
+  }, [id, poem]);
   const linesRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const lines = linesRef.current!;

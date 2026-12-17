@@ -1,7 +1,9 @@
+import { extraPause, type passagePace } from './recitation';
 import { cleanPinyinOnset, type OnsetCleanup } from './pinyin-onset';
 import playback from '../../../content/playback.json';
 
 export type ReadingRhythm = {
+  passage?: ReturnType<typeof passagePace>;
   spellingPauses?: readonly number[];
   blended?: readonly boolean[];
   pauseSeconds?: number;
@@ -34,6 +36,9 @@ export async function combineReadingAudio(
       const mode = cleanup[index];
       if (mode) cleanPinyinOnset(buffer, mode);
       decoded.push(buffer);
+    }
+    if (rhythm.passage?.pauses.length && decoded.length === 1) {
+      return insertPauses(decoded[0]!, rhythm.passage.pauses, extraPause);
     }
     return joinReadingSamples(decoded, {
       ...rhythm,
@@ -229,20 +234,12 @@ export function spaceCharacterSamples(
     )
   )
     throw new Error('AUDIO_TIMELINE_INVALID');
-  const starts = [
-    0,
-    ...timings.slice(1).map((t) => Math.round(t.start * source.sampleRate)),
-    source.length,
-  ];
-  const chunks = timings.map((_, index) => ({
-    sampleRate: source.sampleRate,
-    numberOfChannels: source.numberOfChannels,
-    length: starts[index + 1]! - starts[index]!,
-    getChannelData: (channel: number) =>
-      source.getChannelData(channel).subarray(starts[index], starts[index + 1]),
-  }));
   const pause = playback.reading.characterPauseSeconds;
-  const result = joinReadingSamples(chunks, { preserveEdges: true, pauseSeconds: pause });
+  const result = insertPauses(
+    source,
+    timings.slice(1).map((t) => t.start),
+    pause,
+  );
   return {
     ...result,
     segments: timings.map((t, index) => ({
@@ -250,6 +247,23 @@ export function spaceCharacterSamples(
       endSeconds: Math.min(t.end, timings[index + 1]?.start ?? duration) + index * pause,
     })),
   };
+}
+
+/** Preserve all samples on both sides of a measured break. */
+export function insertPauses(source: DecodedAudio, positions: number[], pauseSeconds: number) {
+  const starts = [
+    0,
+    ...positions.map((seconds) => Math.round(seconds * source.sampleRate)),
+    source.length,
+  ];
+  const chunks = starts.slice(1).map((end, index) => ({
+    sampleRate: source.sampleRate,
+    numberOfChannels: source.numberOfChannels,
+    length: end - starts[index]!,
+    getChannelData: (channel: number) =>
+      source.getChannelData(channel).subarray(starts[index], end),
+  }));
+  return joinReadingSamples(chunks, { preserveEdges: true, pauseSeconds });
 }
 
 export async function spaceReadingCharacters(

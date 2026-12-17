@@ -1,3 +1,4 @@
+import { observeReadingMedia } from '../support/media-log';
 import { selectDailyMaterial } from '../support/daily-material';
 import { expect, type Page } from '@playwright/test';
 
@@ -670,4 +671,47 @@ test('WORD-20: repeated source words select independently and rain words stay in
   await expect(cards.nth(16)).toHaveAccessibleName('听读方正');
   await expect(cards.nth(22)).toHaveAccessibleName('听读长大');
   await expect(cards.last()).toHaveAccessibleName('听读成长');
+});
+
+test('WORD-22: Wind keeps its measured pauses and speed for full and individual playback', async ({
+  page,
+  appUrl,
+}) => {
+  await observeReadingMedia(page);
+  const readings = () =>
+    page.evaluate(() =>
+      window.readingMediaEvents.filter(
+        (event) => event.type === 'start' && event.source.includes('/voice/word-text-word-38-'),
+      ),
+    );
+  await pairForHouseholdMaterial(page, appUrl);
+  await useHouseholdMaterial(page);
+  await page.getByRole('button', { name: '课文背诵', exact: true }).click();
+  await page.getByRole('button', { name: /^选择课程/ }).click();
+  await page.getByRole('button', { name: '第8单元', exact: true }).click();
+  await page.getByRole('button', { name: '选择语文园地八', exact: true }).click();
+  await page.getByRole('button', { name: /听全文/ }).click();
+  await expect.poll(readings, { timeout: 12000 }).toHaveLength(2);
+  const [first, second] = await readings();
+  expect(first!.rate).toBeCloseTo(0.74);
+  expect(first!.duration).toBeCloseTo(2.64);
+  expect(second!.rate).toBeCloseTo(0.62);
+  expect(second!.duration).toBeCloseTo(2.24);
+  expect(second!.preservesPitch).toBe(true);
+  expect(second!.time - first!.time).toBeGreaterThan(3900);
+  await page.getByRole('button', { name: '听第2段' }).click();
+  await expect.poll(readings).toHaveLength(3);
+  expect((await readings())[2]).toMatchObject({ rate: second!.rate, duration: second!.duration });
+  await page.getByRole('button', { name: '读拓展短文' }).click();
+  await page.getByRole('button', { name: '听第1段' }).click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          window.readingMediaEvents.find(
+            (event) => event.type === 'start' && event.source.includes('/voice/original-'),
+          )?.rate,
+      ),
+    )
+    .toBeLessThan(1);
 });

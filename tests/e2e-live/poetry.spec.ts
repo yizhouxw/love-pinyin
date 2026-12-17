@@ -1,3 +1,4 @@
+import { observeReadingMedia } from '../support/media-log';
 import poems from '../../content/poetry.json' with { type: 'json' };
 import { expect } from '@playwright/test';
 import { test } from '../support/real-server';
@@ -217,4 +218,41 @@ test('POEM-13 竖屏按整首实际宽度排列解读按钮', async ({ page, app
     document.documentElement.style.fontSize = '24px';
   });
   await expectLayout(false);
+});
+
+test('POEM-14 整首按句调速并随跳转恢复舒缓句原速', async ({ page, appUrl }) => {
+  await observeReadingMedia(page);
+  await page.goto(appUrl);
+  await page
+    .getByRole('button', { name: /访客体验/ })
+    .first()
+    .click();
+  await page.locator('#entry-poetry').click();
+  await page.getByRole('button', { name: /^选择篇目，当前/ }).click();
+  await page.locator('.poetry-option button').filter({ hasText: '风' }).click();
+  const audio = page.locator('audio');
+  await audio.evaluate(async (a: HTMLAudioElement) => {
+    await a.play();
+    a.currentTime = 5.1;
+  });
+  const rate = () => audio.evaluate((a: HTMLAudioElement) => a.playbackRate);
+  await expect.poll(rate).toBeCloseTo(0.79);
+  await expect(page.locator('.poetry-lines p').nth(1)).toHaveClass(/poetry-active/);
+  await audio.evaluate((a: HTMLAudioElement) => {
+    a.currentTime = 8.5;
+  });
+  await expect.poll(rate).toBe(1);
+  const line = page.locator('.poetry-lines p').nth(1);
+  const clipRate = (suffix: string) =>
+    page.evaluate(
+      (path) =>
+        window.readingMediaEvents.find(
+          (event) => event.type === 'start' && event.source.endsWith(path),
+        )?.rate,
+      suffix,
+    );
+  await line.locator('.poetry-verse').click();
+  await expect.poll(() => clipRate('/poetry/16-2.wav')).toBeCloseTo(0.79);
+  await line.locator('.poetry-meaning').click();
+  await expect.poll(() => clipRate('/poetry/16-2-meaning.wav')).toBe(1);
 });

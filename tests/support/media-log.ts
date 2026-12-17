@@ -5,6 +5,8 @@ export type MediaEvent = {
   type: 'start' | 'end';
   time: number;
   duration: number;
+  rate: number;
+  preservesPitch: boolean;
 };
 declare global {
   interface Window {
@@ -38,6 +40,8 @@ export async function observeReadingMedia(page: Page) {
                   type,
                   time: performance.now(),
                   duration: this.duration,
+                  rate: this.playbackRate,
+                  preservesPitch: this.preservesPitch,
                 });
             },
             // Capture completion before the player advances the reused element to its next clip.
