@@ -169,6 +169,28 @@ describe('DAILY-14 / WORD-12 spelling composition', () => {
     expect(Math.abs(tail * 2 - levels[3]!)).toBeLessThanOrEqual(1);
   });
 
+  it('compensates short blends by voiced duration, ignoring padding and bounding the boost', async () => {
+    const clips = [280, 280, 100, 600, 280].map((duration, i) => {
+      const start = i === 1 ? 500 : 0;
+      const data = new Float32Array(start + duration + 100);
+      data.fill(0.125, start, start + duration);
+      return recording([data]);
+    });
+    const { blob, segments } = joinReadingSamples(clips, {
+      spellingPauses: [0.12, 0.28, 0.28, 0.28],
+      blended: [false, true, true, true],
+    });
+    const pcm = new Int16Array(await blob.slice(44).arrayBuffer());
+    const levels = segments.map(({ startSeconds }) => pcm[Math.round(startSeconds * 1000) + 50]!);
+    expect(levels).toEqual([
+      4096,
+      Math.round(32767 * 0.125 * Math.sqrt(500 / 280)),
+      Math.round(32767 * 0.125 * 10 ** (3 / 20)),
+      4096,
+      4096,
+    ]);
+  });
+
   it('limits boost and stereo peaks without raising noise-only clips', async () => {
     const speech = new Float32Array(400).fill(0.02);
     speech[100] = -0.8;
@@ -179,7 +201,7 @@ describe('DAILY-14 / WORD-12 spelling composition', () => {
         recording([new Float32Array(400).fill(0.003)]),
         recording([new Float32Array(400)]),
       ],
-      { spellingPauses: [0.12, 0.12, 0.28] },
+      { spellingPauses: [0.12, 0.12, 0.28], blended: [true, true, true, true] },
     );
     const pcm = new Int16Array(await blob.slice(44).arrayBuffer());
     const at = (index: number) => (Math.round(segments[index]!.startSeconds * 1000) + 100) * 2;

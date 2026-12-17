@@ -1,7 +1,11 @@
 import { cleanPinyinOnset, type OnsetCleanup } from './pinyin-onset';
 import playback from '../../../content/playback.json';
 
-export type ReadingRhythm = { spellingPauses?: readonly number[]; pauseSeconds?: number };
+export type ReadingRhythm = {
+  spellingPauses?: readonly number[];
+  blended?: readonly boolean[];
+  pauseSeconds?: number;
+};
 export type ReadingSegment = { startSeconds: number; endSeconds: number };
 export type CombinedReadingAudio = { blob: Blob; segments: ReadingSegment[] };
 type DecodedAudio = Pick<
@@ -42,9 +46,21 @@ export async function combineReadingAudio(
 }
 
 /** Use the same active windows for trimming and level matching. Keep one gain per clip. */
-function analyzeSpellingClip(channels: Float32Array[], length: number, sampleRate: number) {
-  const { edgeWindowSeconds, edgeRmsThreshold, targetRms, maxGain, peakLimit } =
-    playback.reading.spelling;
+function analyzeSpellingClip(
+  channels: Float32Array[],
+  length: number,
+  sampleRate: number,
+  blended: boolean,
+) {
+  const {
+    edgeWindowSeconds,
+    edgeRmsThreshold,
+    targetRms,
+    maxGain,
+    peakLimit,
+    syllableReferenceSeconds,
+    maxSyllableBoostDb,
+  } = playback.reading.spelling;
   const window = Math.max(1, Math.round(edgeWindowSeconds * sampleRate));
   let first = length;
   let last = -1;
@@ -70,8 +86,16 @@ function analyzeSpellingClip(channels: Float32Array[], length: number, sampleRat
     energy += loudest;
     frames += end - start;
   }
+  // Equal active RMS can still leave a short blend audibly softer than its parts.
+  const boost =
+    blended && frames
+      ? Math.min(
+          10 ** (maxSyllableBoostDb / 20),
+          Math.sqrt(Math.max(1, (syllableReferenceSeconds * sampleRate) / frames)),
+        )
+      : 1;
   const gain = frames
-    ? Math.min(targetRms / Math.sqrt(energy / frames), maxGain, peakLimit / peak)
+    ? Math.min((targetRms * boost) / Math.sqrt(energy / frames), maxGain, peakLimit / peak)
     : 1;
   return { first, last, gain };
 }
@@ -93,7 +117,7 @@ export function joinReadingSamples(
     ? Math.round(playback.reading.spelling.edgeFadeSeconds * sampleRate)
     : 0;
   const defaultPause = options.pauseSeconds ?? playback.reading.wordBoundarySilenceSeconds;
-  const clips = sources.map((source) => {
+  const clips = sources.map((source, index) => {
     if (source.sampleRate !== sampleRate || !source.length || !source.numberOfChannels)
       throw new Error('AUDIO_DECODE_FAILED');
     const channels = Array.from({ length: source.numberOfChannels }, (_, index) =>
@@ -105,7 +129,12 @@ export function joinReadingSamples(
     let last = source.length - 1;
     let gain = 1;
     if (spellingPauses) {
-      ({ first, last, gain } = analyzeSpellingClip(channels, source.length, sampleRate));
+      ({ first, last, gain } = analyzeSpellingClip(
+        channels,
+        source.length,
+        sampleRate,
+        options.blended?.[index] ?? false,
+      ));
     } else {
       // Inspect every channel so a quiet channel cannot hide another channel's speech edge.
       const audible = (index: number) =>

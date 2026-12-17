@@ -34,6 +34,8 @@
       "edgeGuardSeconds": 0.03,
       "edgeFadeSeconds": 0.008,
       "targetRms": 0.125,
+      "syllableReferenceSeconds": 0.5,
+      "maxSyllableBoostDb": 3,
       "maxGain": 6,
       "peakLimit": 0.94
     },

@@ -18,10 +18,15 @@ export function playSpelling(
     if (parts[index]?.position === next.position) return rhythm.withinSyllableSeconds;
     return drillGap ?? rhythm.betweenSyllablesSeconds;
   });
+  // Only the last clip of a split syllable is its blended pronunciation.
+  const blended = parts.map(
+    ({ position }, index) =>
+      parts[index - 1]?.position === position && parts[index + 1]?.position !== position,
+  );
   return audioPlayer.playReadingSequence(
     clips,
     signal,
     { ...observer, onSegment: (index) => observer?.onSegment?.(parts[index]?.position ?? -1) },
-    { spellingPauses: pauses },
+    { spellingPauses: pauses, blended },
   );
 }

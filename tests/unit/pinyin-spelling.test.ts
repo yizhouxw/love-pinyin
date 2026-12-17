@@ -1,4 +1,6 @@
-import { expect, it } from 'vitest';
+import { audioPlayer } from '../../src/platform/audio/browser-audio-player';
+import { playSpelling } from '../../src/platform/audio/spelling-playback';
+import { expect, it, vi } from 'vitest';
 import { isWholeSyllable, pinyinSyllables, spellingPlan } from '../../src/domain/pinyin-spelling';
 
 it('spells regular syllables and plays whole-recognition syllables intact with their tone', () => {
@@ -80,4 +82,19 @@ it('falls back to the complete syllable when a pack lacks the matching final', (
   expect(spellingPlan(['bà'], ['ba4', 'final-a1'])).toEqual([
     { kind: 'daily-audio', id: 'spelling-ba4', position: 0 },
   ]);
+});
+
+it('marks only the blended sound in two- and three-part spelling before word playback', async () => {
+  const plan = spellingPlan(['nü', 'shí', 'guā'], ['nv1', 'final-v1', 'shi2', 'gua1', 'final-a1']);
+  const play = vi.spyOn(audioPlayer, 'playReadingSequence').mockResolvedValue(undefined);
+  try {
+    await playSpelling(plan, 'word', new AbortController().signal);
+    const [clips, , , rhythm] = play.mock.calls[0]!;
+    expect(clips.filter((_, i) => rhythm?.blended?.[i]).map(({ id }) => id)).toEqual([
+      'spelling-nv1',
+      'spelling-gua1',
+    ]);
+  } finally {
+    play.mockRestore();
+  }
 });
