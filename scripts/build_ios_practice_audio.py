@@ -26,6 +26,14 @@ def main() -> None:
             continue
         path = GENERATED / f"{asset_id}.wav"
         cached = previous.get(asset_id, {})
+        if cached.get("master") == "WORD-23" and cached.get("textSha256") == text_sha:
+            if (
+                not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != cached["sha256"]
+            ):
+                raise ValueError(f"Damaged reading master: {asset_id}")
+            manifest[asset_id] = cached
+            continue
         if not (
             path.is_file()
             and cached.get("textSha256") == text_sha

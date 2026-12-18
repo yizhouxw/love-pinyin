@@ -1,4 +1,3 @@
-import { passagePace, verseRate, setReadingRate } from './recitation';
 import type { AudioPlayer } from '../../domain/contracts';
 import type { SpellingClip } from '../../domain/pinyin-spelling';
 import { isNativeApp } from '../ios-app';
@@ -158,8 +157,6 @@ export class BrowserAudioPlayer implements AudioPlayer {
     if (typeof document !== 'undefined' && document.hidden) return Promise.reject(aborted());
     if (!audioId.trim()) return Promise.reject(new Error('AUDIO_ID_INVALID'));
     const clip = { kind, id: audioId };
-    const passage = kind === 'voice' && passagePace(audioId);
-    if (passage) return this.playBufferedReading([clip], signal, observer, undefined, { passage });
     if (
       isNativeApp() ||
       kind === 'daily-audio' ||
@@ -191,7 +188,6 @@ export class BrowserAudioPlayer implements AudioPlayer {
     const audio = (this.privateMedia ??= new Audio(source));
     if (audio.getAttribute('src') !== source) audio.src = source;
     audio.preload = 'auto';
-    setReadingRate(audio, verseRate(source));
 
     return new Promise((resolve, reject) => {
       let settled = false;
@@ -368,12 +364,7 @@ export class BrowserAudioPlayer implements AudioPlayer {
         );
         if (characterTimings)
           return spaceReadingCharacters(blobs[0]!, characterTimings, controller.signal);
-        if (
-          sources.length === 1 &&
-          !rhythm.passage?.pauses.length &&
-          !rhythm.spellingPauses &&
-          !cleanup[0]
-        )
+        if (sources.length === 1 && !rhythm.spellingPauses && !cleanup[0])
           return { blob: blobs[0]!, segments: [] };
         return combineReadingAudio(blobs, controller.signal, rhythm, cleanup);
       };
@@ -389,7 +380,6 @@ export class BrowserAudioPlayer implements AudioPlayer {
           audio.setAttribute('data-learning-source', sources[0]!);
           audio.setAttribute('data-learning-sources', JSON.stringify(sources));
           audio.src = url;
-          setReadingRate(audio, rhythm.passage?.rate ?? 1);
           audio.addEventListener('playing', onPlaying);
           audio.addEventListener('timeupdate', onProgress);
           audio.addEventListener('waiting', onWaiting);

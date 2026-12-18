@@ -1,44 +1,82 @@
+import hashlib
 import json
 import re
 import wave
-from array import array
+from pathlib import Path
 
-from scripts.build_recitation_pace import CONTENT, ROOT, measure, passages, speed
+import numpy as np
 
+from scripts.voice_mastering import RATE, levels, register
+from server import learning_audio
 
-def test_every_passage_uses_its_recording_and_only_inserts_at_quiet_boundaries():
-    policy = json.loads((CONTENT / "recitation-pace.json").read_text())
-    plans = policy["passages"]
-    assert plans.keys() == {key for key, _, _ in passages()}
-    for key, text, path in passages():
-        plan = plans[key]
-        count = len(re.findall("[一-鿿]", text))
-        duration = measure(path)
-        assert plan["rate"] == speed(duration, count, 3)
-        assert 0.62 <= plan["rate"] <= 1
-        pauses = plan["pauses"]
-        assert sorted(set(pauses)) == pauses
-        with wave.open(str(path)) as wav:
-            for pause in pauses:
-                frame = round(pause * wav.getframerate())
-                wav.setpos(frame - 120)
-                samples = array("h", wav.readframes(240))
-                assert len(samples) == 240 and max(map(abs, samples)) < 500, key
-        seconds = (duration + len(pauses) * policy["extraPause"]) / plan["rate"]
-        assert count / seconds < 3.4, key
-        if key.startswith("word-text-word-38-"):
-            assert len(pauses) == 1
-            assert 3.4 < seconds < 4
+ROOT = Path(__file__).resolve().parents[2]
+CONTENT = ROOT / "content"
+AUDIO = ROOT / "resources/audio"
 
 
-def test_poem_pacing_tracks_each_line_including_short_fast_verses():
-    rates = json.loads((CONTENT / "recitation-pace.json").read_text())["verses"]
-    expected = {}
-    for poem in json.loads((CONTENT / "poetry.json").read_text()):
-        for i, line in enumerate(poem["lines"], 1):
-            key = f"{poem['id']}-{i}"
-            duration = measure(ROOT / "public/poetry" / f"{key}.wav")
-            expected[key] = speed(duration, len(line["pinyin"]), 2.6)
-            assert 0.62 <= rates[key] <= 1
-            assert len(line["pinyin"]) * rates[key] / duration < 3.1
-    assert rates == expected
+def samples(path):
+    with wave.open(str(path)) as wav:
+        assert (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) == (RATE, 1, 2)
+        return np.frombuffer(wav.readframes(wav.getnframes()), "<i2") / 32768
+
+
+def check_voice(path, text, limit):
+    x = samples(path)
+    first, last, rms = levels(x)
+    assert first >= 0.05 * RATE and len(x) - last >= 0.1 * RATE, path
+    assert 0.042 < rms < 0.08 and np.max(abs(x)) <= 0.92, path
+    assert len(re.findall("[一-鿿]", text)) * RATE / len(x) <= limit, path
+
+
+def test_words_and_sentences_have_complete_edges_and_consistent_levels():
+    voices = learning_audio.read_manifest()
+    for key, text in learning_audio.narration_scripts().items():
+        if key.startswith(
+            (
+                "word-say-",
+                "word-title-",
+                "word-text-",
+                "daily-example-",
+                "daily-word-",
+                "daily-sentence-",
+                "ui-shop-sentence-",
+            )
+        ):
+            item = voices[key]
+            assert item["file"] == f"narration/{item['sha256']}.wav"
+            check_voice(AUDIO / item["file"], text, 3.5)
+    for item in json.loads((CONTENT / "ios-original-practice.json").read_text())[
+        "wordPassages"
+    ].values():
+        text = item["text"]
+        key = "original-" + hashlib.sha256(text.encode()).hexdigest()[:24]
+        check_voice(AUDIO / "ios-practice" / f"{key}.wav", text, 3.4)
+
+
+def test_textbook_and_poetry_use_the_same_complete_take():
+    poems = {
+        p["title"]: p
+        for p in json.loads((CONTENT / "poetry.json").read_text())
+        if p["category"] == "课内"
+    }
+    voices = learning_audio.read_manifest()
+    for lesson in json.loads((CONTENT / "word-practice/lessons.json").read_text())["lessons"]:
+        for passage in lesson["passages"]:
+            poem = poems.pop(passage["title"], None)
+            if not poem:
+                continue
+            full = samples(ROOT / f"public/poetry/{poem['id']}.wav")
+            paragraphs = [
+                samples(AUDIO / voices[p["audioId"]]["file"]) for p in passage["paragraphs"]
+            ]
+            start = round(poem["lines"][0]["start"] * RATE)
+            np.testing.assert_array_equal(full[start:], np.concatenate(paragraphs))
+            if poem["title"] == "风":
+                first, second = paragraphs
+                assert abs(register(first) - register(second)) < 15
+                assert abs(len(first) - len(second)) < RATE * 0.18
+                # Audible final vowel well into the last half second, then release.
+                final = samples(ROOT / f"public/poetry/{poem['id']}-4.wav")
+                assert levels(final)[1] >= RATE * 1.65
+                assert np.std(final[int(RATE * 1.5) : int(RATE * 1.65)]) > 0.015
+    assert not poems

@@ -1,4 +1,4 @@
-import { paragraphGap } from '../platform/audio/recitation';
+import playbackPolicy from '../../content/playback.json';
 import { readingLesson } from '../domain/practice-packs';
 import { readPosition, rememberPosition } from '../platform/study-position';
 import type { PracticePacks, PracticeSource } from '../domain/practice-packs';
@@ -479,7 +479,7 @@ export function WordPractice({
                     onClick={() =>
                       voice.playSequence(
                         passage.paragraphs.map((paragraph) => paragraph.audioId),
-                        paragraphGap,
+                        playbackPolicy.reading.paragraphGapSeconds,
                       )
                     }
                   >

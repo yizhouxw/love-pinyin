@@ -181,10 +181,17 @@ def test_fixed_voice_screens_sustained_high_register_within_a_sentence():
     assert voice.high_register(np.concatenate([normal, high, normal]), rate)
 
 
-def test_preserves_selected_word_take_in_clean_voice_build(tmp_path, monkeypatch):
+@pytest.mark.parametrize("prefix", ["word-say-", "word-text-", "daily-example-", "daily-sentence-"])
+def test_preserves_selected_word_take_in_clean_voice_build(tmp_path, monkeypatch, prefix):
+    scripts = voice.learning_audio.narration_scripts()
+    key = next(
+        k
+        for k in scripts
+        if k.startswith(prefix) and (prefix != "word-say-" or scripts[k] == "找着")
+    )
     model, texts, calls = setup_voice(tmp_path, monkeypatch)
     texts.clear()
-    texts["word-say-" + voice.learning_audio.text_digest("找着")[:16]] = "找着"
+    texts[key] = scripts[key]
     output = tmp_path / "clean"
     voice.generate(output, model)
     item = json.loads((output / "manifest.json").read_text())["assets"][0]

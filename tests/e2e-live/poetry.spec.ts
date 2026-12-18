@@ -220,7 +220,7 @@ test('POEM-13 竖屏按整首实际宽度排列解读按钮', async ({ page, app
   await expectLayout(false);
 });
 
-test('POEM-14 整首按句调速并随跳转恢复舒缓句原速', async ({ page, appUrl }) => {
+test('POEM-15 敕勒川连续读到阴山下时不切速，单句沿用同一语速', async ({ page, appUrl }) => {
   await observeReadingMedia(page);
   await page.goto(appUrl);
   await page
@@ -229,19 +229,21 @@ test('POEM-14 整首按句调速并随跳转恢复舒缓句原速', async ({ pag
     .click();
   await page.locator('#entry-poetry').click();
   await page.getByRole('button', { name: /^选择篇目，当前/ }).click();
-  await page.locator('.poetry-option button').filter({ hasText: '风' }).click();
+  await page.getByRole('button', { name: '课外', exact: true }).click();
+  await page.locator('.poetry-option button').filter({ hasText: '敕勒歌' }).click();
   const audio = page.locator('audio');
-  await audio.evaluate(async (a: HTMLAudioElement) => {
+  const start = poems.find((p) => p.title === '敕勒歌')!.lines[0]!.start;
+  await audio.evaluate(async (a: HTMLAudioElement, time) => {
+    a.addEventListener('ratechange', () => (a.dataset.rateChanged = 'yes'));
     await a.play();
-    a.currentTime = 5.1;
-  });
-  const rate = () => audio.evaluate((a: HTMLAudioElement) => a.playbackRate);
-  await expect.poll(rate).toBeCloseTo(0.79);
-  await expect(page.locator('.poetry-lines p').nth(1)).toHaveClass(/poetry-active/);
-  await audio.evaluate((a: HTMLAudioElement) => {
-    a.currentTime = 8.5;
-  });
-  await expect.poll(rate).toBe(1);
+    a.currentTime = time;
+  }, start);
+  const rows = page.locator('.poetry-lines p');
+  await expect(rows.first()).toHaveClass(/poetry-active/);
+  await expect(rows.nth(1)).toHaveClass(/poetry-active/);
+  await expect(rows.nth(2)).toHaveClass(/poetry-active/);
+  expect(await audio.getAttribute('data-rate-changed')).toBeNull();
+  await expect(audio).toHaveJSProperty('playbackRate', 1);
   const line = page.locator('.poetry-lines p').nth(1);
   const clipRate = (suffix: string) =>
     page.evaluate(
@@ -252,7 +254,7 @@ test('POEM-14 整首按句调速并随跳转恢复舒缓句原速', async ({ pag
       suffix,
     );
   await line.locator('.poetry-verse').click();
-  await expect.poll(() => clipRate('/poetry/16-2.wav')).toBeCloseTo(0.79);
+  await expect.poll(() => clipRate('/poetry/4-2.wav')).toBe(1);
   await line.locator('.poetry-meaning').click();
-  await expect.poll(() => clipRate('/poetry/16-2-meaning.wav')).toBe(1);
+  await expect.poll(() => clipRate('/poetry/4-2-meaning.wav')).toBe(1);
 });

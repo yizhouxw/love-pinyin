@@ -13,55 +13,55 @@
       {
         "text": "朝露待日晞。",
         "pinyin": ["zhāo", "lù", "dài", "rì", "xī"],
-        "start": 4.745,
+        "start": 4.61,
         "explanation": "清早，叶上的露珠等着太阳出来晒干。"
       },
       {
         "text": "阳春布德泽，",
         "pinyin": ["yáng", "chūn", "bù", "dé", "zé"],
-        "start": 6.88,
+        "start": 6.57,
         "explanation": "温暖的春天送来阳光和雨露。"
       },
       {
         "text": "万物生光辉。",
         "pinyin": ["wàn", "wù", "shēng", "guāng", "huī"],
-        "start": 8.31,
+        "start": 8.55,
         "explanation": "草木都长起来，到处生机勃勃。"
       },
       {
         "text": "常恐秋节至，",
         "pinyin": ["cháng", "kǒng", "qiū", "jié", "zhì"],
-        "start": 9.92,
+        "start": 10.51,
         "explanation": "我常常担心秋天会来到。"
       },
       {
         "text": "焜黄华叶衰。",
         "pinyin": ["kūn", "huáng", "huā", "yè", "shuāi"],
-        "start": 11.68,
+        "start": 12.47,
         "explanation": "到了秋天，花和叶子就会发黄、枯萎。"
       },
       {
         "text": "百川东到海，",
         "pinyin": ["bǎi", "chuān", "dōng", "dào", "hǎi"],
-        "start": 13.68,
+        "start": 14.41,
         "explanation": "许多河流向东流进大海。"
       },
       {
         "text": "何时复西归。",
         "pinyin": ["hé", "shí", "fù", "xī", "guī"],
-        "start": 15.335,
+        "start": 16.37,
         "explanation": "河水什么时候才能往西流回来呢？时间也像河水一样，一去不回。"
       },
       {
         "text": "少壮不努力，",
         "pinyin": ["shào", "zhuàng", "bù", "nǔ", "lì"],
-        "start": 17.2,
+        "start": 18.33,
         "explanation": "年少的时候要珍惜时间，好好努力。"
       },
       {
         "text": "老大徒伤悲。",
         "pinyin": ["lǎo", "dà", "tú", "shāng", "bēi"],
-        "start": 18.215,
+        "start": 20.13,
         "explanation": "如果白白浪费时间，等老了就只能难过了。"
       }
     ],
@@ -82,19 +82,19 @@
       {
         "text": "一片孤城万仞山。",
         "pinyin": ["yí", "piàn", "gū", "chéng", "wàn", "rèn", "shān"],
-        "start": 5.21,
+        "start": 6.03,
         "explanation": "高高的群山之间，只有一座孤零零的边城。"
       },
       {
         "text": "羌笛何须怨杨柳，",
         "pinyin": ["qiāng", "dí", "hé", "xū", "yuàn", "yáng", "liǔ"],
-        "start": 7.12,
+        "start": 8.57,
         "explanation": "羌笛吹起了送别的曲子《折杨柳》，像在诉说思乡的心情。"
       },
       {
         "text": "春风不度玉门关。",
         "pinyin": ["chūn", "fēng", "bù", "dù", "yù", "mén", "guān"],
-        "start": 9.38,
+        "start": 11.12,
         "explanation": "春风吹不到遥远的玉门关，这里连春天都来得很迟。"
       }
     ],
@@ -115,19 +115,19 @@
       {
         "text": "处处闻啼鸟。",
         "pinyin": ["chù", "chù", "wén", "tí", "niǎo"],
-        "start": 4.735,
+        "start": 5.34,
         "explanation": "醒来一听，到处都有小鸟在叫。"
       },
       {
         "text": "夜来风雨声，",
         "pinyin": ["yè", "lái", "fēng", "yǔ", "shēng"],
-        "start": 6.32,
+        "start": 7.33,
         "explanation": "想起昨晚，听见了一阵阵风声和雨声。"
       },
       {
         "text": "花落知多少。",
         "pinyin": ["huā", "luò", "zhī", "duō", "shǎo"],
-        "start": 7.735,
+        "start": 9.3,
         "explanation": "经过一夜风雨，不知道有多少花瓣落了下来。"
       }
     ],
@@ -142,43 +142,43 @@
       {
         "text": "敕勒川，",
         "pinyin": ["chì", "lè", "chuān"],
-        "start": 2.72,
+        "start": 3.68,
         "explanation": "敕勒川是一片辽阔的草原。"
       },
       {
         "text": "阴山下。",
         "pinyin": ["yīn", "shān", "xià"],
-        "start": 3.865,
+        "start": 5.27,
         "explanation": "这片草原就在阴山脚下。"
       },
       {
         "text": "天似穹庐，",
         "pinyin": ["tiān", "sì", "qióng", "lú"],
-        "start": 4.96,
+        "start": 6.63,
         "explanation": "抬头看，天空像一顶大帐篷。"
       },
       {
         "text": "笼盖四野。",
         "pinyin": ["lǒng", "gài", "sì", "yě"],
-        "start": 7.05,
+        "start": 8.33,
         "explanation": "这顶大帐篷把四周的原野都罩住了。"
       },
       {
         "text": "天苍苍，",
         "pinyin": ["tiān", "cāng", "cāng"],
-        "start": 9.04,
+        "start": 9.99,
         "explanation": "天空蓝蓝的，一直伸向远方。"
       },
       {
         "text": "野茫茫。",
         "pinyin": ["yě", "máng", "máng"],
-        "start": 10.54,
+        "start": 11.4,
         "explanation": "原野一眼望不到边。"
       },
       {
         "text": "风吹草低见牛羊。",
         "pinyin": ["fēng", "chuī", "cǎo", "dī", "xiàn", "niú", "yáng"],
-        "start": 11.92,
+        "start": 12.76,
         "explanation": "风把高草吹弯，藏在草里的牛羊露了出来。"
       }
     ],
@@ -199,19 +199,19 @@
       {
         "text": "乡音无改鬓毛衰。",
         "pinyin": ["xiāng", "yīn", "wú", "gǎi", "bìn", "máo", "shuāi"],
-        "start": 5.59,
+        "start": 6.24,
         "explanation": "我说话还是家乡口音，两鬓的头发却已经稀少了。"
       },
       {
         "text": "儿童相见不相识，",
         "pinyin": ["ér", "tóng", "xiāng", "jiàn", "bù", "xiāng", "shí"],
-        "start": 7.68,
+        "start": 8.8,
         "explanation": "村里的孩子看见我，都不认识我。"
       },
       {
         "text": "笑问客从何处来。",
         "pinyin": ["xiào", "wèn", "kè", "cóng", "hé", "chù", "lái"],
-        "start": 9.965,
+        "start": 11.35,
         "explanation": "他们笑着问我，这位客人，您是从哪里来的呀？"
       }
     ],
@@ -232,19 +232,19 @@
       {
         "text": "万条垂下绿丝绦。",
         "pinyin": ["wàn", "tiáo", "chuí", "xià", "lǜ", "sī", "tāo"],
-        "start": 5.655,
+        "start": 6.0,
         "explanation": "千万条柳枝垂下来，就像一条条绿色的丝带。"
       },
       {
         "text": "不知细叶谁裁出，",
         "pinyin": ["bù", "zhī", "xì", "yè", "shuí", "cái", "chū"],
-        "start": 7.6,
+        "start": 8.58,
         "explanation": "这么细巧的柳叶，是谁裁出来的呢？"
       },
       {
         "text": "二月春风似剪刀。",
         "pinyin": ["èr", "yuè", "chūn", "fēng", "sì", "jiǎn", "dāo"],
-        "start": 10.18,
+        "start": 11.14,
         "explanation": "原来二月的春风像剪刀一样，裁出了片片嫩叶。"
       }
     ],
@@ -265,19 +265,19 @@
       {
         "text": "万里长征人未还。",
         "pinyin": ["wàn", "lǐ", "cháng", "zhēng", "rén", "wèi", "huán"],
-        "start": 5.195,
+        "start": 5.52,
         "explanation": "将士到万里之外去守边，好多人还没有回家。"
       },
       {
         "text": "但使龙城飞将在，",
         "pinyin": ["dàn", "shǐ", "lóng", "chéng", "fēi", "jiàng", "zài"],
-        "start": 7.52,
+        "start": 8.08,
         "explanation": "要是当年那样英勇善战的将军还在就好了。"
       },
       {
         "text": "不教胡马度阴山。",
         "pinyin": ["bù", "jiào", "hú", "mǎ", "dù", "yīn", "shān"],
-        "start": 9.1,
+        "start": 10.63,
         "explanation": "他一定能守住边关，不让敌人的骑兵越过阴山。"
       }
     ],
@@ -298,19 +298,19 @@
       {
         "text": "平明送客楚山孤。",
         "pinyin": ["píng", "míng", "sòng", "kè", "chǔ", "shān", "gū"],
-        "start": 5.345,
+        "start": 5.93,
         "explanation": "天刚亮，我送走朋友，望着远处的楚山，觉得格外孤单。"
       },
       {
         "text": "洛阳亲友如相问，",
         "pinyin": ["luò", "yáng", "qīn", "yǒu", "rú", "xiāng", "wèn"],
-        "start": 7.2,
+        "start": 8.48,
         "explanation": "你到了洛阳，如果亲友问起我，"
       },
       {
         "text": "一片冰心在玉壶。",
         "pinyin": ["yí", "piàn", "bīng", "xīn", "zài", "yù", "hú"],
-        "start": 9.77,
+        "start": 11.03,
         "explanation": "请告诉他们，我的心像玉壶里的冰一样清白。"
       }
     ],
@@ -331,19 +331,19 @@
       {
         "text": "黄河入海流。",
         "pinyin": ["huáng", "hé", "rù", "hǎi", "liú"],
-        "start": 4.4,
+        "start": 4.69,
         "explanation": "黄河水奔流着，向大海流去。"
       },
       {
         "text": "欲穷千里目，",
         "pinyin": ["yù", "qióng", "qiān", "lǐ", "mù"],
-        "start": 6.32,
+        "start": 6.64,
         "explanation": "如果想把更远处的景色也看清楚，"
       },
       {
         "text": "更上一层楼。",
         "pinyin": ["gèng", "shàng", "yì", "céng", "lóu"],
-        "start": 8.875,
+        "start": 8.86,
         "explanation": "就再往上登一层楼吧。"
       }
     ],
@@ -364,7 +364,7 @@
       {
         "text": "欲饮琵琶马上催。",
         "pinyin": ["yù", "yǐn", "pí", "pá", "mǎ", "shàng", "cuī"],
-        "start": 6.07,
+        "start": 5.92,
         "explanation": "将士们正要举杯，马背上响起了急促的琵琶声。"
       },
       {
@@ -376,7 +376,7 @@
       {
         "text": "古来征战几人回。",
         "pinyin": ["gǔ", "lái", "zhēng", "zhàn", "jǐ", "rén", "huí"],
-        "start": 11.875,
+        "start": 11.34,
         "explanation": "从古到今，出征的将士有多少能平安回家呢？"
       }
     ],
@@ -400,19 +400,19 @@
       {
         "text": "曲项向天歌。",
         "pinyin": ["qū", "xiàng", "xiàng", "tiān", "gē"],
-        "start": 7.065,
+        "start": 6.57,
         "explanation": "白鹅弯着长长的脖子，朝着天空高声叫。"
       },
       {
         "text": "白毛浮绿水，",
         "pinyin": ["bái", "máo", "fú", "lǜ", "shuǐ"],
-        "start": 8.64,
+        "start": 8.54,
         "explanation": "一身白羽毛的鹅，轻轻浮在绿水上。"
       },
       {
         "text": "红掌拨清波。",
         "pinyin": ["hóng", "zhǎng", "bō", "qīng", "bō"],
-        "start": 9.925,
+        "start": 10.5,
         "explanation": "它用红色的脚掌划水，清清的水面荡起波纹。"
       }
     ]
@@ -434,19 +434,19 @@
       {
         "text": "近听水无声。",
         "pinyin": ["jìn", "tīng", "shuǐ", "wú", "shēng"],
-        "start": 2.735,
+        "start": 2.92,
         "explanation": "走近去听，画里的流水一点声音也没有。"
       },
       {
         "text": "春去花还在，",
         "pinyin": ["chūn", "qù", "huā", "hái", "zài"],
-        "start": 4.24,
+        "start": 4.9,
         "explanation": "春天过去了，画里的花还开着。"
       },
       {
         "text": "人来鸟不惊。",
         "pinyin": ["rén", "lái", "niǎo", "bù", "jīng"],
-        "start": 5.595,
+        "start": 6.88,
         "explanation": "有人走到跟前，画里的小鸟也不会受惊飞走。"
       }
     ]
@@ -468,19 +468,19 @@
       {
         "text": "汗滴禾下土。",
         "pinyin": ["hàn", "dī", "hé", "xià", "tǔ"],
-        "start": 5.47,
+        "start": 5.88,
         "explanation": "一滴滴汗水落在禾苗下面的泥土里。"
       },
       {
         "text": "谁知盘中餐，",
         "pinyin": ["shuí", "zhī", "pán", "zhōng", "cān"],
-        "start": 7.12,
+        "start": 7.86,
         "explanation": "看着盘里的饭，你可知道它是怎么来的？"
       },
       {
         "text": "粒粒皆辛苦。",
         "pinyin": ["lì", "lì", "jiē", "xīn", "kǔ"],
-        "start": 8.86,
+        "start": 9.81,
         "explanation": "每一粒粮食都凝着农民的辛苦劳动。"
       }
     ]
@@ -502,37 +502,37 @@
       {
         "text": "莲叶何田田。",
         "pinyin": ["lián", "yè", "hé", "tián", "tián"],
-        "start": 4.73,
+        "start": 5.25,
         "explanation": "瞧，碧绿的莲叶长得多么茂盛，一片挨着一片。"
       },
       {
         "text": "鱼戏莲叶间。",
         "pinyin": ["yú", "xì", "lián", "yè", "jiān"],
-        "start": 6.32,
+        "start": 7.21,
         "explanation": "小鱼在莲叶之间游来游去，像在做游戏。"
       },
       {
         "text": "鱼戏莲叶东，",
         "pinyin": ["yú", "xì", "lián", "yè", "dōng"],
-        "start": 8.24,
+        "start": 9.12,
         "explanation": "一会儿，小鱼游到莲叶的东边。"
       },
       {
         "text": "鱼戏莲叶西，",
         "pinyin": ["yú", "xì", "lián", "yè", "xī"],
-        "start": 9.685,
+        "start": 11.07,
         "explanation": "一会儿，小鱼又游到莲叶的西边。"
       },
       {
         "text": "鱼戏莲叶南，",
         "pinyin": ["yú", "xì", "lián", "yè", "nán"],
-        "start": 11.205,
+        "start": 13.03,
         "explanation": "转眼间，小鱼游到莲叶的南边。"
       },
       {
         "text": "鱼戏莲叶北。",
         "pinyin": ["yú", "xì", "lián", "yè", "běi"],
-        "start": 12.71,
+        "start": 15.0,
         "explanation": "瞧，小鱼又在莲叶的北边嬉戏了。"
       }
     ]
@@ -554,19 +554,19 @@
       {
         "text": "呼作白玉盘。",
         "pinyin": ["hū", "zuò", "bái", "yù", "pán"],
-        "start": 6.01,
+        "start": 6.28,
         "explanation": "看它又圆又亮，我就叫它白玉盘。"
       },
       {
         "text": "又疑瑶台镜，",
         "pinyin": ["yòu", "yí", "yáo", "tái", "jìng"],
-        "start": 7.68,
+        "start": 8.25,
         "explanation": "我又猜，莫非它是仙人住处的一面明镜？"
       },
       {
         "text": "飞在青云端。",
         "pinyin": ["fēi", "zài", "qīng", "yún", "duān"],
-        "start": 10.285,
+        "start": 10.58,
         "explanation": "那面明亮的镜子，好像飞到了高高的云端。"
       }
     ]
@@ -588,19 +588,19 @@
       {
         "text": "能开二月花。",
         "pinyin": ["néng", "kāi", "èr", "yuè", "huā"],
-        "start": 5.045,
+        "start": 5.26,
         "explanation": "春风也能让二月的花儿开放。"
       },
       {
         "text": "过江千尺浪，",
         "pinyin": ["guò", "jiāng", "qiān", "chǐ", "làng"],
-        "start": 6.56,
+        "start": 7.22,
         "explanation": "风吹过江面，掀起高高的浪。"
       },
       {
         "text": "入竹万竿斜。",
         "pinyin": ["rù", "zhú", "wàn", "gān", "xié"],
-        "start": 8.4,
+        "start": 9.19,
         "explanation": "风吹进竹林，成片的竹子一齐斜向一边。"
       }
     ]

@@ -22,6 +22,7 @@
   },
   "reading": {
     "extraSecondsPerSyllable": 0.5,
+    "paragraphGapSeconds": 0.65,
     "wordBoundarySilenceSeconds": 0.1,
     "edgeGuardSeconds": 0.04,
     "silenceThreshold": 0.0005,
