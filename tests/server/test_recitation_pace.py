@@ -80,3 +80,18 @@ def test_textbook_and_poetry_use_the_same_complete_take():
                 assert levels(final)[1] >= RATE * 1.65
                 assert np.std(final[int(RATE * 1.5) : int(RATE * 1.65)]) > 0.015
     assert not poems
+
+
+def test_every_paragraph_keeps_its_first_and_last_sounds_at_a_stable_pace():
+    voices = learning_audio.read_manifest()
+    for lesson in json.loads((CONTENT / "word-practice/lessons.json").read_text())["lessons"]:
+        for passage in lesson["passages"]:
+            for paragraph in passage["paragraphs"]:
+                key = paragraph["audioId"]
+                audio = samples(AUDIO / voices[key]["file"])
+                first, last, _ = levels(audio)
+                assert first >= RATE * 0.12 and len(audio) - last >= RATE * 0.29, key
+                count = len(re.findall("[一-鿿]", paragraph["text"]))
+                assert count * RATE / (last - first) <= 3.5, key
+                if paragraph["text"] == "四是四，十是十。":
+                    assert (last - first) / RATE >= 2.5
