@@ -14,6 +14,7 @@ enum GameSmoke {
         let lesson = try text(rows(fixture["lessons"])[0]["id"])
         let folder = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
         let clock = ISO8601DateFormatter().date(from: "2026-11-06T15:59:57Z")!
+        try skyStart(content: content, url: folder.appendingPathComponent("start.sqlite"), clock: clock)
         try sky(content: content, url: folder.appendingPathComponent("sky.sqlite"), clock: clock)
         var samples: [Classroom.JSON] = []
         for definition in games {
@@ -134,6 +135,53 @@ enum GameSmoke {
         FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: samples))
     }
 
+    static func skyStart(content: Data, url: URL, clock: Date) throws {
+        var time = clock
+        var service = try Classroom(content: content, database: url, now: { time })
+        @discardableResult
+        func set(_ body: Classroom.JSON) throws -> Classroom.JSON {
+            try json(service.request(method: "PUT", path: "/household/sky-start", body: body))
+        }
+        func snapshot(_ response: Classroom.JSON) throws -> NSDictionary {
+            let data = Data(try text(response["save"]).utf8)
+            return try json(JSONSerialization.jsonObject(with: data)) as NSDictionary
+        }
+        let invalid: [Classroom.JSON] = [
+            ["revision": 0], ["level": 0], ["revision": false, "level": 1],
+            ["revision": 0.5, "level": 1], ["revision": 0, "level": 0, "save": "{}"],
+            ["revision": 0, "level": 0, "medals": [3]],
+        ]
+        for body in invalid {
+            try expect("SKY_SAVE_INVALID") { try set(body) }
+        }
+        for level: Any in [-1, 42, 1.5, true, "1"] as [Any] {
+            try expect("SKY_SAVE_INVALID") { try set(["revision": 0, "level": level]) }
+        }
+        let first = try set(["revision": 0, "level": 41])
+        let initial: Classroom.JSON = ["version": 1, "medals": [], "history": Classroom.JSON(),
+                                       "flights": 0, "nextLevel": 41, "unlocked": 41]
+        try check(first["revision"] as? Int == 1 && snapshot(first).isEqual(to: initial), "choose final leg on empty profile")
+        try expect("REVISION_CONFLICT") { try set(["revision": 0, "level": 0]) }
+        time.addTimeInterval(10)
+        let budget = try json(json(service.request(method: "GET", path: "/games", body: [:]))["clock"])
+        for key in ["sessionSeconds", "dailySeconds", "leaseSeconds"] {
+            try check(budget[key] as? Double == 0, "choosing a leg neither grants nor uses time")
+        }
+        let save = #"{"version":1,"medals":[2],"history":{"ǚ":[false,true]},"flights":2,"active":{"index":3},"unlocked":9}"#
+        let body: Classroom.JSON = ["revision": 1, "save": save]
+        try expect("GAME_PAUSED") { _ = try service.request(method: "PUT", path: "/sky", body: body) }
+        _ = try service.request(method: "POST", path: "/games/heartbeat", body: [:])
+        _ = try service.request(method: "PUT", path: "/sky", body: body)
+        try service.pauseGameOnInterruption()
+        let changed = try set(["revision": 2, "level": 0])
+        var expected = try json(JSONSerialization.jsonObject(with: Data(save.utf8)))
+        expected["nextLevel"] = 0
+        try check(snapshot(changed).isEqual(to: expected), "rewind preserves unlocks, progress and history")
+        service = try Classroom(content: content, database: url, now: { time })
+        let reopened = try json(service.request(method: "GET", path: "/sky", body: [:]))
+        try check(reopened["revision"] as? Int == 3 && (reopened as NSDictionary).isEqual(to: changed), "persistent start")
+    }
+
     static func sky(content: Data, url: URL, clock: Date) throws {
         var time = clock
         var service = try Classroom(content: content, database: url, now: { time })
@@ -168,6 +216,7 @@ enum GameSmoke {
         try service.pauseGameOnInterruption()
         service = try Classroom(content: content, database: url, now: { time })
         try check(call("GET")["save"] as? String == full, "max-sized save survives interruption and reopen")
+        try expect("SKY_SAVE_INVALID") { try call("PUT", "/household/sky-start", ["revision": 2, "level": 1]) }
         try restore(legacy)
         try check(call("GET")["save"] as? String == full, "legacy backup preserves flights")
         try restore(backup)

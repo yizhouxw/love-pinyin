@@ -1,5 +1,6 @@
 import { Group, Vector3 } from 'three';
 import { expect, it } from 'vitest';
+import { SkyWorld } from '../../src/sky/world';
 import { Fleece } from '../../src/sky/fleece';
 import { cumulus } from '../../src/sky/atmosphere';
 
@@ -58,4 +59,32 @@ it('stores depth and self-shadowing in the same cloud volume and fades out at bo
   expect(lit).toBeGreaterThan(0);
   expect(shadow).toBeGreaterThan(0);
   bank.dispose();
+});
+
+it('keeps taps made between control mount and the first frame, and resets them on the next target', () => {
+  const scene = { view: 'glide', step: 4, ring: 0, tone: 0 };
+  // Exercise the real input/frame transition without constructing WebGL in Node.
+  const world = Object.assign(Object.create(SkyWorld.prototype), {
+    state: () => scene,
+    lastView: 'hunt',
+    lastStep: 4,
+    lastRing: -1,
+  });
+  world.fly();
+  world.syncNavigation(scene);
+  expect(world.goal).toBe(1);
+  scene.step++;
+  world.syncNavigation(scene);
+  expect(world.goal).toBe(0);
+  scene.view = 'rings';
+  world.guide();
+  world.syncNavigation(scene);
+  expect(world.following).toBe(true);
+  scene.ring++;
+  world.syncNavigation(scene);
+  expect(world.following).toBe(false);
+  scene.ring++;
+  world.guide();
+  world.syncNavigation(scene);
+  expect(world.following).toBe(true);
 });

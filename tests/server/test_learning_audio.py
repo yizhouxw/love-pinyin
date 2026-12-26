@@ -18,6 +18,9 @@ def write_json(path, value):
 def private_audio(monkeypatch, tmp_path):
     narration_path = tmp_path / "narration.json"
     recordings_path = tmp_path / "recordings.json"
+    sky_path = tmp_path / "sky-words.json"
+    write_json(sky_path, {"words": {}})
+    monkeypatch.setattr(learning_audio, "SKY_PATH", sky_path)
     shop_path = tmp_path / "pinyin-shop.json"
     narration = {
         "version": 1,
@@ -71,6 +74,7 @@ def private_audio(monkeypatch, tmp_path):
 def test_actual_content_scripts_are_all_valid_chinese_and_ids_include_ui_error():
     scripts = learning_audio.narration_scripts()
     assert "ui-audio_error" in scripts
+    assert scripts["ui-sky-word-day-03-s3-i1"] == "爸爸"
     assert len(scripts) > 100
     assert set(learning_audio.expected_assets()) >= set(scripts)
 

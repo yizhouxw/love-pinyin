@@ -1,7 +1,8 @@
+import { Parents } from './parents';
 import { Chart } from './chart';
 import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
-import { isles, stages, lastLevel, toneIndex } from './course';
+import { isles, stages, lastLevel, toneIndex, type Task, currentLevel } from './course';
 import { Flight } from './flight';
 import { iosPort, Speaker } from './ports';
 import { SkyWorld, altitude } from './world';
@@ -90,95 +91,40 @@ function Stars({ count }: { count: number }) {
     </span>
   );
 }
-function Parents() {
-  const { clock, book, busy, message } = game.get();
-  const [session, setSession] = useState(String(clock?.sessionMinutes));
-  const [day, setDay] = useState(String(clock?.dailyMinutes));
-  const records = Object.entries(book.history);
-  const weak = records.filter(([, v]) => !v.streak);
+function PhraseTrack({ task, joy, complete }: { task: Task; joy: boolean; complete: boolean }) {
+  const { parts, index } = task;
+  const { mode } = task.phrase!;
+  const slots = parts.map((part, i) => {
+    if (i === index && !joy) return mode === 'letter' ? '＿' + part.slice(1) : '?';
+    return mode === 'chain' && i > index ? '·' : part;
+  });
+  // Size from visible letters only so a blank never hints at the answer length.
+  const units = slots.reduce((n, slot) => n + Math.max(2, slot.length * 0.77 + 0.65), 1);
   return (
-    <section className="parents">
-      <h2>家长设置</h2>
-      <p>
-        此设备已完成 {book.medals.length} / {lastLevel + 1} 段航程。示范和飞行操作不计入独立作答。
-      </p>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void game.parent({ session: Number(session), daily: Number(day) });
-        }}
-      >
-        <label>
-          每次{' '}
-          <input
-            type="number"
-            value={session}
-            min="1"
-            max="60"
-            required
-            onChange={(e) => setSession(e.target.value)}
-          />{' '}
-          分钟
-        </label>
-        <label>
-          每天{' '}
-          <input
-            type="number"
-            value={day}
-            min="1"
-            max="180"
-            required
-            onChange={(e) => setDay(e.target.value)}
-          />{' '}
-          分钟
-        </label>
-        <button disabled={busy}>保存时长</button>
-      </form>
-      <p>
-        今天还可连续飞行约 {Math.ceil((clock?.remainingSeconds ?? 0) / 60)}{' '}
-        分钟。单次用完后需休息十分钟。
-      </p>
-      <h3>再练一练</h3>
-      {weak.length ? (
-        <p>
-          {weak.map(([k, v]) => (
-            <span key={k} className="mistake">
-              {k.split('/')[1]} · {v.confusion === '提示' ? '使用提示' : '选了 ' + v.confusion}
-            </span>
-          ))}
-        </p>
-      ) : (
-        <p>暂无需要回访的拼音。</p>
-      )}
-      <details>
-        <summary>查看独立作答记录（{records.length} 项）</summary>
-        <p>独立完成次数 / 遇到次数。提示或改正不改写首答。</p>
-        {records.map(([k, v]) => {
-          const [mode, w, i] = k.split('/');
-          return (
-            <div key={k}>
-              {mode === 'join'
-                ? '拼读第 ' + (Number(i) + 1) + ' 个音'
-                : mode === 'tone'
-                  ? '声调'
-                  : mode === 'whole'
-                    ? '整读'
-                    : '听辨'}
-              {w} {v.solo} / {v.tries}
-            </div>
-          );
-        })}
-      </details>
-      <h3>本机备份</h3>
-      <p>覆盖安装会保留进度。恢复同版备份会替换本机档案，请先导出。</p>
-      <button disabled={busy} onClick={() => void game.parent('export')}>
-        导出备份
-      </button>
-      <button disabled={busy} onClick={() => void game.parent('restore')}>
-        恢复备份
-      </button>
-      <p role="status">{message}</p>
-    </section>
+    <div
+      className="phrase-track"
+      role="status"
+      aria-atomic="true"
+      style={{ fontSize: 'min(var(--slot-size), calc(var(--track-width) / ' + units + '))' }}
+    >
+      {slots.map((slot, i) => (
+        <span
+          key={i}
+          role="img"
+          aria-label={
+            '第 ' +
+            (i + 1) +
+            ' 音，' +
+            (slot === '?' ? '待补' : slot === '·' ? '未到达' : slot.replace('＿', '补首字母，'))
+          }
+          aria-current={i === index && !joy ? 'step' : undefined}
+          data-filled={complete || (mode === 'chain' && i < index) || (joy && i === index)}
+          className={i === index && joy ? 'cheer' : undefined}
+        >
+          {slot}
+        </span>
+      ))}
+    </div>
   );
 }
 
@@ -246,13 +192,16 @@ function Game() {
   };
   const { page, book, level, busy, joy } = s;
   const island = isles[Math.floor(level / 3)]!;
-  const home = () => game.menu('home', book.run?.level ?? Math.min(book.medals.length, lastLevel));
+  const home = () => game.menu('home', currentLevel(book));
   const task = game.task;
   const playing = game.active;
+  const phrase = page === 'hunt' ? task.phrase : undefined;
+  const showWord =
+    !!phrase && joy && (phrase.mode !== 'chain' || task.index === task.parts.length - 1);
   const ready = !busy && !s.audioError;
   const last = level === lastLevel;
   return (
-    <div className={'sky theme-' + island.theme} data-view={page}>
+    <div className={'sky theme-' + island.theme} data-view={page} data-phrase={!!phrase}>
       <canvas
         ref={canvas}
         aria-hidden="true"
@@ -300,12 +249,15 @@ function Game() {
             ) : (
               <>
                 <Stars count={book.medals[level] ?? 0} />
-                <h1>{last ? '星光满天' : '送到啦！'}</h1>
+                <h1>
+                  {book.medals.filter(Boolean).length === lastLevel + 1 ? '星光满天' : '送到啦！'}
+                </h1>
               </>
             )}
           </div>
           <div className="depart">
             <div className="destination">
+              {page === 'home' && '第 ' + (level + 1) + ' 关 · '}
               {island.name} · {island.title}
             </div>
             <Dart
@@ -314,7 +266,7 @@ function Game() {
                   ? last
                     ? '飞行地图'
                     : '下一段'
-                  : book.run || book.medals.length
+                  : book.run || book.medals.length || level > 0
                     ? '继续飞行'
                     : '开始飞行'
               }
@@ -350,11 +302,12 @@ function Game() {
             </div>
             <Orb name="speaker" label="再听一次" disabled={busy} click={() => void game.prompt()} />
           </header>
+          {phrase && <PhraseTrack task={task} joy={joy} complete={showWord} />}
           <div
             className={'caption' + (joy ? ' cheer' : '') + (s.audioError ? ' problem' : '')}
             role="status"
           >
-            {s.spoken}
+            {showWord && !s.audioError ? phrase?.hanzi : s.spoken}
           </div>
           {page === 'rings' ? (
             <button
@@ -427,7 +380,7 @@ function Game() {
             {page === 'map' ? (
               <Chart game={game} />
             ) : page === 'parent' ? (
-              <Parents />
+              <Parents game={game} />
             ) : page === 'gate' ? (
               <>
                 <h2>家长设置</h2>
@@ -438,7 +391,8 @@ function Game() {
               <>
                 <h2>歇一歇</h2>
                 <p>
-                  {island.name} · {stages[level % 3]}
+                  {island.name} · {level % 3 === 2 ? island.mission : stages[level % 3]} ·{' '}
+                  {island.focus}
                 </p>
                 <Dart label="继续飞行" disabled={busy} go={() => void game.start()} />
                 <button className="back" onClick={() => void game.load()}>

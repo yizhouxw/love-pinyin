@@ -1,0 +1,1175 @@
+{
+  "lessons": [
+    {
+      "focus": "单韵母四声",
+      "mission": "韵母风铃",
+      "tones": "ā á ǎ à",
+      "cargo": ["ō", "é", "ǒ", "è", "ē", "ó", "ě", "ò"],
+      "groups": [[], [], []]
+    },
+    {
+      "focus": "去点和两点",
+      "mission": "四声接力",
+      "tones": "ī í ǐ ì",
+      "cargo": ["ǖ", "ú", "ǚ", "ù", "ū", "ǘ", "ǔ", "ǜ"],
+      "groups": [[], [], []]
+    },
+    {
+      "focus": "双音节和轻声",
+      "mission": "双音投递",
+      "tones": "pā pí mǐ bù",
+      "cargo": ["mǐ m i", "bā b a", "fǔ f u", "pā p a"],
+      "groups": [
+        [["day-03-s3-i4", "day-03-s3-i5"]],
+        [["day-03-s3-i1", "day-03-s3-i2"]],
+        [
+          ["day-03-s3-i3", "day-03-s3-i7"],
+          ["day-03-s3-i6", "day-03-s3-i9"]
+        ]
+      ]
+    },
+    {
+      "focus": "分清声母和轻声",
+      "mission": "词语列车",
+      "tones": "dā ná tǔ lì",
+      "cargo": ["tǔ t u", "nǚ n ü", "lǐ l i"],
+      "groups": [
+        [
+          ["day-04-s4-i10", "day-04-s4-i2"],
+          ["day-04-s4-i15", "day-04-s4-i13"]
+        ],
+        [["day-04-s4-i3", "day-04-s4-i12"]],
+        [
+          ["day-04-s4-i5", "day-04-s4-i1"],
+          ["day-04-s4-i4", "day-04-s4-i6", "day-04-s4-i25"],
+          ["day-04-s4-i22", "day-04-s4-i16"]
+        ]
+      ]
+    },
+    {
+      "focus": "三拼和介音",
+      "mission": "花田组词",
+      "tones": "guā hé kǔ kè",
+      "cargo": ["guā g u a", "hé h e", "kē k e"],
+      "groups": [
+        [
+          ["day-05-s4-i8", "day-05-s4-i9"],
+          ["day-05-s4-i10", "day-05-s4-i7"]
+        ],
+        [["day-05-s4-i1"]],
+        [
+          ["day-05-s4-i3", "day-05-s4-i4"],
+          ["day-05-s4-i5", "day-05-s4-i6"],
+          ["day-05-s4-i11", "day-05-s4-i12"]
+        ]
+      ]
+    },
+    {
+      "focus": "两点藏起来",
+      "mission": "拼词寻宝",
+      "tones": "qī jú jǔ xì",
+      "cargo": ["qù q ü", "jǔ j ü", "xǔ x ü", "qī q i"],
+      "groups": [
+        [
+          ["day-06-s5-i12", "day-06-s5-i10"],
+          ["day-06-s5-i7", "day-06-s5-i9"]
+        ],
+        [["day-06-s5-i1", "day-06-s5-i4"]],
+        [
+          ["day-06-s5-i8", "day-06-s5-i2"],
+          ["day-06-s5-i11", "day-06-s5-i14"],
+          ["day-06-s5-i13", "day-06-s5-i17"],
+          ["day-06-s5-i16"]
+        ]
+      ]
+    },
+    {
+      "focus": "平舌整体认读",
+      "mission": "拼词接力",
+      "tones": "sī cí zǐ sì",
+      "cargo": ["zì", "cì", "sì", "zū z u", "cū c u"],
+      "groups": [
+        [["day-07-s5-i1", "day-07-s5-i2"], ["day-07-s5-i4"], ["day-07-s5-i3"]],
+        [["day-07-s5-i17", "day-07-s5-i6"]],
+        [
+          ["day-07-s5-i5", "day-07-s5-i9"],
+          ["day-07-s5-i13", "day-07-s5-i18"],
+          ["day-07-s5-i15", "day-07-s5-i14"]
+        ]
+      ]
+    },
+    {
+      "focus": "平翘舌和轻声",
+      "mission": "狮子邮差",
+      "tones": "chī chí zhǐ rì",
+      "cargo": ["zhī", "chī", "shì", "rì", "shū sh u"],
+      "groups": [
+        [["day-08-s5-i4", "day-08-s5-i20"], ["day-08-s5-i7"], ["day-08-s5-i8"]],
+        [["day-08-s5-i10"], ["day-08-s5-i19", "day-08-s5-i6"]],
+        [
+          ["day-08-s5-i5", "day-08-s5-i1"],
+          ["day-08-s5-i15", "day-08-s5-i16"],
+          ["day-08-s5-i14", "day-08-s5-i2"],
+          ["plus-8-70"]
+        ]
+      ]
+    },
+    {
+      "focus": "拼写字母与整读",
+      "mission": "雨衣快递",
+      "tones": "yī yú wǔ yì",
+      "cargo": ["yí", "wú", "yǔ", "yǐ"],
+      "groups": [
+        [["day-09-s3-i1"], ["day-09-s3-i4"], ["plus-9-73"]],
+        [["day-09-s3-i2"], ["day-09-s3-i3"], ["plus-9-76"]],
+        [["plus-9-77"], ["plus-9-78"], ["plus-9-79"], ["plus-9-80"]]
+      ]
+    },
+    {
+      "focus": "复韵母和变调",
+      "mission": "三音接力",
+      "tones": "fēi bái shuǐ bèi",
+      "cargo": ["bái b ai", "shuǐ sh ui", "duì d ui"],
+      "groups": [
+        [
+          ["day-10-s5-i5", "day-10-s5-i8"],
+          ["day-10-s5-i10", "day-10-s5-i4"]
+        ],
+        [["day-10-s5-i6", "day-10-s5-i9"], ["day-10-s5-i18", "day-10-s5-i17"], ["day-04-s4-i19"]],
+        [
+          ["day-10-s5-i7", "day-10-s5-i2"],
+          ["day-10-s5-i3", "day-10-s5-i13"],
+          ["day-10-s5-i20"],
+          ["plus-10-95"]
+        ]
+      ]
+    },
+    {
+      "focus": "分清音节和标调",
+      "mission": "短句飞行",
+      "tones": "māo niú kǒu bào",
+      "cargo": ["māo m ao", "niú n iu", "kǒu k ou", "liú l iu"],
+      "groups": [
+        [
+          ["day-11-s5-i4", "day-11-s6-i2"],
+          ["day-11-s5-i7", "day-11-s5-i1"],
+          ["day-11-s5-i19", "day-11-s5-i20"]
+        ],
+        [["day-11-s5-i13"], ["day-11-s5-i5", "day-11-s5-i3"], ["day-11-s5-i15", "day-11-s5-i18"]],
+        [
+          ["day-11-s5-i17", "day-11-s5-i9"],
+          ["day-11-s6-i7", "day-11-s5-i6"],
+          ["plus-11-111"],
+          ["plus-11-112", "plus-11-113"]
+        ]
+      ]
+    },
+    {
+      "focus": "独立音节和儿化",
+      "mission": "儿化花园",
+      "tones": "yuē ér xuě yuè",
+      "cargo": ["xuě x üe", "xiě x ie", "yuè", "yè", "ér"],
+      "groups": [
+        [["day-12-s6-i6", "day-12-s6-i9"], ["day-12-s6-i5"], ["day-12-s6-i14", "day-12-s6-i2"]],
+        [["day-12-s6-i11"], ["plus-12-120"], ["day-12-s6-i8"], ["plus-12-122"]],
+        [
+          ["day-12-s6-i1", "day-12-s6-i16"],
+          ["day-12-s6-i17", "day-12-s6-i3"],
+          ["plus-12-127"],
+          ["plus-12-128"]
+        ]
+      ]
+    },
+    {
+      "focus": "前鼻音和整体认读",
+      "mission": "云海寻词",
+      "tones": "shān yún yǐn yìn",
+      "cargo": ["shān sh an", "mén m en", "lín l in", "dūn d un", "jūn j ün", "yuán", "yín", "yún"],
+      "groups": [
+        [["day-13-s6-i12", "day-13-s7-i4"], ["day-13-s6-i14"], ["day-13-s6-i10", "day-13-s7-i2"]],
+        [["day-13-s6-i9"], ["day-13-s6-i3", "day-13-s6-i6"], ["plus-13-137"], ["plus-13-138"]],
+        [
+          ["day-13-s7-i1", "day-13-s6-i4"],
+          ["day-13-s6-i2", "day-13-s6-i1"],
+          ["day-13-s6-i11"],
+          ["plus-13-144", "plus-13-145"]
+        ]
+      ]
+    },
+    {
+      "focus": "前后鼻音和短句",
+      "mission": "极光远航",
+      "tones": "fēng yíng yǐng yìng",
+      "cargo": ["gāng g ang", "fēng f eng", "xīng x ing", "gōng g ong", "yíng", "jīn j in"],
+      "groups": [
+        [
+          ["day-14-s6-i1"],
+          ["day-14-s6-i2", "day-14-s6-i7"],
+          ["day-14-s6-i6", "day-14-s6-i9"],
+          ["plus-14-151"]
+        ],
+        [
+          ["plus-14-152"],
+          ["day-14-s6-i4", "day-14-s6-i10"],
+          ["day-14-s7-i4", "day-14-s7-i5"],
+          ["plus-14-157"]
+        ],
+        [
+          ["day-14-s6-i5", "day-14-s6-i14"],
+          ["day-14-s7-i6", "day-14-s6-i13"],
+          ["plus-14-162", "plus-14-163"],
+          ["day-14-s7-i7"]
+        ]
+      ]
+    }
+  ],
+  "words": {
+    "day-03-s3-i4": {
+      "hanzi": "木马",
+      "pinyin": "mù mǎ",
+      "index": 0,
+      "alternatives": ["mǐ", "mǎ"]
+    },
+    "day-03-s3-i5": {
+      "hanzi": "瀑布",
+      "pinyin": "pù bù",
+      "index": 0,
+      "alternatives": ["bù", "pí"]
+    },
+    "day-03-s3-i1": {
+      "hanzi": "爸爸",
+      "pinyin": "bà ba",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["bà", "bā"]
+    },
+    "day-03-s3-i2": {
+      "hanzi": "婆婆",
+      "pinyin": "pó po",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["pō", "pó"]
+    },
+    "day-03-s3-i3": {
+      "hanzi": "妈妈",
+      "pinyin": "mā ma"
+    },
+    "day-03-s3-i7": {
+      "hanzi": "秘密",
+      "pinyin": "mì mi"
+    },
+    "day-03-s3-i6": {
+      "hanzi": "皮肤",
+      "pinyin": "pí fū"
+    },
+    "day-03-s3-i9": {
+      "hanzi": "琵琶",
+      "pinyin": "pí pa"
+    },
+    "day-04-s4-i10": {
+      "hanzi": "大米",
+      "pinyin": "dà mǐ",
+      "index": 0,
+      "alternatives": ["tà", "dá"]
+    },
+    "day-04-s4-i2": {
+      "hanzi": "地图",
+      "pinyin": "dì tú",
+      "index": 1,
+      "alternatives": ["dú", "tǔ"]
+    },
+    "day-04-s4-i15": {
+      "hanzi": "马路",
+      "pinyin": "mǎ lù",
+      "index": 1,
+      "alternatives": ["nù", "lǐ"]
+    },
+    "day-04-s4-i13": {
+      "hanzi": "蜡笔",
+      "pinyin": "là bǐ",
+      "index": 0,
+      "alternatives": ["nà", "lā"]
+    },
+    "day-04-s4-i3": {
+      "hanzi": "弟弟",
+      "pinyin": "dì di",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["dì", "dī"]
+    },
+    "day-04-s4-i12": {
+      "hanzi": "喇叭",
+      "pinyin": "lǎ ba",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["bā", "bà"]
+    },
+    "day-04-s4-i5": {
+      "hanzi": "土地",
+      "pinyin": "tǔ dì"
+    },
+    "day-04-s4-i1": {
+      "hanzi": "大地",
+      "pinyin": "dà dì"
+    },
+    "day-04-s4-i4": {
+      "hanzi": "题目",
+      "pinyin": "tí mù"
+    },
+    "day-04-s4-i6": {
+      "hanzi": "木梯",
+      "pinyin": "mù tī"
+    },
+    "day-04-s4-i25": {
+      "hanzi": "你我他",
+      "pinyin": "nǐ wǒ tā"
+    },
+    "day-04-s4-i22": {
+      "hanzi": "肚皮",
+      "pinyin": "dù pí"
+    },
+    "day-04-s4-i16": {
+      "hanzi": "理发",
+      "pinyin": "lǐ fà"
+    },
+    "day-05-s4-i8": {
+      "hanzi": "画画",
+      "pinyin": "huà huà",
+      "index": 0,
+      "rule": "三拼",
+      "alternatives": ["hà", "huā"]
+    },
+    "day-05-s4-i9": {
+      "hanzi": "花朵",
+      "pinyin": "huā duǒ",
+      "index": 0,
+      "rule": "三拼",
+      "alternatives": ["hā", "huà"]
+    },
+    "day-05-s4-i10": {
+      "hanzi": "瓜果",
+      "pinyin": "guā guǒ",
+      "index": 0,
+      "rule": "三拼",
+      "alternatives": ["gā", "guǒ"]
+    },
+    "day-05-s4-i7": {
+      "hanzi": "大火",
+      "pinyin": "dà huǒ",
+      "index": 1,
+      "rule": "三拼",
+      "alternatives": ["hǒu", "huā"]
+    },
+    "day-05-s4-i1": {
+      "hanzi": "哥哥",
+      "pinyin": "gē ge",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["gē", "gé"]
+    },
+    "day-05-s4-i3": {
+      "hanzi": "荷花",
+      "pinyin": "hé huā"
+    },
+    "day-05-s4-i4": {
+      "hanzi": "颗粒",
+      "pinyin": "kē lì"
+    },
+    "day-05-s4-i5": {
+      "hanzi": "刻苦",
+      "pinyin": "kè kǔ"
+    },
+    "day-05-s4-i6": {
+      "hanzi": "躲避",
+      "pinyin": "duǒ bì"
+    },
+    "day-05-s4-i11": {
+      "hanzi": "可以",
+      "pinyin": "kě yǐ"
+    },
+    "day-05-s4-i12": {
+      "hanzi": "不打人",
+      "pinyin": "bù dǎ rén"
+    },
+    "day-06-s5-i12": {
+      "hanzi": "菊花",
+      "pinyin": "jú huā",
+      "index": 0,
+      "rule": "省点",
+      "alternatives": ["jí", "jù"]
+    },
+    "day-06-s5-i10": {
+      "hanzi": "歌曲",
+      "pinyin": "gē qǔ",
+      "index": 1,
+      "rule": "省点",
+      "alternatives": ["qǐ", "qù"]
+    },
+    "day-06-s5-i7": {
+      "hanzi": "胡须",
+      "pinyin": "hú xū",
+      "index": 1,
+      "rule": "省点",
+      "alternatives": ["xī", "xù"]
+    },
+    "day-06-s5-i9": {
+      "hanzi": "下去",
+      "pinyin": "xià qù",
+      "index": 1,
+      "rule": "省点",
+      "alternatives": ["qì", "qǔ"]
+    },
+    "day-06-s5-i1": {
+      "hanzi": "机器",
+      "pinyin": "jī qì",
+      "index": 1,
+      "alternatives": ["qī", "qí"]
+    },
+    "day-06-s5-i4": {
+      "hanzi": "起立",
+      "pinyin": "qǐ lì",
+      "index": 0,
+      "alternatives": ["qī", "qì"]
+    },
+    "day-06-s5-i8": {
+      "hanzi": "骑马",
+      "pinyin": "qí mǎ"
+    },
+    "day-06-s5-i2": {
+      "hanzi": "马戏",
+      "pinyin": "mǎ xì"
+    },
+    "day-06-s5-i11": {
+      "hanzi": "国旗",
+      "pinyin": "guó qí"
+    },
+    "day-06-s5-i14": {
+      "hanzi": "母鸡",
+      "pinyin": "mǔ jī"
+    },
+    "day-06-s5-i13": {
+      "hanzi": "西瓜",
+      "pinyin": "xī guā"
+    },
+    "day-06-s5-i17": {
+      "hanzi": "大家",
+      "pinyin": "dà jiā"
+    },
+    "day-06-s5-i16": {
+      "hanzi": "洗衣服",
+      "pinyin": "xǐ yī fu"
+    },
+    "day-07-s5-i1": {
+      "hanzi": "紫色",
+      "pinyin": "zǐ sè",
+      "index": 0,
+      "rule": "整读",
+      "alternatives": ["zǔ", "zì"]
+    },
+    "day-07-s5-i2": {
+      "hanzi": "自己",
+      "pinyin": "zì jǐ",
+      "index": 0,
+      "rule": "整读",
+      "alternatives": ["zǐ", "jì"]
+    },
+    "day-07-s5-i4": {
+      "hanzi": "词语",
+      "pinyin": "cí yǔ",
+      "index": 0,
+      "rule": "整读",
+      "alternatives": ["qí", "cì"]
+    },
+    "day-07-s5-i3": {
+      "hanzi": "吐丝",
+      "pinyin": "tǔ sī",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["sù", "sǐ"]
+    },
+    "day-07-s5-i17": {
+      "hanzi": "句子",
+      "pinyin": "jù zi",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["zǐ", "zì"]
+    },
+    "day-07-s5-i6": {
+      "hanzi": "架子",
+      "pinyin": "jià zi",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["zǐ", "zì"]
+    },
+    "day-07-s5-i5": {
+      "hanzi": "速度",
+      "pinyin": "sù dù"
+    },
+    "day-07-s5-i9": {
+      "hanzi": "粗细",
+      "pinyin": "cū xì"
+    },
+    "day-07-s5-i13": {
+      "hanzi": "祖国",
+      "pinyin": "zǔ guó"
+    },
+    "day-07-s5-i18": {
+      "hanzi": "打字",
+      "pinyin": "dǎ zì"
+    },
+    "day-07-s5-i15": {
+      "hanzi": "做贺卡",
+      "pinyin": "zuò hè kǎ"
+    },
+    "day-07-s5-i14": {
+      "hanzi": "擦玻璃",
+      "pinyin": "cā bō li"
+    },
+    "day-08-s5-i4": {
+      "hanzi": "织布",
+      "pinyin": "zhī bù",
+      "index": 0,
+      "rule": "平翘舌",
+      "alternatives": ["zī", "zhǐ"]
+    },
+    "day-08-s5-i20": {
+      "hanzi": "折纸",
+      "pinyin": "zhé zhǐ",
+      "index": 1,
+      "rule": "平翘舌",
+      "alternatives": ["zǐ", "zhī"]
+    },
+    "day-08-s5-i7": {
+      "hanzi": "尺子",
+      "pinyin": "chǐ zi",
+      "index": 0,
+      "rule": "平翘舌",
+      "alternatives": ["cǐ", "chī"]
+    },
+    "day-08-s5-i8": {
+      "hanzi": "狮子",
+      "pinyin": "shī zi",
+      "index": 0,
+      "rule": "平翘舌",
+      "alternatives": ["sī", "shí"]
+    },
+    "day-08-s5-i10": {
+      "hanzi": "日子",
+      "pinyin": "rì zi",
+      "index": 0,
+      "rule": "整读",
+      "alternatives": ["sì", "shì"]
+    },
+    "day-08-s5-i19": {
+      "hanzi": "桌子",
+      "pinyin": "zhuō zi",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["zǐ", "zì"]
+    },
+    "day-08-s5-i6": {
+      "hanzi": "爪子",
+      "pinyin": "zhuǎ zi",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["zǐ", "zì"]
+    },
+    "day-08-s5-i5": {
+      "hanzi": "日出",
+      "pinyin": "rì chū"
+    },
+    "day-08-s5-i1": {
+      "hanzi": "喝茶",
+      "pinyin": "hē chá"
+    },
+    "day-08-s5-i15": {
+      "hanzi": "火车",
+      "pinyin": "huǒ chē"
+    },
+    "day-08-s5-i16": {
+      "hanzi": "蜘蛛",
+      "pinyin": "zhī zhū"
+    },
+    "day-08-s5-i14": {
+      "hanzi": "说话",
+      "pinyin": "shuō huà"
+    },
+    "day-08-s5-i2": {
+      "hanzi": "蜡烛",
+      "pinyin": "là zhú"
+    },
+    "plus-8-70": {
+      "hanzi": "小狮子",
+      "pinyin": "xiǎo shī zi"
+    },
+    "day-09-s3-i1": {
+      "hanzi": "雨衣",
+      "pinyin": "yǔ yī",
+      "index": 0,
+      "rule": "字母",
+      "alternatives": ["w"]
+    },
+    "day-09-s3-i4": {
+      "hanzi": "乌鸦",
+      "pinyin": "wū yā",
+      "index": 0,
+      "rule": "字母",
+      "alternatives": ["y"]
+    },
+    "plus-9-73": {
+      "hanzi": "玉兔",
+      "pinyin": "yù tù",
+      "index": 0,
+      "rule": "整读",
+      "alternatives": ["wù", "yì"]
+    },
+    "day-09-s3-i2": {
+      "hanzi": "阿姨",
+      "pinyin": "ā yí",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yǐ", "yì"]
+    },
+    "day-09-s3-i3": {
+      "hanzi": "五一",
+      "pinyin": "wǔ yī",
+      "index": 0,
+      "rule": "整读",
+      "alternatives": ["yǔ", "wū"]
+    },
+    "plus-9-76": {
+      "hanzi": "一个",
+      "pinyin": "yí gè",
+      "index": 0,
+      "rule": "变调",
+      "alternatives": ["yī", "yì"]
+    },
+    "plus-9-77": {
+      "hanzi": "大雨",
+      "pinyin": "dà yǔ"
+    },
+    "plus-9-78": {
+      "hanzi": "五只鸭",
+      "pinyin": "wǔ zhī yā"
+    },
+    "plus-9-79": {
+      "hanzi": "一只鸭",
+      "pinyin": "yì zhī yā"
+    },
+    "plus-9-80": {
+      "hanzi": "小雨衣",
+      "pinyin": "xiǎo yǔ yī"
+    },
+    "day-10-s5-i5": {
+      "hanzi": "飞机",
+      "pinyin": "fēi jī",
+      "index": 0,
+      "rule": "标调",
+      "alternatives": ["fēng", "fěi"]
+    },
+    "day-10-s5-i8": {
+      "hanzi": "梅花",
+      "pinyin": "méi huā",
+      "index": 0,
+      "rule": "标调",
+      "alternatives": ["mái", "mèi"]
+    },
+    "day-10-s5-i10": {
+      "hanzi": "开水",
+      "pinyin": "kāi shuǐ",
+      "index": 1,
+      "rule": "标调",
+      "alternatives": ["shuì", "suí"]
+    },
+    "day-10-s5-i4": {
+      "hanzi": "乌龟",
+      "pinyin": "wū guī",
+      "index": 1,
+      "rule": "标调",
+      "alternatives": ["guǐ", "guì"]
+    },
+    "day-10-s5-i6": {
+      "hanzi": "妹妹",
+      "pinyin": "mèi mei",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["mèi", "méi"]
+    },
+    "day-10-s5-i9": {
+      "hanzi": "奶奶",
+      "pinyin": "nǎi nai",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["nǎi", "nài"]
+    },
+    "day-10-s5-i18": {
+      "hanzi": "杯子",
+      "pinyin": "bēi zi",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["zǐ", "zì"]
+    },
+    "day-10-s5-i17": {
+      "hanzi": "尾巴",
+      "pinyin": "wěi ba",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["bà", "bā"]
+    },
+    "day-04-s4-i19": {
+      "hanzi": "不对",
+      "pinyin": "bú duì",
+      "index": 0,
+      "rule": "变调",
+      "alternatives": ["bù", "bǔ"]
+    },
+    "day-10-s5-i7": {
+      "hanzi": "白菜",
+      "pinyin": "bái cài"
+    },
+    "day-10-s5-i2": {
+      "hanzi": "开车",
+      "pinyin": "kāi chē"
+    },
+    "day-10-s5-i3": {
+      "hanzi": "排队",
+      "pinyin": "pái duì"
+    },
+    "day-10-s5-i13": {
+      "hanzi": "袋鼠",
+      "pinyin": "dài shǔ"
+    },
+    "day-10-s5-i20": {
+      "hanzi": "自来水",
+      "pinyin": "zì lái shuǐ"
+    },
+    "plus-10-95": {
+      "hanzi": "小乌龟",
+      "pinyin": "xiǎo wū guī"
+    },
+    "day-11-s5-i4": {
+      "hanzi": "水牛",
+      "pinyin": "shuǐ niú",
+      "index": 1,
+      "rule": "标调",
+      "alternatives": ["liú", "niǔ"]
+    },
+    "day-11-s6-i2": {
+      "hanzi": "流水",
+      "pinyin": "liú shuǐ",
+      "index": 0,
+      "rule": "标调",
+      "alternatives": ["lóu", "liù"]
+    },
+    "day-11-s5-i7": {
+      "hanzi": "口哨",
+      "pinyin": "kǒu shào",
+      "index": 0,
+      "alternatives": ["kǎo", "kòu"]
+    },
+    "day-11-s5-i1": {
+      "hanzi": "小猫",
+      "pinyin": "xiǎo māo",
+      "index": 1,
+      "alternatives": ["mō", "máo"]
+    },
+    "day-11-s5-i19": {
+      "hanzi": "小桥",
+      "pinyin": "xiǎo qiáo",
+      "index": 1,
+      "alternatives": ["qiú", "qiǎo"]
+    },
+    "day-11-s5-i20": {
+      "hanzi": "漂流",
+      "pinyin": "piāo liú",
+      "index": 1,
+      "alternatives": ["lóu", "niú"]
+    },
+    "day-11-s5-i13": {
+      "hanzi": "扣子",
+      "pinyin": "kòu zi",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["zǐ", "zì"]
+    },
+    "day-11-s5-i5": {
+      "hanzi": "邮票",
+      "pinyin": "yóu piào",
+      "index": 0,
+      "alternatives": ["yǒu", "yòu"]
+    },
+    "day-11-s5-i3": {
+      "hanzi": "礼貌",
+      "pinyin": "lǐ mào",
+      "index": 1,
+      "alternatives": ["mǎo", "māo"]
+    },
+    "day-11-s5-i15": {
+      "hanzi": "招手",
+      "pinyin": "zhāo shǒu",
+      "index": 1,
+      "rule": "平翘舌",
+      "alternatives": ["sǒu", "shōu"]
+    },
+    "day-11-s5-i18": {
+      "hanzi": "候鸟",
+      "pinyin": "hòu niǎo",
+      "index": 0,
+      "alternatives": ["hǒu", "hào"]
+    },
+    "day-11-s5-i17": {
+      "hanzi": "游戏",
+      "pinyin": "yóu xì"
+    },
+    "day-11-s5-i9": {
+      "hanzi": "楼梯",
+      "pinyin": "lóu tī"
+    },
+    "day-11-s6-i7": {
+      "hanzi": "柳条",
+      "pinyin": "liǔ tiáo"
+    },
+    "day-11-s5-i6": {
+      "hanzi": "报纸",
+      "pinyin": "bào zhǐ"
+    },
+    "plus-11-111": {
+      "hanzi": "小鱼游",
+      "pinyin": "xiǎo yú yóu"
+    },
+    "plus-11-112": {
+      "hanzi": "小猫钓鱼",
+      "pinyin": "xiǎo māo diào yú"
+    },
+    "plus-11-113": {
+      "hanzi": "小牛吃草",
+      "pinyin": "xiǎo niú chī cǎo"
+    },
+    "day-12-s6-i6": {
+      "hanzi": "树叶",
+      "pinyin": "shù yè",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yuè", "yě"]
+    },
+    "day-12-s6-i9": {
+      "hanzi": "黑夜",
+      "pinyin": "hēi yè",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yuè", "yě"]
+    },
+    "day-12-s6-i5": {
+      "hanzi": "节约",
+      "pinyin": "jié yuē",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yē", "yuè"]
+    },
+    "day-12-s6-i14": {
+      "hanzi": "学习",
+      "pinyin": "xué xí",
+      "index": 0,
+      "rule": "省点",
+      "alternatives": ["xié", "xuě"]
+    },
+    "day-12-s6-i2": {
+      "hanzi": "喜鹊",
+      "pinyin": "xǐ què",
+      "index": 1,
+      "rule": "省点",
+      "alternatives": ["qiè", "quē"]
+    },
+    "day-12-s6-i11": {
+      "hanzi": "儿子",
+      "pinyin": "ér zi",
+      "index": 0,
+      "rule": "独立音节",
+      "alternatives": ["ěr", "èr"]
+    },
+    "plus-12-120": {
+      "hanzi": "花儿",
+      "pinyin": "huār",
+      "index": 0,
+      "rule": "儿化",
+      "alternatives": ["huā", "ér"]
+    },
+    "day-12-s6-i8": {
+      "hanzi": "耳朵",
+      "pinyin": "ěr duo",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["duǒ", "duō"]
+    },
+    "plus-12-122": {
+      "hanzi": "小鸟儿",
+      "pinyin": "xiǎo niǎor",
+      "index": 1,
+      "rule": "儿化",
+      "alternatives": ["niǎo", "ér"]
+    },
+    "day-12-s6-i1": {
+      "hanzi": "蝴蝶",
+      "pinyin": "hú dié"
+    },
+    "day-12-s6-i16": {
+      "hanzi": "下雪",
+      "pinyin": "xià xuě"
+    },
+    "day-12-s6-i17": {
+      "hanzi": "耳机",
+      "pinyin": "ěr jī"
+    },
+    "day-12-s6-i3": {
+      "hanzi": "而且",
+      "pinyin": "ér qiě"
+    },
+    "plus-12-127": {
+      "hanzi": "小花儿",
+      "pinyin": "xiǎo huār"
+    },
+    "plus-12-128": {
+      "hanzi": "大雪花",
+      "pinyin": "dà xuě huā"
+    },
+    "day-13-s6-i12": {
+      "hanzi": "圆圈",
+      "pinyin": "yuán quān",
+      "index": 0,
+      "rule": "整读",
+      "alternatives": ["yún", "yuǎn"]
+    },
+    "day-13-s7-i4": {
+      "hanzi": "草原",
+      "pinyin": "cǎo yuán",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yún", "yuǎn"]
+    },
+    "day-13-s6-i14": {
+      "hanzi": "脚印",
+      "pinyin": "jiǎo yìn",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yǐn", "yùn"]
+    },
+    "day-13-s6-i10": {
+      "hanzi": "白云",
+      "pinyin": "bái yún",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yín", "yuán"]
+    },
+    "day-13-s7-i2": {
+      "hanzi": "乌云",
+      "pinyin": "wū yún",
+      "index": 1,
+      "rule": "整读",
+      "alternatives": ["yín", "yuán"]
+    },
+    "day-13-s6-i9": {
+      "hanzi": "裙子",
+      "pinyin": "qún zi",
+      "index": 0,
+      "rule": "省点",
+      "alternatives": ["qín", "qǔn"]
+    },
+    "day-13-s6-i3": {
+      "hanzi": "今天",
+      "pinyin": "jīn tiān",
+      "index": 0,
+      "rule": "鼻音",
+      "alternatives": ["jī", "jǐn"]
+    },
+    "day-13-s6-i6": {
+      "hanzi": "树林",
+      "pinyin": "shù lín",
+      "index": 1,
+      "rule": "鼻音",
+      "alternatives": ["lí", "lǐn"]
+    },
+    "plus-13-137": {
+      "hanzi": "一把伞",
+      "pinyin": "yì bǎ sǎn",
+      "index": 0,
+      "rule": "变调",
+      "alternatives": ["yī", "yí"]
+    },
+    "plus-13-138": {
+      "hanzi": "一会儿",
+      "pinyin": "yí huìr",
+      "index": 1,
+      "rule": "儿化",
+      "alternatives": ["huì", "ér"]
+    },
+    "day-13-s7-i1": {
+      "hanzi": "蓝天",
+      "pinyin": "lán tiān"
+    },
+    "day-13-s6-i4": {
+      "hanzi": "黑板",
+      "pinyin": "hēi bǎn"
+    },
+    "day-13-s6-i2": {
+      "hanzi": "课本",
+      "pinyin": "kè běn"
+    },
+    "day-13-s6-i1": {
+      "hanzi": "高山",
+      "pinyin": "gāo shān"
+    },
+    "day-13-s6-i11": {
+      "hanzi": "天安门",
+      "pinyin": "tiān ān mén"
+    },
+    "plus-13-144": {
+      "hanzi": "蓝天白云",
+      "pinyin": "lán tiān bái yún"
+    },
+    "plus-13-145": {
+      "hanzi": "春天来了",
+      "pinyin": "chūn tiān lái le"
+    },
+    "day-14-s6-i1": {
+      "hanzi": "老鹰",
+      "pinyin": "lǎo yīng",
+      "index": 1,
+      "rule": "鼻音",
+      "alternatives": ["yīn", "yíng"]
+    },
+    "day-14-s6-i2": {
+      "hanzi": "蜜蜂",
+      "pinyin": "mì fēng",
+      "index": 1,
+      "rule": "鼻音",
+      "alternatives": ["fēn", "fěng"]
+    },
+    "day-14-s6-i7": {
+      "hanzi": "台灯",
+      "pinyin": "tái dēng",
+      "index": 1,
+      "rule": "鼻音",
+      "alternatives": ["dāng", "děng"]
+    },
+    "day-14-s6-i6": {
+      "hanzi": "山羊",
+      "pinyin": "shān yáng",
+      "index": 0,
+      "rule": "鼻音",
+      "alternatives": ["shāng", "sān"]
+    },
+    "day-14-s6-i9": {
+      "hanzi": "工厂",
+      "pinyin": "gōng chǎng",
+      "index": 1,
+      "rule": "鼻音",
+      "alternatives": ["chǎn", "cháng"]
+    },
+    "plus-14-151": {
+      "hanzi": "金鱼",
+      "pinyin": "jīn yú",
+      "index": 0,
+      "rule": "鼻音",
+      "alternatives": ["jīng", "jǐn"]
+    },
+    "plus-14-152": {
+      "hanzi": "星星",
+      "pinyin": "xīng xing",
+      "index": 1,
+      "rule": "轻声",
+      "alternatives": ["xīng", "xíng"]
+    },
+    "day-14-s6-i4": {
+      "hanzi": "学生",
+      "pinyin": "xué shēng",
+      "index": 1,
+      "rule": "鼻音",
+      "alternatives": ["shēn", "sēng"]
+    },
+    "day-14-s6-i10": {
+      "hanzi": "溜冰",
+      "pinyin": "liū bīng",
+      "index": 1,
+      "rule": "鼻音",
+      "alternatives": ["bīn", "bǐng"]
+    },
+    "day-14-s7-i4": {
+      "hanzi": "冰雪",
+      "pinyin": "bīng xuě",
+      "index": 0,
+      "rule": "鼻音",
+      "alternatives": ["bīn", "bǐng"]
+    },
+    "day-14-s7-i5": {
+      "hanzi": "冰水",
+      "pinyin": "bīng shuǐ",
+      "index": 0,
+      "rule": "鼻音",
+      "alternatives": ["bīn", "bǐng"]
+    },
+    "plus-14-157": {
+      "hanzi": "玩儿",
+      "pinyin": "wánr",
+      "index": 0,
+      "rule": "儿化",
+      "alternatives": ["wán", "ér"]
+    },
+    "day-14-s6-i5": {
+      "hanzi": "闹钟",
+      "pinyin": "nào zhōng"
+    },
+    "day-14-s6-i14": {
+      "hanzi": "熊猫",
+      "pinyin": "xióng māo"
+    },
+    "day-14-s7-i6": {
+      "hanzi": "自行车",
+      "pinyin": "zì xíng chē"
+    },
+    "day-14-s6-i13": {
+      "hanzi": "解放军",
+      "pinyin": "jiě fàng jūn"
+    },
+    "plus-14-162": {
+      "hanzi": "大风车",
+      "pinyin": "dà fēng chē"
+    },
+    "plus-14-163": {
+      "hanzi": "冰淇淋",
+      "pinyin": "bīng qí lín"
+    },
+    "day-14-s7-i7": {
+      "hanzi": "我们上学去",
+      "pinyin": "wǒ men shàng xué qù"
+    }
+  },
+  "spelling": {
+    "ǐ": "final-i3",
+    "ǚ": "final-v3",
+    "ū": "final-u1",
+    "ǔ": "final-u3",
+    "pí": "pi2",
+    "bù": "bu4",
+    "lì": "li4",
+    "kè": "ke4",
+    "jú": "ju2",
+    "xì": "xi4",
+    "yì": "yi4",
+    "fēi": "fei1",
+    "bào": "bao4",
+    "yìn": "yin4",
+    "yìng": "ying4"
+  },
+  "tips": {
+    "轻声": "sky_neutral",
+    "儿化": "sky_erhua",
+    "独立音节": "sky_er",
+    "整读": "sky_wholes",
+    "平翘舌": "sky_retroflex",
+    "鼻音": "sky_nasal",
+    "变调": "sky_sandhi",
+    "标调": "sky_spelling",
+    "三拼": "sky_three",
+    "省点": "sky_jv"
+  }
+}

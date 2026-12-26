@@ -305,6 +305,8 @@ final class Classroom {
             return skySnapshot
         case ("PUT", "/sky"):
             return try saveSky(body)
+        case ("PUT", "/household/sky-start"):
+            return try setSkyStart(body)
         case ("GET", "/games"):
             return try gameOverview()
         case ("POST", "/games/heartbeat"):
@@ -473,12 +475,36 @@ final class Classroom {
         ["revision": state.sky?.revision ?? 0, "save": state.sky?.save ?? ""]
     }
 
+    private func skyInteger(_ value: Any?) -> Int? {
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        return number as? Int
+    }
+
+    private func setSkyStart(_ body: JSON) throws -> JSON {
+        guard body.count == 2, let revision = skyInteger(body["revision"]), revision >= 0,
+              let level = skyInteger(body["level"]), (0..<42).contains(level)
+        else { throw ClassroomError("SKY_SAVE_INVALID") }
+        guard revision == (state.sky?.revision ?? 0) else { throw ClassroomError("REVISION_CONFLICT") }
+        var snapshot: JSON = ["version": 1, "medals": [], "history": JSON(), "flights": 0]
+        if let sky = state.sky {
+            snapshot = try decode(Data(sky.save.utf8))
+        }
+        snapshot["nextLevel"] = level
+        snapshot["unlocked"] = max(skyInteger(snapshot["unlocked"]) ?? 0, level)
+        let data = try JSONSerialization.data(withJSONObject: snapshot, options: [.withoutEscapingSlashes])
+        guard data.count <= Self.skySaveLimit else { throw ClassroomError("SKY_SAVE_INVALID") }
+        return try commitSky(String(decoding: data, as: UTF8.self), revision: revision)
+    }
+
     private func saveSky(_ body: JSON) throws -> JSON {
-        guard body.count == 2, let number = body["revision"] as? NSNumber,
-              CFGetTypeID(number) != CFBooleanGetTypeID(), let revision = number as? Int, revision >= 0,
+        guard body.count == 2, let revision = skyInteger(body["revision"]), revision >= 0,
               let save = body["save"] as? String, SkySnapshot.accepts(save)
         else { throw ClassroomError("SKY_SAVE_INVALID") }
         try requireActiveLease(at: now())
+        return try commitSky(save, revision: revision)
+    }
+
+    private func commitSky(_ save: String, revision: Int) throws -> JSON {
         guard revision == (state.sky?.revision ?? 0) else { throw ClassroomError("REVISION_CONFLICT") }
         try update { $0.sky = SkySnapshot(revision: revision + 1, save: save) }
         return skySnapshot

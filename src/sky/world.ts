@@ -260,20 +260,41 @@ export class SkyWorld {
     o.position.set((x - 0.5) * p * this.w, (0.5 - y) * p * this.h, z);
     o.scale.setScalar(size * p);
   }
+  // React can expose a new control before the first WebGL frame for that step.
+  // Reset once at the transition, even when the first observer is a tap.
+  private syncNavigation(s: WorldState) {
+    if (this.lastView !== s.view || this.lastStep !== s.step) {
+      this.goal = 0;
+      this.u = 0;
+      this.release();
+      if (this.lastView === 'dock' && s.view === 'hunt') this.launch = 1;
+      this.lastView = s.view;
+      this.lastStep = s.step;
+    }
+    const ring = s.view === 'rings' ? s.ring : -1;
+    if (this.lastRing !== ring) {
+      this.gateAge = 0;
+      this.lastRing = ring;
+      this.following = false;
+    }
+  }
   guide() {
+    this.syncNavigation(this.state());
     this.following = true;
   }
   steer(x: number, y: number) {
-    if (this.state().view === 'glide') {
+    const s = this.state();
+    this.syncNavigation(s);
+    if (s.view === 'glide') {
       const u = clamp((x - 0.115) / 0.77);
-      if (Math.abs(y - altitude(this.state().tone, u)) < 0.18)
-        this.goal = max(this.goal, u > 0.94 ? 1 : u);
+      if (Math.abs(y - altitude(s.tone, u)) < 0.18) this.goal = max(this.goal, u > 0.94 ? 1 : u);
     } else this.direction = new T.Vector2(clamp(x), clamp(y));
   }
   release() {
     this.direction = null;
   }
   fly() {
+    this.syncNavigation(this.state());
     this.goal = 1;
   }
   pick(x: number, y: number) {
@@ -292,16 +313,7 @@ export class SkyWorld {
   // The ring approaches in depth and waits at a safe distance until the pilot lines up.
   private race(s: WorldState, dt: number, short: number, reduce: boolean) {
     this.gate.visible = s.view === 'rings';
-    if (!this.gate.visible) {
-      this.following = false;
-      this.lastRing = -1;
-      return;
-    }
-    if (this.lastRing !== s.ring) {
-      this.gateAge = 0;
-      this.lastRing = s.ring;
-      this.following = false;
-    }
+    if (!this.gate.visible) return;
     if (!s.frozen) this.gateAge += dt;
     const side = (s.ring + s.level) % 2 === 0 ? -1 : 1;
     this.ringX = 0.5 + side * (0.19 + 0.046 * sin(this.time * 1.45 + s.level));
@@ -438,14 +450,7 @@ export class SkyWorld {
     const smooth = reduce ? 1 : 1 - exp(-dt * 7);
     const wide = this.w > this.h;
     const short = min(this.w, this.h);
-    if (this.lastView !== s.view || this.lastStep !== s.step) {
-      this.goal = 0;
-      this.u = 0;
-      this.release();
-      if (this.lastView === 'dock' && s.view === 'hunt') this.launch = 1;
-      this.lastView = s.view;
-      this.lastStep = s.step;
-    }
+    this.syncNavigation(s);
     if (s.joy && !this.wasHappy) this.burst = 1;
     this.wasHappy = s.joy;
     if (!s.frozen) {

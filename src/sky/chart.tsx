@@ -1,134 +1,25 @@
-import { isles, stages } from './course';
+import { isles, stages, currentLevel, unlockedLevel, islandComplete } from './course';
 import type { Flight } from './flight';
+import { IslandStamp } from './stamps';
 import './chart.css';
 
 // The SVG route and HTML touch targets share this 400 × 380 coordinate space.
 const stops = [
-  [66, 59],
+  [66, 51],
   [186, 44],
-  [302, 61],
+  [302, 54],
   [350, 147],
   [245, 132],
   [146, 152],
-  [49, 135],
+  [49, 145],
   [52, 237],
-  [150, 246],
+  [150, 239],
   [253, 228],
   [350, 244],
   [305, 329],
-  [187, 318],
+  [187, 327],
   [68, 332],
 ] as const;
-const colors = [
-  ['#c8ef56', '#69ab23', '#299241', '#b3e136'],
-  ['#f8eba0', '#68bc79', '#e24872', '#ff9ca8'],
-  ['#ffd35a', '#ce7b23', '#df4826', '#ffa21f'],
-  ['#f7ffff', '#64cdc2', '#127f8c', '#b7ffea'],
-] as const;
-
-function IslandStamp({ theme, id }: { theme: number; id: number }) {
-  const [grass, edge, leaf, tip] = colors[theme]!;
-  const snowy = theme === 3;
-  const beacon = theme === 1 || snowy;
-  return (
-    <svg viewBox="0 0 100 92" className="atlas-stamp" aria-hidden="true">
-      <path fill="#76577a" d="M6 51Q10 69 28 74L39 87L53 91L65 81L70 75Q87 74 94 51Z" />
-      <path fill="#ab7781" d="M8 54L31 61L38 83L25 70L17 69Z" />
-      <path fill="#ceb293" d="M13 55L31 61L26 72L18 68Z" />
-      <path fill="#9c7788" d="M45 60L66 59L61 75L51 87Z" />
-      <path fill={edge} d="M5 49Q4 62 15 62Q20 70 30 65Q37 73 48 68Q67 75 72 64Q91 67 95 50Z" />
-      <ellipse cx="50" cy="49" rx="45" ry="15" fill={grass} />
-      <path fill="#51c7ef" d="M21 60Q35 57 37 47L50 48L34 63L31 78Q27 84 21 80Z" />
-      <path
-        fill="none"
-        stroke="#e6ffff"
-        strokeWidth="3"
-        strokeLinecap="round"
-        d="M25 75L26 63L36 58M33 65L31 71"
-      />
-      <ellipse cx="55" cy="48" rx="30" ry="6" fill="#385a65" opacity=".23" />
-      {[16, 30, 81].map((x, i) => (
-        <g
-          key={x}
-          transform={`translate(${x} ${44 + (i % 2) * 4}) scale(${0.8 + ((id + i) % 3) * 0.17})`}
-        >
-          <path d="M0 2V-12" stroke="#824025" strokeWidth="4" />
-          {snowy ? (
-            <>
-              <path fill={leaf} d="M0-35L-13-4H13Z" />
-              <path fill="white" d="M0-35L-10-12L0-15L10-12Z" />
-            </>
-          ) : (
-            <>
-              <circle cy="-13" r="12" fill={leaf} />
-              <circle cy="-18" cx="-2" r="10" fill={tip} />
-              <circle cy="-21" cx="-5" r="3" fill="#fff9b3" opacity=".8" />
-            </>
-          )}
-        </g>
-      ))}
-      {id % 3 === 1 ? (
-        <g transform="translate(50 0)">
-          <path d="M-16 49V29L0 13L16 29V49Z" fill="#fff0bc" stroke="#a75937" strokeWidth="2" />
-          <path d="M9 23V11H16V27" fill="#ac6141" />
-          <path
-            d="M-21 30L0 10L21 30"
-            fill="none"
-            stroke="#e74828"
-            strokeWidth="8"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M-21 26L0 6L21 26"
-            fill="none"
-            stroke={snowy ? 'white' : '#ffac49'}
-            strokeWidth="3"
-            strokeLinejoin="round"
-          />
-          <path fill="#844024" d="M-11 49V34H-2V49Z" />
-          <rect x="3" y="33" width="9" height="9" fill="#ffc335" stroke="#934625" strokeWidth="2" />
-        </g>
-      ) : (
-        <g transform={`translate(${id % 2 ? 49 : 57} 0)`}>
-          <path fill="#ffeec4" stroke="#ac5527" strokeWidth="1.7" d="M-14 48L-9 17H9L14 48Z" />
-          <path fill="#c78b61" d="M6 19L9 17L14 48H6Z" />
-          <path fill="#ff5139" d="M-16 19L-1 4Q12 8 16 19Z" />
-          <path fill="#763828" d="M-4 49V42A4 4 0 0 1 4 42V49Z" />
-          {beacon ? (
-            <>
-              <path fill="#eb4535" d="M-11 29H11L12 36H-12Z" />
-              <rect x="-11" y="16" width="22" height="11" rx="2" fill="#2f4c68" />
-              <rect x="-7" y="17" width="13" height="8" rx="1" fill="#ffda48" />
-              <path d="M0 17V26" stroke="#2f4c68" strokeWidth="2" />
-            </>
-          ) : (
-            <g transform={`translate(0 23) rotate(${34 + id * 7})`}>
-              {[0, 90, 180, 270].map((a) => (
-                <path
-                  key={a}
-                  transform={`rotate(${a})`}
-                  d="M0 0V6H4L5 23H-5L-4 6H0"
-                  fill="#fffcdf"
-                  stroke="#8c482b"
-                  strokeWidth="2"
-                  strokeLinejoin="round"
-                />
-              ))}
-              <circle r="4" fill="#ffb021" stroke="#8c482b" strokeWidth="2" />
-            </g>
-          )}
-        </g>
-      )}
-      <path fill="#39a858" d="M59 57Q60 45 71 49Q81 42 87 54Z" />
-      <path
-        stroke="#fff7b1"
-        strokeWidth="5"
-        strokeLinecap="round"
-        d="M65 52h.1M73 50h.1M80 51h.1"
-      />
-    </svg>
-  );
-}
 
 function Mark({ name }: { name: 'star' | 'lock' | 'play' }) {
   return (
@@ -154,7 +45,7 @@ function Mark({ name }: { name: 'star' | 'lock' | 'play' }) {
   );
 }
 
-function Route({ current }: { current: number }) {
+function Route({ fixed }: { fixed: boolean[] }) {
   return (
     <svg className="atlas-route" aria-hidden="true" viewBox="0 0 400 380">
       <defs>
@@ -186,9 +77,9 @@ function Route({ current }: { current: number }) {
             <path d={d} stroke="white" strokeWidth="8" opacity=".83" />
             <path
               d={d}
-              stroke={i < current ? '#f58824' : '#2589b5'}
+              stroke={fixed[i] ? '#f58824' : '#2589b5'}
               strokeWidth="4"
-              strokeDasharray={i < current ? undefined : '5 9'}
+              strokeDasharray={fixed[i] ? undefined : '5 9'}
             />
           </g>
         );
@@ -225,14 +116,24 @@ export function Chart({ game }: { game: Flight }) {
   const { level, book, busy } = game.get();
   const index = Math.floor(level / 3);
   const selected = isles[index]!;
-  const completed = book.medals.length;
-  const mission = book.run?.level ?? completed;
+  const labels = stages.map((label, i) => (i === 2 ? selected.mission : label));
+  const unlocked = unlockedLevel(book);
+  const mission = currentLevel(book);
   const planeAt = Math.min(isles.length - 1, Math.floor(mission / 3));
-  const repaired = Math.floor(completed / 3);
+  const fixed = isles.map((_, i) => islandComplete(book, i));
+  const repaired = fixed.filter(Boolean).length;
+  const runs = [book.run, ...(book.parked ?? [])];
   const route =
-    book.run && index === planeAt
-      ? book.run
-      : book.parked?.find((run) => Math.floor(run.level / 3) === index);
+    index === planeAt
+      ? runs.find((r) => r?.level === mission)
+      : runs.find((r) => r && Math.floor(r.level / 3) === index);
+  const next =
+    index === planeAt
+      ? mission % 3
+      : Math.max(
+          0,
+          stages.findIndex((_, i) => !book.medals[index * 3 + i]),
+        );
 
   return (
     <section className="atlas" aria-label="飞行地图">
@@ -250,10 +151,10 @@ export function Chart({ game }: { game: Flight }) {
       </header>
       <div className="atlas-sea">
         <div className="atlas-drawing">
-          <Route current={repaired} />
+          <Route fixed={fixed} />
           {isles.map((item, i) => {
             const [x, y] = stops[i]!;
-            const locked = i * 3 > completed;
+            const locked = i * 3 > unlocked;
             return (
               <button
                 key={item.name}
@@ -263,14 +164,14 @@ export function Chart({ game }: { game: Flight }) {
                 aria-label={'第 ' + (i + 1) + ' 岛 ' + item.name}
                 aria-pressed={index === i}
                 aria-current={i === planeAt ? 'step' : undefined}
-                data-status={locked ? 'locked' : i < repaired ? 'repaired' : 'open'}
+                data-status={locked ? 'locked' : fixed[i] ? 'repaired' : 'open'}
                 disabled={busy}
                 onClick={() => game.menu('map', i * 3)}
               >
                 <IslandStamp theme={item.theme} id={i} />
                 <span>
                   {i + 1}
-                  {locked ? <Mark name="lock" /> : i < repaired ? <Mark name="star" /> : null}
+                  {locked ? <Mark name="lock" /> : fixed[i] ? <Mark name="star" /> : null}
                 </span>
                 {i === planeAt && <Plane />}
               </button>
@@ -284,20 +185,21 @@ export function Chart({ game }: { game: Flight }) {
             {index + 1} · {selected.name}
           </h2>
           <p className="atlas-letters">{selected.title}</p>
+          <p className="atlas-focus">{selected.focus}</p>
           <p className="atlas-task">
             {route
-              ? stages[route.level % 3] + ' · 第 ' + (route.step + 1) + ' 步'
-              : index < repaired
+              ? labels[route.level % 3] + ' · 第 ' + (route.step + 1) + ' 步'
+              : fixed[index]
                 ? '已修复 · 可以再飞一次'
-                : index * 3 > completed
+                : index * 3 > unlocked
                   ? '飞完上一岛后解锁'
-                  : '下一段 · ' + stages[completed % 3]}
+                  : '下一段 · ' + labels[next]}
           </p>
         </div>
         <div className="atlas-stages">
-          {stages.map((label, i) => {
+          {labels.map((label, i) => {
             const key = index * 3 + i;
-            const locked = key > completed;
+            const locked = key > unlocked;
             const count = book.medals[key];
             return (
               <button

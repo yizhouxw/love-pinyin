@@ -57,7 +57,7 @@
   filter: drop-shadow(0 3px 1px #1974924d);
 }
 .atlas-stop[data-status='locked'] .atlas-stamp {
-  filter: saturate(0.56) drop-shadow(0 3px 1px #1974924d);
+  filter: saturate(0.92) drop-shadow(0 3px 1px #1974924d);
 }
 .atlas-stop[aria-pressed='true'] {
   background: #fffa94bd;
@@ -68,7 +68,7 @@
 }
 .atlas-stop span {
   position: absolute;
-  bottom: -5%;
+  bottom: -7%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -98,10 +98,10 @@
 }
 .atlas-stop .atlas-plane {
   position: absolute;
-  width: 64%;
-  height: 55%;
-  left: -33%;
-  top: -12%;
+  width: 49%;
+  height: 42%;
+  left: -29%;
+  top: -5%;
   filter: drop-shadow(0 2px 2px #7d561950);
 }
 .atlas-log {
@@ -236,7 +236,7 @@
   }
 }
 .atlas-stop[data-left='true'] .atlas-plane {
-  left: 65%;
+  left: 80%;
   transform: scaleX(-1);
 }
 @media (orientation: landscape) and (max-width: 650px) {
@@ -248,5 +248,16 @@
   .atlas-heading span {
     margin: 0;
     font-size: 0.78em;
+  }
+}
+
+.atlas-log .atlas-focus {
+  color: #07675e;
+  font-size: 0.96em;
+  margin-bottom: 0.16em;
+}
+@media (orientation: portrait) and (max-width: 390px) {
+  .atlas-stages button {
+    font-size: min(4.7vw, 16px);
   }
 }

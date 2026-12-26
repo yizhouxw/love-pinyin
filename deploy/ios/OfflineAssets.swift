@@ -46,7 +46,8 @@ final class OfflineAssets: NSObject, WKURLSchemeHandler {
     #endif
 
     func skyClip(_ key: String) -> URL? {
-        guard key.hasPrefix("voice/ui-") || key.hasPrefix("audio/original-") else { return nil }
+        guard key.hasPrefix("voice/ui-") || key.hasPrefix("audio/original-") ||
+              key.hasPrefix("daily-audio/spelling-") else { return nil }
         return clip(key)
     }
 

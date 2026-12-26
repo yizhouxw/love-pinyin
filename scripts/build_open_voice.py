@@ -148,6 +148,7 @@ def generate(
                     "daily-word-",
                     "daily-sentence-",
                     "ui-shop-sentence-",
+                    "ui-sky-word-",
                 )
             )
             and take.get("textSha256") == learning_audio.text_digest(text)

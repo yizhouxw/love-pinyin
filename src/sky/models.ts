@@ -199,21 +199,27 @@ function pilotFace(head: T.Group, mat: T.Material, enamel: T.Material) {
 }
 
 function arm(parent: T.Group, s: number, mat: T.Material) {
-  const shoulder = group(parent, s * 0.252, 0.527, 0.122);
-  const p = new Parts();
-  p.oval(fur, 0.148 * s, 0, 0, 0.213, 0.101, 0.113);
-  p.oval(coffee, 0.342 * s, 0, 0, 0.14, 0.121, 0.113);
-  p.oval(0xf19577, 0.345 * s, 0, -0.103, 0.058, 0.067, 0.017);
-  for (let i = -1; i <= 1; i++) {
-    p.oval(coffee, 0.424 * s, i * 0.068, 0, 0.069, 0.064, 0.084);
-    p.oval(0xffaf92, 0.435 * s, i * 0.068, -0.079, 0.026, 0.022, 0.012);
-  }
-  p.finish(shoulder, mat);
+  // Keep the elbow outside the cheeks while the forearm swings upwards.
+  const shoulder = group(parent, s * 0.34, 0.578, 0.122);
+  const sleeve = new Parts();
+  sleeve.oval(fur, 0.205 * s, 0, 0, 0.284, 0.096, 0.108);
+  sleeve.finish(shoulder, mat);
   new Fleece(704)
-    .oval(0xd65a25, 1900, 0.032, [0.148 * s, 0, 0], [0.213, 0.101, 0.113], [s * 0.64, -0.21, 0])
-    .oval(coffee, 1400, 0.021, [0.342 * s, 0, 0], [0.14, 0.121, 0.113], [s * 0.86, 0, 0.02])
+    .oval(0xd65a25, 1900, 0.03, [0.205 * s, 0, 0], [0.284, 0.096, 0.108], [s * 0.64, -0.21, 0])
     .attach(shoulder);
-  return shoulder;
+  const elbow = group(shoulder, s * 0.416, 0, 0);
+  const p = new Parts();
+  p.oval(coffee, 0.119 * s, 0, 0, 0.164, 0.121, 0.113);
+  p.oval(0xf19577, 0.135 * s, 0, -0.103, 0.058, 0.067, 0.017);
+  for (let i = -1; i <= 1; i++) {
+    p.oval(coffee, 0.214 * s, i * 0.068, 0, 0.069, 0.064, 0.084);
+    p.oval(0xffaf92, 0.225 * s, i * 0.068, -0.079, 0.026, 0.022, 0.012);
+  }
+  p.finish(elbow, mat);
+  new Fleece(705)
+    .oval(coffee, 1400, 0.021, [0.119 * s, 0, 0], [0.164, 0.121, 0.113], [s * 0.86, 0, 0.02])
+    .attach(elbow);
+  return { shoulder, elbow, s };
 }
 // Elliptical cloth cross sections with a travelling wave and separated tassels.
 function scarf(parent: T.Group) {
@@ -285,7 +291,7 @@ export function makePilot() {
   coat.oval(aqua, 0, 0.578, 0.147, 0.366, 0.081, 0.36);
   coat.oval(aqua, -0.14, 0.59, 0.449, 0.127, 0.103, 0.103);
   coat.finish(body, mat);
-  const head = group(body, 0, 1.013, 0.15);
+  const head = group(body, 0, 1.077, 0.15);
   head.scale.setScalar(1.18);
   new Fleece(321)
     .oval(aqua, 3400, 0.022, [0, 0.578, 0.147], [0.366, 0.081, 0.36], [0.73, 0.13, 0.16])
@@ -293,29 +299,37 @@ export function makePilot() {
   const eyes = pilotFace(head, mat, enamel);
   const arms = sides.map((s) => arm(body, s, mat));
   const flutter = scarf(body);
-  function animate(t: number, bank: number, joy: number, greeting: boolean) {
+  function animate(t: number, bank: number, burst: number, greeting: boolean) {
+    // The celebration timer counts down from one. Ease into the pose before settling back.
+    const joy = greeting
+      ? 0
+      : T.MathUtils.smoothstep(burst, 0, 0.7) * (1 - T.MathUtils.smoothstep(burst, 0.75, 1));
+    const turn = greeting ? 0 : bank;
     const sway = sin(2.27 * t);
     rotor.rotation.z = t * 48;
     body.position.y = 0.016 * sway + 0.1 * joy;
     head.rotation.set(
       0.088 + 0.037 * sin(3 * t) + 0.17 * joy,
-      (1 - joy) * ((greeting ? 0.48 : 0.67 * sin(t * 1.36)) + 0.43 * bank) + 2.12 * joy,
-      0.064 * sway - 0.16 * bank + 0.1 * joy,
+      (1 - joy) * ((greeting ? 0.48 : 0.67 * sin(t * 1.36)) + 0.43 * turn) + 2.12 * joy,
+      0.064 * sway - 0.16 * turn + 0.1 * joy,
       'YXZ',
     );
     eyes.scale.y = 1 - 0.958 * Math.max(0, cos(t * 2.04 - 2.3)) ** 96;
-    arms.forEach((a, i) => {
-      const s = i ? 1 : -1;
-      const wave = greeting && !i ? 1 : joy;
-      a.rotation.set(
+    arms.forEach(({ shoulder, elbow, s }, i) => {
+      const hello = greeting && !i;
+      const lift = hello ? 1 : joy;
+      const swing = sin(7 * t + i * 0.45);
+      const reach = hello ? -0.68 : 0;
+      shoulder.rotation.set(
         0,
-        (1 - wave) * s * 1.449,
-        s * (-0.121 + wave * (1.02 + 0.22 * sin(8 * t))),
+        s * (1.02 * (1 - lift) + reach * lift),
+        s * (-0.035 + lift * (0.21 + 0.045 * swing)),
         'YZX',
       );
+      elbow.rotation.z = s * lift * (0.72 + 0.24 * sin(7 * t - 0.45 + i * 0.45));
     });
     flutter(t, bank);
   }
   animate(0, 0, 0, false);
-  return { root, animate };
+  return { root, animate, head, arms };
 }

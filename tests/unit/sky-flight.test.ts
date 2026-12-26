@@ -60,6 +60,7 @@ async function setup(initial = recall()) {
       ...lease,
       leaseSeconds: running ? 12 : 0,
     })),
+    setStart: vi.fn<FlightPort['setStart']>(),
     limits: vi.fn<FlightPort['limits']>(),
     backup: vi.fn<FlightPort['backup']>(),
   } satisfies FlightPort;
@@ -364,4 +365,49 @@ it('resumes the committed new flight if backgrounded during a route change', asy
   await game.start();
   expect(game.get()).toMatchObject({ page: 'hunt', level: 0 });
   expect(port.save).toHaveBeenCalledTimes(1);
+});
+
+it('teaches neutral tone in context, speaks the whole word on retry and never scores a corrected gap twice', async () => {
+  let b = startFlight({ ...blank(), medals: Array(8).fill(2) }, 7);
+  const tasks = itinerary(b.run!);
+  for (const t of tasks) {
+    if (t.phrase) break;
+    b = advance(record(b, t, t.target));
+  }
+  const { game, audio, read } = await setup(b);
+  await game.start();
+  const t = game.task;
+  expect(t).toMatchObject({ word: 'bà ba', target: 'ba', phrase: { mode: 'gap' } });
+  expect(audio.play).toHaveBeenLastCalledWith([
+    voice('sky_neutral'),
+    voice('sky_gap_2'),
+    sound(t.word),
+  ]);
+  const incorrect = game.choose(t.choices.indexOf('bà'));
+  await tick(400);
+  await incorrect;
+  expect(audio.play).toHaveBeenLastCalledWith([voice('sky_word_retry'), sound(t.word)]);
+  const fixed = answer(game);
+  await tick(700);
+  await fixed;
+  expect(read().history[t.key]).toMatchObject({ tries: 1, solo: 0, confusion: 'bà' });
+  expect(game.task.kind).toBe('hear');
+});
+
+it('updates departure in parent settings without starting the clock, and keeps it unchanged on failure', async () => {
+  const { game, port, read } = await setup();
+  game.menu('parent');
+  port.setStart
+    .mockResolvedValueOnce({ ...read(), nextLevel: 22, unlocked: 22 })
+    .mockRejectedValueOnce(new Error('conflict'));
+  await game.setStart(22);
+  expect(game.get().level).toBe(22);
+  expect(game.get().book.medals).toEqual([]);
+  expect(port.clock).not.toHaveBeenCalledWith(true);
+  expect(port.save).not.toHaveBeenCalled();
+  await game.setStart(23);
+  expect(game.get().level).toBe(22);
+  expect(game.get().message).toContain('未保存');
+  await game.setStart(42);
+  expect(port.setStart).toHaveBeenCalledTimes(2);
 });

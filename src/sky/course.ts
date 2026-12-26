@@ -1,12 +1,23 @@
 import curriculum from '../../content/curriculum.json';
 import routes from '../../content/sky-isles.json';
 
+import {
+  extendedClip,
+  lessons,
+  phraseTasks,
+  revisit,
+  shuffled,
+  validPosition,
+  type Phrase,
+} from './words';
+
 export const marks = routes.marks;
 export const isles = routes.isles.map((isle, index) => ({
   ...isle,
+  ...lessons[index]!,
   title: curriculum.lessons[index]!.title,
   friends: isle.friends.split(' '),
-  tones: isle.tones.split(' '),
+  tones: lessons[index]!.tones.split(' '),
 }));
 export const stages = ['云朵伙伴', '声调滑翔', '空中投递'];
 export const lastLevel = isles.length * stages.length - 1;
@@ -17,16 +28,17 @@ const clips = new Map(
 );
 export function sound(label: string) {
   const clip = clips.get(label);
-  if (!clip) throw new Error('Missing teaching clip ' + label);
+  if (!clip) return extendedClip(label);
   return 'audio/original-' + clip;
 }
 export const voice = (id: string) => 'voice/ui-' + id;
 export const toneIndex = (text: string) =>
   routes.toneVowels.findIndex((row) => [...text].some((c) => row.includes(c)));
 
-type Kind = 'learn' | 'hear' | 'tone' | 'join' | 'whole';
+type Kind = 'learn' | 'hear' | 'tone' | 'join' | 'whole' | 'phrase';
 export type Task = {
   kind: Kind;
+  phrase?: Phrase;
   word: string;
   parts: string[];
   index: number;
@@ -43,6 +55,9 @@ export type Score = {
   confusion: string;
 };
 export type Run = {
+  // Absence identifies a flight started before word missions were added.
+  round?: number;
+  retry?: string;
   level: number;
   step: number;
   seed: number;
@@ -56,6 +71,9 @@ export type Run = {
 export type Logbook = {
   version: 1;
   medals: number[];
+  rounds?: number[];
+  nextLevel?: number;
+  unlocked?: number;
   history: Record<string, Score>;
   flights: number;
   run?: Run;
@@ -63,22 +81,23 @@ export type Logbook = {
 };
 export const blank = (): Logbook => ({ version: 1, medals: [], history: {}, flights: 0 });
 
-function shuffled<T>(values: T[], seed: number) {
-  const a = [...values];
-  let n = (seed + 7) | 0;
-  for (let i = a.length - 1; i > 0; i--) {
-    n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
-    const j = (n >>> 0) % (i + 1);
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-}
+export const unlockedLevel = (book: Logbook) =>
+  Math.min(lastLevel, Math.max(book.medals.length, book.unlocked ?? 0));
+export const currentLevel = (book: Logbook) =>
+  book.nextLevel ?? book.run?.level ?? unlockedLevel(book);
+export const islandComplete = (book: Logbook, index: number) =>
+  stages.every((_, k) => !!book.medals[index * 3 + k]);
+export const stageName = (level: number) =>
+  level % 3 === 2 ? isles[Math.floor(level / 3)]!.mission : stages[level % 3]!;
+
 function reviewPool(level: number) {
   return isles.slice(0, Math.floor(level / 3)).flatMap((i) => i.friends);
 }
 export function startFlight(book: Logbook, level: number): Logbook {
-  if (!Number.isInteger(level) || level < 0 || level > lastLevel || level > book.medals.length)
+  if (!Number.isInteger(level) || level < 0 || level > lastLevel || level > unlockedLevel(book))
     throw new Error('Locked flight');
+  if (book.nextLevel !== undefined && book.nextLevel !== level)
+    book = { ...book, nextLevel: level };
   if (book.run?.level === level) return book;
   // A detour on the map keeps the exact question, hint and ring on every other route.
   const saved = book.parked?.find((r) => r.level === level);
@@ -96,13 +115,26 @@ export function startFlight(book: Logbook, level: number): Logbook {
     ...book,
     flights: book.flights + 1,
     parked,
-    run: { level, seed, review, step: 0, assisted: false, attempted: false, independent: 0 },
+    run: {
+      level,
+      seed,
+      review,
+      round: book.rounds?.[level] ?? 0,
+      retry: revisit(book.history, level),
+      step: 0,
+      assisted: false,
+      attempted: false,
+      independent: 0,
+    },
   };
 }
 
 export function itinerary(run: Run) {
   const index = Math.floor(run.level / 3);
   const island = isles[index]!;
+  const old = routes.isles[index]!;
+  const tones = run.round === undefined ? old.tones.split(' ') : island.tones;
+  const cargo = run.round === undefined ? old.cargo : island.cargo;
   const tasks: Task[] = [];
   const known = isles.slice(0, index + 1).flatMap((i) => i.friends);
   function add(kind: Kind, word: string, pool: string[], parts: string[] = [], index = 0) {
@@ -139,13 +171,17 @@ export function itinerary(run: Run) {
     island.friends.forEach((f) => hear(f, 'learn'));
     shuffled(island.friends, run.seed).forEach((f) => hear(f, 'hear'));
   } else if (run.level % 3 === 1) {
-    island.tones.forEach((w) => add('tone', w, marks));
+    const order =
+      run.round !== undefined && (index >= 2 || run.round > 0)
+        ? shuffled(tones, run.seed + 193)
+        : tones;
+    order.forEach((w) => add('tone', w, marks));
   } else {
-    for (const entry of island.cargo) {
+    for (const entry of cargo) {
       const [word, ...parts] = entry.split(' ');
       if (!parts.length) {
-        const peers = island.cargo.filter((c) => !c.includes(' '));
-        add('whole', word!, peers.length >= 3 ? peers : [...peers, ...island.tones]);
+        const peers = cargo.filter((c) => !c.includes(' '));
+        add('whole', word!, peers.length >= 3 ? peers : [...peers, ...tones]);
         continue;
       }
       parts.forEach((p, k) => {
@@ -156,6 +192,7 @@ export function itinerary(run: Run) {
       });
     }
   }
+  if (run.round !== undefined) tasks.push(...phraseTasks(run));
   if (run.review) hear(run.review, 'hear');
   return tasks;
 }
@@ -203,22 +240,32 @@ export function advance(book: Logbook): Logbook {
       run: { ...run, step: run.step + 1, solved: false, attempted: false, assisted: false },
     };
   const medals = [...book.medals];
+  while (medals.length < run.level) medals.push(0);
   const assessed = tasks.filter((t) => t.kind !== 'learn').length;
   const stars =
     1 + Number(run.independent >= assessed * 0.6) + Number(run.independent === assessed);
   medals[run.level] = Math.max(medals[run.level] ?? 0, stars);
-  return { ...book, medals, run: undefined };
+  const rounds = [...(book.rounds ?? [])];
+  while (rounds.length <= run.level) rounds.push(0);
+  if (run.round !== undefined) rounds[run.level] = run.round + 1;
+  return {
+    ...book,
+    medals,
+    rounds,
+    run: undefined,
+    nextLevel: book.nextLevel === undefined ? undefined : Math.min(lastLevel, run.level + 1),
+  };
 }
 
-const allowedKeys = new Set(
-  isles.flatMap((_, i) =>
-    stages.flatMap((_, k) =>
-      itinerary(startFlight({ ...blank(), medals: Array(lastLevel).fill(1) }, i * 3 + k).run!)
-        .filter((t) => t.kind !== 'learn')
-        .map((t) => t.key),
-    ),
-  ),
-);
+const allowedKeys = new Set<string>();
+for (let level = 0; level <= lastLevel; level++) {
+  const run = startFlight({ ...blank(), medals: Array(lastLevel).fill(1) }, level).run!;
+  for (const round of [undefined, 0]) {
+    for (const task of itinerary({ ...run, round })) {
+      if (task.kind !== 'learn' && task.kind !== 'phrase') allowedKeys.add(task.key);
+    }
+  }
+}
 
 export function decodeSave(save: string): Logbook {
   if (!save) return blank();
@@ -230,13 +277,22 @@ export function decodeSave(save: string): Logbook {
     !valid(b.flights) ||
     !Array.isArray(b.medals) ||
     b.medals.length > lastLevel + 1 ||
-    b.medals.some((x) => !valid(x, 3) || !x) ||
+    (b.unlocked !== undefined && !valid(b.unlocked, lastLevel)) ||
+    (b.nextLevel !== undefined && !valid(b.nextLevel, unlockedLevel(b))) ||
+    b.medals.some(
+      (x, i) => !valid(x, 3) || (!x && (i >= (b.unlocked ?? 0) || i === b.medals.length - 1)),
+    ) ||
+    (b.rounds !== undefined &&
+      (!Array.isArray(b.rounds) ||
+        b.rounds.length > b.medals.length ||
+        b.rounds.some((x) => !valid(x, b.flights)))) ||
     !b.history ||
     typeof b.history !== 'object' ||
     Array.isArray(b.history) ||
     Object.entries(b.history).some(
       ([k, v]) =>
-        !allowedKeys.has(k) ||
+        (!allowedKeys.has(k) && !validPosition(k)) ||
+        !v ||
         !valid(v.tries) ||
         !valid(v.solo, v.tries) ||
         !valid(v.streak, v.solo) ||
@@ -252,8 +308,12 @@ export function decodeSave(save: string): Logbook {
     if (
       !r ||
       seen.has(r.level) ||
-      !valid(r.level, Math.min(lastLevel, b.medals.length)) ||
+      !valid(r.level, unlockedLevel(b)) ||
       !valid(r.seed) ||
+      (r.round !== undefined &&
+        (!valid(r.round, b.flights) || r.round !== (b.rounds?.[r.level] ?? 0))) ||
+      (r.retry !== undefined &&
+        (r.round === undefined || !validPosition(r.retry, Math.floor(r.level / 3)))) ||
       typeof r.assisted !== 'boolean' ||
       typeof r.attempted !== 'boolean' ||
       !(r.review === '' || reviewPool(r.level).includes(r.review)) ||
@@ -287,8 +347,7 @@ export function decodeSave(save: string): Logbook {
 }
 
 export function returnCargo(tasks: Task[], level: number) {
-  return [...new Set(tasks.filter((t) => t.kind !== 'learn').map((t) => t.word))].slice(
-    0,
-    3 + Math.floor(level / 15),
-  );
+  return [
+    ...new Set(tasks.filter((t) => t.kind !== 'learn' && t.kind !== 'phrase').map((t) => t.word)),
+  ].slice(0, 3 + Math.floor(level / 15));
 }

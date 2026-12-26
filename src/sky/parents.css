@@ -1,0 +1,245 @@
+.sky[data-view='parent'] .card {
+  padding: 0;
+  width: min(590px, 96vw - 2 * var(--side));
+  min-width: 0;
+  overflow: hidden;
+}
+.parents {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  font-size: clamp(16px, 2.25vmin, 19px);
+  font-weight: 500;
+  max-height: min(87vh, 100vh - var(--top) - var(--bottom) - 32px);
+}
+.parents header,
+.parents .row,
+.parents nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.parents header {
+  padding: 16px 25px 10px;
+}
+.parents header h2 {
+  font-size: 1.3em;
+  margin: 0;
+}
+.parents header span {
+  font-size: 0.88em;
+  color: #256689;
+}
+.parents nav {
+  padding: 0 16px 10px;
+  border-bottom: 1px solid #e8d8b7;
+  gap: 5px;
+}
+.parents nav button {
+  flex: 1;
+  border-radius: 14px;
+  font-size: 0.95em;
+  background: #f5eacf;
+}
+.parents button[aria-pressed='true'],
+.parents button.save {
+  background: #116383;
+  color: white;
+  box-shadow: inset 0 -3px #094660;
+}
+.parents button:disabled {
+  opacity: 0.55;
+}
+.family-view {
+  min-height: 0;
+  padding: 16px 24px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+.parents form {
+  display: grid;
+  gap: 12px;
+}
+.parents form p {
+  margin: 0;
+  color: #146070;
+  font-weight: bold;
+}
+.parents label {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 0.95em;
+}
+.parents select,
+.parents input {
+  appearance: auto;
+  min-width: 0;
+  border: 1px solid #9ac4d0;
+  background: white;
+  color: #173e61;
+  font-size: 16px;
+  width: 100%;
+  padding: 4px 8px;
+  height: 44px;
+  border-radius: 12px;
+}
+.parents button {
+  padding: 6px;
+  border-radius: 14px;
+  background: #d8f0f1;
+  min-height: 44px;
+}
+.parents small {
+  display: block;
+  color: #426277;
+  line-height: 1.45;
+  font-size: 0.9em;
+}
+.parents h3 {
+  font-size: 1.07em;
+  margin: 1em 0 0.2em;
+}
+.parents .backup {
+  margin-top: 0.6em;
+}
+.parents .backup button,
+.parents .limits label {
+  flex: 1;
+}
+.parents .saved {
+  margin: 0.7em 0 0;
+  font-size: 0.92em;
+  color: #0f6550;
+  font-weight: 700;
+}
+.filters select {
+  flex: 0 0 42%;
+}
+.parents .filters {
+  margin-bottom: 0.7em;
+}
+.logitem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #e7d8bb;
+  padding: 6px 0;
+  font-size: 0.95em;
+}
+.logitem b {
+  white-space: nowrap;
+  color: #127459;
+}
+.logitem[data-review='true'] b,
+.logitem[data-review='true'] small {
+  color: #954510;
+}
+.logitem strong {
+  font-family: var(--pinyin-font);
+  font-size: 1.04em;
+}
+.parents .pager {
+  margin: 12px 0;
+}
+.parents .pager button {
+  min-width: 78px;
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .parents header {
+    padding: 12px 58px 9px 14px;
+  }
+  .parents nav {
+    padding: 0 10px 8px;
+  }
+  .parents nav button {
+    font-size: 14px;
+  }
+  .family-view {
+    padding: 12px 14px 16px;
+  }
+  .parents header h2 {
+    font-size: 1.12em;
+  }
+  .parents header span {
+    font-size: 0.8em;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .sky[data-view='parent'] .card {
+    width: min(580px, 100vw - 2 * var(--side) - 120px);
+  }
+  .parents {
+    max-height: calc(100vh - var(--top) - var(--bottom) - 34px);
+  }
+  .parents header {
+    padding: 6px 15px;
+  }
+  .parents nav button {
+    min-height: 38px;
+  }
+  .parents form {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .parents form p,
+  .parents form .limits {
+    grid-column: 1/-1;
+  }
+  .parents form small {
+    font-size: 13px;
+  }
+}
+
+.sky .parents .pager button,
+.sky .parents .backup button {
+  background: #d6eeed;
+  border-radius: 14px;
+  padding: 6px 10px;
+  min-height: 42px;
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .family-view:has(.filters) {
+    padding: 6px 14px;
+  }
+  .parents .filters {
+    margin: 0 0 4px;
+  }
+  .parents .filters select,
+  .parents .filters input {
+    height: 37px;
+  }
+  .parents .logrows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+  .parents .logitem {
+    font-size: 14px;
+    padding: 3px 0;
+  }
+  .parents .pager {
+    margin: 4px 0;
+  }
+  .parents .pager + small {
+    font-size: 13px;
+  }
+  .sky .parents .pager button {
+    min-height: 36px;
+  }
+}
+@media (max-height: 630px) and (orientation: portrait) {
+  .parents .logitem {
+    padding: 3px 0;
+    font-size: 14px;
+  }
+  .parents .pager {
+    margin: 6px 0;
+  }
+  .parents .pager + small {
+    font-size: 13px;
+  }
+}

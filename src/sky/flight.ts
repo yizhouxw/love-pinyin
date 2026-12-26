@@ -1,6 +1,7 @@
 import {
   advance,
   blank,
+  currentLevel,
   isles,
   itinerary,
   lastLevel,
@@ -139,7 +140,7 @@ export class Flight {
         this.set({
           page: 'home',
           book,
-          level: book.run?.level ?? Math.min(lastLevel, book.medals.length),
+          level: currentLevel(book),
           clock,
           busy: false,
           joy: false,
@@ -162,6 +163,36 @@ export class Flight {
           if (token === this.token) this.set({ clock });
         })
         .catch(() => {});
+    }
+  }
+  clearMessage() {
+    this.set({ message: '' });
+  }
+  async setStart(level: number) {
+    if (
+      this.state.busy ||
+      this.state.page !== 'parent' ||
+      !Number.isInteger(level) ||
+      level < 0 ||
+      level > lastLevel
+    )
+      return;
+    const token = this.token;
+    this.set({ busy: true, message: '' });
+    try {
+      await this.pending;
+      const book = await this.port.setStart(level);
+      if (token === this.token)
+        this.set({
+          book,
+          level,
+          tasks: [],
+          message: '已设为第 ' + (level + 1) + ' 关，回到机场即可起飞。',
+        });
+    } catch {
+      if (token === this.token) this.set({ message: '进度未保存，请重新进入游戏后再试。' });
+    } finally {
+      if (token === this.token) this.set({ busy: false });
     }
   }
   async parent(save: { session: number; daily: number } | 'restore' | 'export') {
@@ -238,7 +269,7 @@ export class Flight {
       const saved = await this.port.load();
       if (token !== this.token || !(await this.renew(token))) return;
       // A paused write may have finished after the last frame on screen.
-      const level = requested ?? saved.run?.level ?? Math.min(lastLevel, saved.medals.length);
+      const level = requested ?? currentLevel(saved);
       const book = startFlight(saved, level);
       if (book !== saved && !(await this.persist(book, token))) return;
       this.set({
@@ -293,7 +324,15 @@ export class Flight {
     }
     const glide = this.state.page === 'glide';
     const prefix: string[] = [];
-    if (glide) prefix.push(voice('sky_trail'));
+    if (task.phrase) {
+      const { mode, tip } = task.phrase;
+      if (mode === 'chain') prefix.push(voice(task.index === 0 ? 'sky_chain' : 'sky_chain_next'));
+      else {
+        if (tip && !this.state.tasks.slice(0, run.step).some((t) => t.phrase?.tip === tip))
+          prefix.push(voice(tip));
+        prefix.push(voice(mode === 'letter' ? 'sky_letter' : 'sky_gap_' + (task.index + 1)));
+      }
+    } else if (glide) prefix.push(voice('sky_trail'));
     else if (intro && run.step === 0) {
       if (run.level === 0) prefix.push(voice('sky_firstflight'));
       else
@@ -324,15 +363,17 @@ export class Flight {
               : 'game_ending',
         ),
       );
-    const spoken = glide
-      ? task.word
-      : task.kind === 'learn'
-        ? '跟着读一读'
-        : task.kind === 'tone'
-          ? '听声调，选风道'
-          : task.kind === 'join'
-            ? task.parts.map((c, i) => (i < task.index ? c : '＿')).join(' + ')
-            : '听一听，找伙伴';
+    const spoken = task.phrase
+      ? task.phrase.focus + ' · 第 ' + (task.index + 1) + ' 音'
+      : glide
+        ? task.word
+        : task.kind === 'learn'
+          ? '跟着读一读'
+          : task.kind === 'tone'
+            ? '听声调，选风道'
+            : task.kind === 'join'
+              ? task.parts.map((c, i) => (i < task.index ? c : '＿')).join(' + ')
+              : '听一听，找伙伴';
     this.set({ busy: true, audioError: false, approach: -1, joy: false, spoken });
     if (await this.say([...prefix, sound(task.word)], token)) this.set({ busy: false });
   }
@@ -364,16 +405,31 @@ export class Flight {
       this.set({ hint: true, spoken: choice + '  →  ' + task.target, approach: -1 });
       if (
         await this.say(
-          [
-            voice('game_chosen'),
-            task.kind === 'tone' ? voice('game_tone_' + (i + 1)) : sound(choice),
-            voice('game_target'),
-            sound(task.word),
-          ],
+          task.phrase
+            ? [voice('sky_word_retry'), sound(task.word)]
+            : [
+                voice('game_chosen'),
+                task.kind === 'tone' ? voice('game_tone_' + (i + 1)) : sound(choice),
+                voice('game_target'),
+                sound(task.word),
+              ],
           token,
         )
       )
         this.set({ busy: false });
+      return;
+    }
+    if (task.phrase) {
+      const complete = task.phrase.mode !== 'chain' || task.index === task.parts.length - 1;
+      this.set({
+        joy: true,
+        spoken: complete ? task.word : task.parts.slice(0, task.index + 1).join(' '),
+      });
+      this.audio.effect('win');
+      await delay(complete ? 230 : 370);
+      if (this.token !== token) return;
+      if (complete && !(await this.say([sound(task.word)], token))) return;
+      await this.forward();
       return;
     }
     const last = task.kind === 'join' && task.index + 1 === task.parts.length;
@@ -466,7 +522,11 @@ export class Flight {
       this.set({ book: next, page: 'finish', busy: false, joy: true, approach: -1 });
       void this.port.clock(false).catch(() => {});
       void this.audio
-        .play([voice(this.state.level === lastLevel ? 'sky_complete' : 'sky_finish')])
+        .play([
+          voice(
+            next.medals.filter(Boolean).length === lastLevel + 1 ? 'sky_complete' : 'sky_finish',
+          ),
+        ])
         .catch(() => {});
     } else {
       this.set({ page: 'hunt', hint: false, joy: false, approach: -1 });

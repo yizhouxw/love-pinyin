@@ -11,6 +11,7 @@ export type Clock = {
 type Snapshot = { revision: number; save: string };
 export interface FlightPort {
   load(): Promise<Logbook>;
+  setStart(level: number): Promise<Logbook>;
   save(book: Logbook): Promise<void>;
   clock(running: boolean): Promise<Clock>;
   limits(session: number, daily: number): Promise<void>;
@@ -26,6 +27,12 @@ export function iosPort(): FlightPort {
       const snapshot = await request<Snapshot>('GET', '/sky');
       revision = snapshot.revision;
       return decodeSave(snapshot.save);
+    },
+    async setStart(level) {
+      const snapshot = await request<Snapshot>('PUT', '/household/sky-start', { revision, level });
+      const book = decodeSave(snapshot.save);
+      revision = snapshot.revision;
+      return book;
     },
     async save(book) {
       const snapshot = await request<Snapshot>('PUT', '/sky', {
