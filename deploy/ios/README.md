@@ -1,8 +1,8 @@
 # 爱拼音 iPhone / iPad
 
-本工程对应 [SPEC-023](../../docs/specs/SPEC-023-ios-app.md)。爱拼音与拼音游戏是两个独立应用。爱拼音的「拼音学习」提供拼音天天练和拼音课堂，「课文学习」让词语练习与课文背诵共用选课，首页「诗词积累」可直接选诗。四款游戏和小卖部由拼音游戏提供。答题、进度和游戏时长存放在当前设备。到期复习和跨端备份分别由 GitHub Issue [#36](https://github.com/yizhouxw/love-pinyin/issues/36) 和 [#37](https://github.com/yizhouxw/love-pinyin/issues/37) 跟踪。
+本工程对应 [SPEC-023](../../docs/specs/SPEC-023-ios-app.md)。爱拼音与拼音游戏是两个独立应用。爱拼音的「拼音学习」提供拼音天天练和拼音课堂，「课文学习」让词语练习与课文背诵共用选课，首页「诗词积累」可直接选诗。拼音游戏进入 [拼音飞行岛](../../docs/specs/SPEC-030-sky-isles.md)，按教材顺序安排 14 岛 42 段。答题、进度和游戏时长存放在当前设备。到期复习和跨端备份分别由 GitHub Issue [#36](https://github.com/yizhouxw/love-pinyin/issues/36) 和 [#37](https://github.com/yizhouxw/love-pinyin/issues/37) 跟踪。
 
-在 iOS 或 iPadOS 17 及以上，可在「家长设置 → 本地语音识别模型」主动下载 Qwen3-ASR 0.6B MLX 8-bit 权重，约 1.01 GB。下载及校验完成后，拼音天天练和小卖部可在设备内录音和识别，不依赖家庭 Mac。安装包只带下载清单，缺少模型时可人工确认。
+在 iOS 或 iPadOS 17 及以上，可在「家长设置 → 本地语音识别模型」主动下载 Qwen3-ASR 0.6B MLX 8-bit 权重，约 1.01 GB。下载及校验完成后，爱拼音的拼音天天练可在设备内录音和识别，不依赖家庭 Mac。安装包只带下载清单，缺少模型时可人工确认。
 
 ## 准备和构建
 
@@ -88,7 +88,9 @@ xcodebuild -project deploy/ios/LovePinyin.xcodeproj -scheme LovePinyin \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-游戏和小卖部的 UI 测试直接启动独立包 app.lovepinyin.ios.play。运行这组测试前需在测试设备安装已签名的 Debug 游戏版，测试使用独立的临时档案。
+运行 `deploy/ios/prepare.sh` 会打包学习版和 `sky.html`。游戏版使用离线 WebGL 2 场景和设备内的标准音、中文引导，不需要语音识别模型。覆盖更新保留旧档案，飞行岛进度单独存储，随本机备份一起迁移。
+
+`AdaptiveClassroomTests/testOfflineGameScenes` 直接启动独立包 app.lovepinyin.ios.play。运行这组测试前需在测试设备安装已签名的 Debug 游戏版，测试使用独立的临时档案。
 
 应用 ID 同时决定启动页、桌面名称和主图标。爱拼音默认使用 AppIcon（bā），游戏使用 PlayAppIcon（手柄和三声），两者都支持 iPhone 和 iPad。在仓库根目录运行 `swift deploy/ios/build-play-icon.swift` 可从 `public/play.svg` 重新生成不含透明通道的 1024 像素方形图标。编译后检查应用包内 Info.plist 的 CFBundleIcons 和 CFBundleIcons~ipad，两个主图标名称都应与当前应用一致。
 

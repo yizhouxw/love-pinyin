@@ -11,7 +11,7 @@ elif [[ $# != 0 ]]; then
   exit 2
 fi
 npm run typecheck
-node_modules/.bin/vite build --config config/vite.config.ts --mode ios-offline --outDir build/ios/Web
+node_modules/.bin/vite build --config config/vite.config.ts --mode ios-sky --outDir build/ios/Web
 if [[ $output != build/ios/PublicResources ]]; then
   npm run validate:release
 fi

@@ -1,4 +1,5 @@
 import Foundation
+import SQLite3
 
 @main
 enum GameSmoke {
@@ -13,6 +14,7 @@ enum GameSmoke {
         let lesson = try text(rows(fixture["lessons"])[0]["id"])
         let folder = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
         let clock = ISO8601DateFormatter().date(from: "2026-11-06T15:59:57Z")!
+        try sky(content: content, url: folder.appendingPathComponent("sky.sqlite"), clock: clock)
         var samples: [Classroom.JSON] = []
         for definition in games {
             let gameId = try text(definition["id"])
@@ -25,6 +27,7 @@ enum GameSmoke {
 
             _ = try call("PUT", "/household/game-limits", ["gameSessionMinutes": 1, "gameDailyMinutes": 2])
             let round = try call("POST", "/sessions", ["lessonId": lesson, "gameId": gameId, "gameTaskCount": 7])
+            _ = try call("PUT", "/household/game-limits", ["gameSessionMinutes": 1, "gameDailyMinutes": 2])
             let roundId = try text(round["id"])
             let tasks = try rows(round["tasks"])
             try check(tasks.count == 7 && round["gameId"] as? String == gameId, "frozen game round")
@@ -129,6 +132,60 @@ enum GameSmoke {
                       "the next Shanghai day restores the daily budget")
         }
         FileHandle.standardOutput.write(try JSONSerialization.data(withJSONObject: samples))
+    }
+
+    static func sky(content: Data, url: URL, clock: Date) throws {
+        var time = clock
+        var service = try Classroom(content: content, database: url, now: { time })
+        @discardableResult
+        func call(_ method: String, _ path: String = "/sky", _ body: Classroom.JSON = [:]) throws -> Classroom.JSON {
+            try json(service.request(method: method, path: path, body: body))
+        }
+        func restore(_ data: Data) throws {
+            try service.restoreBackup(data, expectedRevision: service.previewBackup(data).revision)
+        }
+        let empty = try call("GET")
+        try check(empty["revision"] as? Int == 0 && empty["save"] as? String == "", "new flight profile")
+        let legacy = try service.exportBackup()
+        let first: Classroom.JSON = ["revision": 0, "save": #"{"target":"ǚ"}"#]
+        try expect("GAME_PAUSED") { try call("PUT", "/sky", first) }
+        try call("POST", "/games/heartbeat")
+        let full = #"{"a":""# + String(repeating: "a", count: Classroom.skySaveLimit - 8) + #""}"#
+        for invalid in ["", "[]", "null", "{", full + " "] {
+            try expect("SKY_SAVE_INVALID") { try call("PUT", "/sky", ["revision": 0, "save": invalid]) }
+        }
+        try expect("SKY_SAVE_INVALID") { try call("PUT", "/sky", ["revision": false, "save": "{}"]) }
+        time.addTimeInterval(4)
+        let saved = try call("PUT", "/sky", first)
+        try check(saved["revision"] as? Int == 1 && saved["save"] as? String == first["save"] as? String, "flight save")
+        try expect("REVISION_CONFLICT") { try call("PUT", "/sky", first) }
+        let backup = try service.exportBackup()
+        let second: Classroom.JSON = ["revision": 1, "save": full]
+        time.addTimeInterval(8)
+        try expect("GAME_PAUSED") { try call("PUT", "/sky", second) }
+        try call("POST", "/games/heartbeat")
+        try call("PUT", "/sky", second)
+        try service.pauseGameOnInterruption()
+        service = try Classroom(content: content, database: url, now: { time })
+        try check(call("GET")["save"] as? String == full, "max-sized save survives interruption and reopen")
+        try restore(legacy)
+        try check(call("GET")["save"] as? String == full, "legacy backup preserves flights")
+        try restore(backup)
+        let restored = try call("GET")
+        try check(restored["revision"] as? Int == 3 && restored["save"] as? String == first["save"] as? String,
+                  "backup restores content with fresh revision")
+        let next: Classroom.JSON = ["revision": 3, "save": "{}"]
+        try expect("GAME_PAUSED") { try call("PUT", "/sky", next) }
+        try call("POST", "/games/heartbeat")
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        let sql = "CREATE TRIGGER fail BEFORE UPDATE ON classroom BEGIN SELECT RAISE(ABORT, 'failed'); END;"
+        try check(sqlite3_open(url.path, &db) == SQLITE_OK && sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK,
+                  "install write failure trigger")
+        try expect("IOS_STORAGE_UNAVAILABLE") { try call("PUT", "/sky", next) }
+        try check(call("GET")["revision"] as? Int == 3, "failed write keeps revision")
+        service = try Classroom(content: content, database: url, now: { time })
+        try check(call("GET")["save"] as? String == first["save"] as? String, "failed write keeps previous save")
     }
 
     static func check(_ passed: @autoclosure () throws -> Bool, _ message: String) throws {

@@ -1,0 +1,107 @@
+{
+  "marks": ["ˉ", "ˊ", "ˇ", "ˋ"],
+  "toneVowels": ["āōēīūǖ", "áóéíúǘ", "ǎǒěǐǔǚ", "àòèìùǜ"],
+  "isles": [
+    {
+      "name": "风车牧场",
+      "theme": 0,
+      "friends": "a o e",
+      "tones": "ā á ǎ à",
+      "cargo": ["ē", "ó", "ǎ", "è"]
+    },
+    {
+      "name": "溪流驿站",
+      "theme": 0,
+      "friends": "i u ü",
+      "tones": "ī ǘ ù ǎ",
+      "cargo": ["ǖ", "í", "ǜ", "ú"]
+    },
+    {
+      "name": "稻米磨坊",
+      "theme": 0,
+      "friends": "b p m f",
+      "tones": "pā mǐ fǔ bā",
+      "cargo": ["mǐ m i", "bā b a", "fǔ f u", "pā p a"]
+    },
+    {
+      "name": "桃花灯塔",
+      "theme": 1,
+      "friends": "d t n l",
+      "tones": "dā ná tǔ nǚ",
+      "cargo": ["tǔ t u", "nǚ n ü", "lǐ l i", "dǔ d u"]
+    },
+    {
+      "name": "瓜田港湾",
+      "theme": 1,
+      "friends": "g k h",
+      "tones": "guā hé kǔ gǔ",
+      "cargo": ["guā g u a", "hé h e", "gǔ g u", "kē k e"]
+    },
+    {
+      "name": "珍珠浅滩",
+      "theme": 1,
+      "friends": "j q x",
+      "tones": "qī qù jǔ xī",
+      "cargo": ["qù q ü", "jǔ j ü", "xǔ x ü", "qī q i"],
+      "dots": ["qù", "jǔ", "xǔ"]
+    },
+    {
+      "name": "花瓣小港",
+      "theme": 1,
+      "friends": "z c s zi ci si",
+      "tones": "zǐ cí sì sī",
+      "cargo": ["zì", "cì", "sì", "zū z u", "cū c u"]
+    },
+    {
+      "name": "红叶山谷",
+      "theme": 2,
+      "friends": "zh ch sh r zhi chi shi ri",
+      "tones": "chī chí zhǐ rì",
+      "cargo": ["zhī", "chī", "shì", "rì", "shū sh u", "zū z u"]
+    },
+    {
+      "name": "萤火营地",
+      "theme": 2,
+      "friends": "yi wu yu",
+      "tones": "yī yú wǔ yǔ",
+      "cargo": ["yí", "wú", "yǔ", "yǐ"]
+    },
+    {
+      "name": "金穗果园",
+      "theme": 2,
+      "friends": "ai ei ui",
+      "tones": "bái bèi shuǐ léi",
+      "cargo": ["bái b ai", "shuǐ sh ui", "léi l ei", "duì d ui"]
+    },
+    {
+      "name": "枫糖小镇",
+      "theme": 2,
+      "friends": "ao ou iu",
+      "tones": "māo niú kǒu dōu",
+      "cargo": ["māo m ao", "niú n iu", "kǒu k ou", "liú l iu"]
+    },
+    {
+      "name": "初雪山庄",
+      "theme": 3,
+      "friends": "ie üe er ye yue",
+      "tones": "xuě yuè ér ěr",
+      "cargo": ["xuě x üe", "xiě x ie", "yuè", "yè", "ér"],
+      "dots": ["xuě"]
+    },
+    {
+      "name": "银霜云海",
+      "theme": 3,
+      "friends": "an en in un ün yuan yin yun",
+      "tones": "shān yún yǐn yǔn",
+      "cargo": ["shān sh an", "mén m en", "lín l in", "dūn d un", "jūn j ün", "yuán", "yín", "yún"],
+      "dots": ["jūn"]
+    },
+    {
+      "name": "极光雪港",
+      "theme": 3,
+      "friends": "ang eng ing ong ying",
+      "tones": "fēng yíng yǐng chéng",
+      "cargo": ["gāng g ang", "fēng f eng", "xīng x ing", "gōng g ong", "yíng", "jīn j in"]
+    }
+  ]
+}

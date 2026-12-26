@@ -106,3 +106,9 @@ DAILY-12J 家庭素材及课堂采用同一份 audio-cmn 录音及其裁切片�
 DAILY-12K 的 g、ch、x 和对应一声音节使用 [audio-cmn 同一修订的 hsk 录音](https://github.com/hugolpz/audio-cmn/tree/f759a0f18f27690742957619e1248ed91e9b3f2c/64k/hsk)“歌、吃、稀”。Base Audio Libre De Mots Chinois (Shtooka cmn-caen-tan)，© 2009 Yue Tan，[CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/)，audio-cmn 整理，仅更名。见[音库署名](https://github.com/hugolpz/audio-cmn/blob/f759a0f18f27690742957619e1248ed91e9b3f2c/README.md)与[原始录音集许可记录](https://github.com/trevorld/mandarin_audio_utilities/blob/master/cc_README.rst)。
 
 DAILY-12L 起，安装家庭音库后两套教材均优先使用本机 PinYinSound 录音，旧库缺音与轻声 me 使用新版。以上 audio-cmn 声母用于公开离线包和未安装家庭音库时的完整示范。家庭音库授权范围不变。
+
+## 拼音飞行岛 3D 渲染
+
+- [three 0.180.0](https://github.com/mrdoob/three.js/tree/r180)，MIT，随 iOS 游戏资源打包，许可见 [Three-MIT](resources/licenses/Three-MIT.txt)。
+- [@types/three 0.180.0](https://www.npmjs.com/package/@types/three/v/0.180.0)，MIT，仅类型检查使用。两者均从 npm 官方 registry 固定版本及摘要，已在本机通过 npm ci 安装。传递依赖见 [清单](docs/engineering/dependency-inventory.json)。
+- 飞行引导由固定版本的本地 Qwen3-TTS 生成，沿用上述语音素材许可。角色、飞机和岛屿由本项目代码建模。

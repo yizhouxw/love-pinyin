@@ -109,3 +109,5 @@ SPEC-013的DOCKER-05/06补充Windows x86-64宿主的linux/amd64部署及CPU Whis
 2026-12-13 [SPEC-028 第二轮](specs/SPEC-028-learning-foundation.md) 按 [ADR-0047](adr/0047-teaching-boundaries.md) 分离会话与教学界面，统一存储、声音及[教学控件](engineering/teaching-controls.md)。[连续学习与走查](engineering/learning-foundation-acceptance.md) 纳入真实服务回归，实验匹配器在独立作业检查。
 
 [SPEC-029](specs/SPEC-029-focused-apps.md) 学习三主线、续学与独立拼音游戏，见 [ADR-0048](adr/0048-focused-apps.md)。
+
+2026-12-26 [SPEC-030](specs/SPEC-030-sky-isles.md) 按 [ADR-0050](adr/0050-sky-isles.md) 在独立 iPhone / iPad 游戏包重做 3D 飞行冒险，依次验收 SKY-01 驾驶、SKY-02 教学航线、SKY-03 存档与复习、SKY-04 双端交付。

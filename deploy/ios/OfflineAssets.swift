@@ -4,7 +4,7 @@ import WebKit
 @MainActor
 final class OfflineAssets: NSObject, WKURLSchemeHandler {
     static let scheme = "lovepinyin"
-    private static let document = Bundle.main.bundleIdentifier == "app.lovepinyin.ios.play" ? "play.html" : "index.html"
+    private static let document = Bundle.main.bundleIdentifier == "app.lovepinyin.ios.play" ? "sky.html" : "index.html"
     static let entry = URL(string: "lovepinyin://bundle/\(document)")!
 
     private struct Clip: Decodable {

@@ -94,6 +94,18 @@ final class Classroom {
         var latest: Date?
     }
 
+    static let skySaveLimit = 256 * 1024
+
+    private struct SkySnapshot: Codable {
+        let revision: Int
+        let save: String
+
+        static func accepts(_ save: String) -> Bool {
+            guard save.utf8.count <= Classroom.skySaveLimit else { return false }
+            return (try? JSONSerialization.jsonObject(with: Data(save.utf8))) is JSON
+        }
+    }
+
     private struct State: Codable {
         var lessonId: String
         var revision = 0
@@ -105,6 +117,7 @@ final class Classroom {
         var attempts: [Attempt] = []
         var exposure: [String: Exposure] = [:]
         var lastObserved: Date?
+        var sky: SkySnapshot?
         var gameClock: LocalGameClock?
         var gameSessionMinutes: Int?
         var gameDailyMinutes: Int?
@@ -220,6 +233,9 @@ final class Classroom {
             throw ClassroomError("IOS_BACKUP_VERSION_UNSUPPORTED")
         }
         let saved = backup.state
+        if let sky = saved.sky, sky.revision <= 0 || !SkySnapshot.accepts(sky.save) {
+            throw ClassroomError("IOS_BACKUP_INVALID")
+        }
         let lessons = Set(syllabus.lessons.map(\.id))
         let knowledge = Set(syllabus.knowledgeItems.map(\.id))
         guard lessons.contains(saved.lessonId), saved.revision >= 0,
@@ -259,6 +275,12 @@ final class Classroom {
         guard expectedRevision == state.revision else { throw ClassroomError("REVISION_CONFLICT") }
         var restored = try readBackup(data).state
         restored.revision = state.revision
+        // A legacy archive has no flight data. Never reuse a revision held by an open page.
+        if let sky = restored.sky {
+            restored.sky = SkySnapshot(revision: (state.sky?.revision ?? 0) + 1, save: sky.save)
+        } else {
+            restored.sky = state.sky
+        }
         restored.gameClock?.leaseUntil = 0
         try update(replacingHistory: true) { $0 = restored }
     }
@@ -279,6 +301,10 @@ final class Classroom {
             return NSNull()
         case ("POST", "/sessions"):
             return try start(body)
+        case ("GET", "/sky"):
+            return skySnapshot
+        case ("PUT", "/sky"):
+            return try saveSky(body)
         case ("GET", "/games"):
             return try gameOverview()
         case ("POST", "/games/heartbeat"):
@@ -443,8 +469,27 @@ final class Classroom {
         return status.projection
     }
 
+    private var skySnapshot: JSON {
+        ["revision": state.sky?.revision ?? 0, "save": state.sky?.save ?? ""]
+    }
+
+    private func saveSky(_ body: JSON) throws -> JSON {
+        guard body.count == 2, let number = body["revision"] as? NSNumber,
+              CFGetTypeID(number) != CFBooleanGetTypeID(), let revision = number as? Int, revision >= 0,
+              let save = body["save"] as? String, SkySnapshot.accepts(save)
+        else { throw ClassroomError("SKY_SAVE_INVALID") }
+        try requireActiveLease(at: now())
+        guard revision == (state.sky?.revision ?? 0) else { throw ClassroomError("REVISION_CONFLICT") }
+        try update { $0.sky = SkySnapshot(revision: revision + 1, save: save) }
+        return skySnapshot
+    }
+
     private func requireGameLease(_ round: Round, at: Date) throws {
         guard round.game != nil else { return }
+        try requireActiveLease(at: at)
+    }
+
+    private func requireActiveLease(at: Date) throws {
         let status = transition(.status, at: at).1
         if let reason = status.reason { throw ClassroomError(reason) }
         if status.leaseSeconds <= 0 { throw ClassroomError("GAME_PAUSED") }
@@ -455,7 +500,8 @@ final class Classroom {
               let daily = body["gameDailyMinutes"] as? Int,
               (1...rules.policy.sessionMaxMinutes).contains(session), (1...rules.policy.dailyMaxMinutes).contains(daily)
         else { throw ClassroomError("GAME_SETTINGS_INVALID") }
-        guard state.current == nil else { throw ClassroomError("SESSION_ACTIVE") }
+        // Unfinished legacy games remain archived while Sky Isles uses the same time budget.
+        guard state.current == nil || state.current?.game != nil else { throw ClassroomError("SESSION_ACTIVE") }
         let (clock, _) = transition(.pause, at: now())
         try update {
             $0.gameClock = clock

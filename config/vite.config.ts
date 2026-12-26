@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => ({
   // iOS loads both practice modules from the installed pack over the native bridge.
   resolve: {
     alias:
-      mode === 'ios-offline'
+      mode === 'ios-offline' || mode === 'ios-sky'
         ? [
             {
               find: /^\.\.\/\.\.\/content\/(word-practice\/lessons|daily-reading-hanzi)\.json$/,
@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   build: {
-    rollupOptions: { input: ['index.html', 'play.html'] },
+    rollupOptions: { input: ['index.html', mode === 'ios-sky' ? 'sky.html' : 'play.html'] },
     target: ['chrome120', 'edge120', 'firefox121', 'safari17'],
   },
 }));

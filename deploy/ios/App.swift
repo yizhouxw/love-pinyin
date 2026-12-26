@@ -32,6 +32,9 @@ final class LearningSceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 @MainActor
 final class LearningViewController: UIViewController, WKNavigationDelegate, WKScriptMessageHandlerWithReply, UIDocumentPickerDelegate {
+    private var flightApp: Bool { OfflineAssets.entry.lastPathComponent == "sky.html" }
+    override var prefersStatusBarHidden: Bool { flightApp }
+    override var prefersHomeIndicatorAutoHidden: Bool { flightApp }
     private var webView: WKWebView?
     private var recoveryPanel: UIView?
     private var exportFolder: URL?
@@ -93,6 +96,10 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKSc
                 LearningBridge(controller: self), contentWorld: .page, name: "learning"
             )
             let webView = WKWebView(frame: .zero, configuration: config)
+            if flightApp {
+                webView.scrollView.contentInsetAdjustmentBehavior = .never
+                webView.scrollView.bounces = false
+            }
             webView.allowsLinkPreview = false
             webView.navigationDelegate = self
             self.webView = webView
@@ -126,6 +133,16 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKSc
     private func install(_ child: UIView) {
         child.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(child)
+        // Sky fills the display. Its HTML buttons use CSS safe-area insets.
+        if flightApp && child is WKWebView {
+            NSLayoutConstraint.activate([
+                child.topAnchor.constraint(equalTo: view.topAnchor),
+                child.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+                child.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+                child.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            ])
+            return
+        }
         let area = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
             child.topAnchor.constraint(equalTo: area.topAnchor),
@@ -355,15 +372,18 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKSc
             case "classroom" where body.count == 5:
                 guard let method = body["method"] as? String, ["GET", "POST", "PUT", "PATCH"].contains(method),
                       let path = body["path"] as? String, path.count < 240,
-                      let payload = body["payload"] as? String, payload.utf8.count <= 4096,
+                      let payload = body["payload"] as? String,
+                      // The outer JSON string can double the escaped snapshot size.
+                      payload.utf8.count <= (method == "PUT" && path == "/sky" ? 2 * Classroom.skySaveLimit + 128 : 4096),
                       let input = try JSONSerialization.jsonObject(with: Data(payload.utf8)) as? [String: Any]
                 else {
                     replyHandler(nil, "INVALID_BRIDGE_REQUEST")
                     return
                 }
-                let grantsGameTime = path == "/games/heartbeat" || path.hasSuffix("/game-settings")
+                let requiresForeground = (method == "PUT" && path == "/sky")
+                    || path == "/games/heartbeat" || path.hasSuffix("/game-settings")
                     || (path == "/sessions" && input["gameId"] != nil)
-                if grantsGameTime && view.window?.windowScene?.activationState != .foregroundActive {
+                if requiresForeground && view.window?.windowScene?.activationState != .foregroundActive {
                     throw ClassroomError("GAME_PAUSED")
                 }
                 switch (method, path) {
