@@ -42,6 +42,7 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKSc
     private var importingBackup = false
     private var assets: OfflineAssets?
     private var classroom: Classroom?
+    private let skyAudio = SkyAudio()
     private var player: AVPlayer?
     private var playbackId: Int?
     private var lessonId: String?
@@ -210,6 +211,7 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKSc
     }
 
     @objc private func stopPlayback() {
+        skyAudio.stop()
         recognitionPending = nil
         recognitionRecorder.discard()
         #if DEBUG
@@ -407,6 +409,23 @@ final class LearningViewController: UIViewController, WKNavigationDelegate, WKSc
                 replyHandler(true, nil)
             case "practicePacks" where body.count == 2:
                 replyHandler(try assets.responseData("practice-packs"), nil)
+            case "skyStop" where flightApp && body.count == 2:
+                skyAudio.stop()
+                replyHandler(true, nil)
+            case "skyPlay", "skyEffect":
+                guard flightApp, body.count == 3,
+                      view.window?.windowScene?.activationState == .foregroundActive
+                else { throw ClassroomError("AUDIO_UNAVAILABLE") }
+                if operation == "skyPlay", let key = body["clip"] as? String,
+                   key.utf8.count <= 160, let file = assets.skyClip(key) {
+                    try skyAudio.play(AVAudioPlayer(contentsOf: file), reply: replyHandler)
+                } else if operation == "skyEffect", let event = body["event"] as? String,
+                          let data = SkyAudio.tone(event) {
+                    try skyAudio.play(AVAudioPlayer(data: data), reply: nil)
+                    replyHandler(true, nil)
+                } else {
+                    throw ClassroomError("AUDIO_UNAVAILABLE")
+                }
             case "playLesson" where body.count == 4:
                 guard let id = body["id"] as? Int, id > 0,
                       let audioId = body["audioId"] as? String, audioId.count < 128,
@@ -630,5 +649,120 @@ private final class LearningBridge: NSObject, WKScriptMessageHandlerWithReply {
             return
         }
         controller.userContentController(userContentController, didReceive: message, replyHandler: replyHandler)
+    }
+}
+
+// Keep feedback on a separate channel so it cannot truncate a teaching clip.
+@MainActor
+private final class SkyAudio: NSObject, AVAudioPlayerDelegate {
+    private var speech: AVAudioPlayer?
+    private var effect: AVAudioPlayer?
+    private var pending: ((Any?, String?) -> Void)?
+    private var active = false
+
+    func play(_ next: AVAudioPlayer, reply: ((Any?, String?) -> Void)?) throws {
+        if !active {
+            let session = AVAudioSession.sharedInstance()
+            try session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try session.setActive(true)
+            active = true
+        }
+        if let reply {
+            finishSpeech(false)
+            speech = next
+            pending = reply
+        } else {
+            effect?.stop()
+            effect = next
+        }
+        next.delegate = self
+        guard next.duration.isFinite, next.duration > 0, next.play() else {
+            finish(next, success: false)
+            if reply == nil { throw ClassroomError("AUDIO_UNAVAILABLE") }
+            return
+        }
+        // Some route changes can leave a player without a delegate callback.
+        DispatchQueue.main.asyncAfter(deadline: .now() + next.duration + 2) { [weak self, weak next] in
+            if let next { self?.finish(next, success: false) }
+        }
+    }
+
+    func stop() {
+        finishSpeech(false)
+        effect?.stop()
+        effect = nil
+        deactivateIfIdle()
+    }
+
+    private func finishSpeech(_ success: Bool) {
+        speech?.stop()
+        speech = nil
+        let reply = pending
+        pending = nil
+        if success { reply?(true, nil) }
+        else { reply?(nil, "AUDIO_INTERRUPTED") }
+    }
+
+    private func finish(_ player: AVAudioPlayer, success: Bool) {
+        if player === speech { finishSpeech(success) }
+        else if player === effect {
+            effect?.stop()
+            effect = nil
+        } else { return }
+        // Consecutive syllables share one session across the WebKit round trip.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            self?.deactivateIfIdle()
+        }
+    }
+
+    private func deactivateIfIdle() {
+        guard active, speech == nil, effect == nil else { return }
+        try? AVAudioSession.sharedInstance().setActive(false)
+        active = false
+    }
+
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        finish(player, success: flag)
+    }
+
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        finish(player, success: false)
+    }
+
+    // Short mono 16-bit WAV sweeps, generated locally like the Web Audio feedback.
+    static func tone(_ event: String) -> Data? {
+        let low: Double, high: Double, duration: Double
+        switch event {
+        case "pickup": (low, high, duration) = (870, 1430, 0.093)
+        case "start": (low, high, duration) = (90, 320, 0.54)
+        case "win": (low, high, duration) = (450, 1100, 0.32)
+        case "wind": (low, high, duration) = (145, 45, 0.24)
+        default: return nil
+        }
+        let rate = 22050
+        let count = Int(Double(rate) * duration)
+        var wav = Data("RIFF".utf8)
+        func append<T: FixedWidthInteger>(_ value: T) {
+            withUnsafeBytes(of: value.littleEndian) { wav.append(contentsOf: $0) }
+        }
+        append(UInt32(36 + count * 2))
+        wav.append(contentsOf: "WAVEfmt ".utf8)
+        append(UInt32(16))
+        append(UInt16(1))
+        append(UInt16(1))
+        append(UInt32(rate))
+        append(UInt32(rate * 2))
+        append(UInt16(2))
+        append(UInt16(16))
+        wav.append(contentsOf: "data".utf8)
+        append(UInt32(count * 2))
+        var phase = 0.0
+        for i in 0..<count {
+            let t = Double(i) / Double(rate)
+            let gain = min(t / 0.017, exp(-6 * (t - 0.017) / (duration - 0.017)))
+            append(Int16(1540 * gain * sin(phase)))
+            phase += 2 * Double.pi * low * pow(high / low, t / duration) / Double(rate)
+        }
+        return wav
     }
 }

@@ -59,20 +59,38 @@ export interface FlightSound {
   effect(event: 'pickup' | 'start' | 'win' | 'wind'): void;
 }
 export class Speaker implements FlightSound {
+  private readonly ios =
+    typeof window !== 'undefined' &&
+    (window as Window & { __lovePinyinIOS?: boolean }).__lovePinyinIOS === true;
   private context?: AudioContext;
   private current = new Set<AudioBufferSourceNode | OscillatorNode>();
   private cache = new Map<string, AudioBuffer>();
   private generation = 0;
   unlock() {
+    if (this.ios) return;
     this.context ??= new AudioContext();
     if (this.context.state !== 'running') void this.context.resume();
   }
   stop() {
     this.generation++;
+    if (this.ios) {
+      void nativeOperation('skyStop').catch(() => {});
+      return;
+    }
     for (const source of this.current) source.stop();
     this.current.clear();
   }
   async play(clips: string[]) {
+    if (this.ios) {
+      // skyPlay replaces speech only. Keep the takeoff effect under the first prompt.
+      const token = ++this.generation;
+      for (const clip of clips) {
+        const done = await nativeOperation<boolean>('skyPlay', { clip });
+        if (token !== this.generation) return;
+        if (done !== true) throw new Error('Audio unavailable');
+      }
+      return;
+    }
     this.stop();
     this.unlock();
     const token = this.generation;
@@ -111,6 +129,10 @@ export class Speaker implements FlightSound {
     }
   }
   effect(event: 'pickup' | 'start' | 'win' | 'wind') {
+    if (this.ios) {
+      void nativeOperation('skyEffect', { event }).catch(() => {});
+      return;
+    }
     const ctx = this.context;
     if (!ctx || ctx.state !== 'running') return;
     const osc = ctx.createOscillator(),

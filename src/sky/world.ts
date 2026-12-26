@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { makePilot } from './models';
-import { makeIsland, makeCloud, makeBalloon } from './islands';
+import { cumulus, cloudBank } from './atmosphere';
+import { makeIsland, makeBalloon } from './islands';
 import { makeFriend } from './friend';
 
 const { sin, cos, PI, min, max, exp } = Math;
@@ -76,7 +77,7 @@ function mountain(layer: number) {
   const geo = new T.BufferGeometry(),
     positions: number[] = [],
     colors: number[] = [];
-  const color = new T.Color([0x92cef0, 0x72b1d3, 0x56a7c5][layer]);
+  const color = new T.Color([0xa6d8f7, 0x84badd, 0x71adc5][layer]);
   const pale = new T.Color(0xe7f9ff);
   function ridge(x: number) {
     return (
@@ -124,7 +125,8 @@ export class SkyWorld {
   private pilot = makePilot();
   private friends = Array.from({ length: 4 }, () => makeFriend());
   private land: ReturnType<typeof makeIsland>[] = [];
-  private clouds = Array.from({ length: 20 }, (_, i) => makeCloud(i * 103 + 1));
+  private banks = [cumulus(1023), cumulus(718)];
+  private clouds = Array.from({ length: 20 }, (_, i) => cloudBank(this.banks[i % 2]!, i * 3.531));
   private ridges = [0, 1, 2].map(mountain);
   private balloon = makeBalloon();
   private winds = [ribbon(0xffac29, 0.22, 64), ribbon(0xffec8c, 0.63, 64), ribbon(0xfffbd3, 1, 64)];
@@ -197,9 +199,9 @@ export class SkyWorld {
     });
     this.camera.position.set(0, 0, 9);
     this.scene.fog = new T.FogExp2(0xd4f2ff, 0.015);
-    const key = new T.DirectionalLight(0xfff2d5, 2.1);
+    const key = new T.DirectionalLight(0xffedd2, 2.52);
     key.position.set(-5, 8, 5);
-    const rim = new T.DirectionalLight(0xffefe2, 1.1);
+    const rim = new T.DirectionalLight(0xffe7bb, 1.49);
     rim.position.set(3, 4, -6);
     const trim = new T.MeshPhongMaterial({ color: 0xffb52a, emissive: 0xb45103, shininess: 36 });
     this.gate.add(new T.Mesh(new T.TorusGeometry(1, 0.083, 12, 72), trim));
@@ -220,7 +222,7 @@ export class SkyWorld {
     }
     this.scene.add(
       this.gate,
-      new T.HemisphereLight(0xfffafe, 0xaca5c6, 2),
+      new T.HemisphereLight(0xebf6ff, 0xafa2b1, 1.83),
       key,
       rim,
       this.pilot.root,
@@ -283,6 +285,7 @@ export class SkyWorld {
     cancelAnimationFrame(this.frame);
     this.resize.disconnect();
     clear(this.scene);
+    this.banks.forEach((bank) => bank.dispose());
     this.sparks.dispose();
     this.renderer.dispose();
   }
@@ -333,7 +336,7 @@ export class SkyWorld {
     const drift = sin(t * 0.24) * 0.013 - this.bank * 0.025;
     this.ridges.forEach((r, i) => {
       this.place(r, 0.5 + drift * (i + 1), 0.5, -58 + i * 4, this.h);
-      r.scale.x *= this.camera.aspect * 1.22;
+      r.scale.x *= Math.max(0.96, this.camera.aspect) * 1.22;
     });
     this.clouds.forEach((cloud, i) => {
       const near = i > 13;
@@ -349,14 +352,14 @@ export class SkyWorld {
         );
         return;
       }
-      const x = ((i * 0.372 + (0.0025 + (i % 5) * 0.0015) * t) % 1) * 1.65 - 0.325;
-      const y = near ? 0.93 + 0.042 * cos(i * 7) : 0.05 + ((i * 0.271) % 0.78);
+      const x = ((i * 0.362 + (0.0025 + (i % 5) * 0.0015) * t) % 1) * 1.65 - 0.325;
+      const y = near ? 0.93 + 0.042 * cos(i * 7) : 0.05 + ((i * 0.316) % 0.78);
       this.place(
         cloud,
         x,
         y + 0.014 * sin(t * 0.35 + i),
         near ? -5 : -26 - i,
-        short * (near ? 0.094 : 0.034 + (i % 4) * 0.012),
+        short * (near ? 0.128 : 0.038 + (i % 5) * 0.012),
       );
     });
     const dock = s.view === 'dock' || s.view === 'finish',
@@ -376,14 +379,31 @@ export class SkyWorld {
             ? glide
               ? 0.02
               : 0.988
-            : 0.74;
-      const y = i === 0 ? (dock ? 0.67 : 0.56) : i === 1 ? 0.74 : 0.185;
+            : wide
+              ? dock
+                ? 0.5
+                : 0.884
+              : 0.831;
+      const y =
+        i === 0
+          ? dock
+            ? 0.67
+            : 0.48
+          : i === 1
+            ? dock
+              ? 0.74
+              : 0.6
+            : wide
+              ? dock
+                ? 0.1
+                : 0.586
+              : 0.246;
       const size = i === 0 ? (dock ? 0.098 : 0.08) : i === 1 ? 0.082 : 0.027;
       this.place(
         island.root,
         x + drift,
         y + 0.013 * sin(t * 0.56 + i * 7),
-        i === 2 ? -25 : -12 + i * 2,
+        i === 2 ? -32 : -12 + i * 2,
         short * size,
       );
       island.root.rotation.set(
@@ -394,7 +414,13 @@ export class SkyWorld {
       );
       island.animate(t);
     });
-    this.place(this.balloon, 0.86 + drift * 2, 0.24 + sin(t * 0.6) * 0.022, -7, short * 0.046);
+    this.place(
+      this.balloon,
+      (dock ? 0.86 : wide ? 0.634 : 0.273) + drift * 2,
+      (dock ? (wide ? 0.23 : 0.38) : wide ? 0.123 : 0.232) + sin(t * 0.6) * 0.022,
+      -7,
+      short * (wide ? 0.034 : 0.046),
+    );
     this.balloon.rotation.z = sin(t * 0.6) * 0.08;
   }
   private draw = (now: number) => {
@@ -445,11 +471,15 @@ export class SkyWorld {
         (i - (s.count - 1) / 2) * (s.count === 4 ? 0.221 : s.count === 3 ? 0.29 : 0.35) +
         0.012 * sin(t * 0.92 + i * 2.5);
       const y =
-        (s.count === 4 && !wide ? (i % 2 ? 0.51 : 0.34) : 0.412 + (i % 2 ? 0.054 : -0.04)) +
+        (s.count === 4 && !wide
+          ? i % 2
+            ? 0.51
+            : 0.34
+          : (wide ? 0.342 : 0.412) + (i % 2 ? 0.068 : -0.036)) +
         0.013 * sin(2 * t + i);
       const r = min(
         this.w * (s.count === 4 ? 0.084 : 0.098),
-        this.h * (wide && s.count === 4 ? 0.1 : 0.103),
+        this.h * (wide ? (s.count === 4 ? 0.088 : 0.096) : 0.103),
       );
       this.anchors.push({ x, y, r });
       const active = i === s.approach;
@@ -524,24 +554,24 @@ export class SkyWorld {
             ? altitude(s.tone, this.u)
             : a
               ? a.y + 0.114
-              : (this.direction?.y ?? 0.8);
+              : (this.direction?.y ?? (wide ? 0.855 : 0.79));
     const bank = clamp((tx - this.x) * 4 + 0.5) * 2 - 1;
     this.bank = lerp(this.bank, bank, smooth * 0.72);
     this.x = lerp(this.x, tx, smooth);
     this.y = lerp(this.y, ty, smooth);
     const plane = this.pilot.root;
     const size = dock
-      ? min(this.w * 0.193, this.h * 0.198)
+      ? min(this.w * 0.212, this.h * 0.206)
       : race
         ? short * 0.083
         : glide
           ? short * 0.071
           : a
             ? short * 0.068
-            : short * 0.145;
-    const yaw = dock ? 2.46 : glide ? -PI / 2 : -this.bank * 0.45;
+            : short * (wide ? 0.177 : 0.172);
+    const yaw = dock ? 2.46 : glide ? -PI / 2 : -0.16 - this.bank * 0.45;
     this.yaw = lerp(this.yaw, yaw, smooth);
-    this.roll = lerp(this.roll, dock ? -0.126 : glide ? 0 : -this.bank * 0.52, smooth);
+    this.roll = lerp(this.roll, dock ? -0.126 : glide ? 0 : -0.065 - this.bank * 0.52, smooth);
     const pitch = glide
       ? Math.atan(
           ((altitude(s.tone, this.u - 0.016) - altitude(s.tone, this.u + 0.016)) * this.h) /
@@ -549,7 +579,7 @@ export class SkyWorld {
         )
       : dock
         ? -0.13
-        : -0.12 + (0.5 - this.y) * 0.6;
+        : 0.265 + (this.y - 0.5) * 0.18;
     plane.rotation.set(pitch, this.yaw, this.roll + 0.033 * sin(t * 1.6), 'YXZ');
     this.planeSize = lerp(this.planeSize || size, size, smooth);
     this.place(plane, this.x, this.y + sin(t * 2) * 0.01, 1.5, this.planeSize);

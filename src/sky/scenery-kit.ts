@@ -1,3 +1,4 @@
+import { grain } from './surfaces';
 import * as T from 'three';
 
 export function randomSource(seed: number) {
@@ -53,6 +54,7 @@ export class Batch {
     turn: number | T.Quaternion = 0,
     rx = 0,
     ry = 0,
+    illumination?: (point: T.Vector3) => number,
   ) {
     const q =
       typeof turn === 'number' ? this.rotation.setFromEuler(this.angles.set(rx, ry, turn)) : turn;
@@ -69,7 +71,7 @@ export class Batch {
       const norm = this.normal.fromBufferAttribute(n, i).applyNormalMatrix(this.normalMatrix);
       this.positions.push(pt.x, pt.y, pt.z);
       this.normals.push(norm.x, norm.y, norm.z);
-      const light = 1 + Math.min(0, norm.y) * 0.32;
+      const light = (1 + Math.min(0, norm.y) * 0.32) * (illumination?.(pt) ?? 1);
       // Warm the crown of each form and cool the occluded lower edge.
       const crown = Math.max(0, norm.y) ** 2;
       this.colors.push(r * light + 0.082 * crown, green * light + 0.046 * crown, b * light + 0.009);
@@ -133,7 +135,7 @@ export class Batch {
     geo.setIndex(this.faces);
     const mat = this.shadow
       ? new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false })
-      : new T.MeshLambertMaterial({ vertexColors: true });
+      : grain(new T.MeshLambertMaterial({ vertexColors: true }), 'stone');
     return new T.Mesh(geo, mat);
   }
 }

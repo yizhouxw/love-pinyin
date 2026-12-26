@@ -8,14 +8,31 @@ const cream = 0xffefcf,
   gold = 0xffb712,
   navy = 0x293755;
 const seasons = [
-  { grass: 0xa6db38, edge: 0x539531, leaf: 0x64b32b, tip: 0xbada28, rock: 0x908890 },
+  { grass: 0xa3c941, edge: 0x387037, leaf: 0x639d26, tip: 0xb8da35, rock: 0x908890 },
   { grass: 0xb9df65, edge: 0x5db76e, leaf: 0xff719e, tip: 0xffb2bd, rock: 0xb88a98 },
   { grass: 0xf3be46, edge: 0xc67621, leaf: 0xf76520, tip: 0xffaf0a, rock: 0xad7670 },
   { grass: 0xf4ffff, edge: 0x75dcca, leaf: 0x1bafa0, tip: 0xc6ffff, rock: 0x7497bf },
 ] as const;
 const rock = new T.DodecahedronGeometry(1);
+// Share all six vertices across the eight faces of each grain or leaf.
+// This keeps even the densest island within the 16-bit index range.
+const leaf = new T.BufferGeometry();
+leaf.setAttribute(
+  'position',
+  new T.Float32BufferAttribute([0, 1, 0, 0, -1, 0, 0, 0, 1, 1, 0, 0, 0, 0, -1, -1, 0, 0], 3),
+);
+leaf.setIndex([0, 2, 3, 0, 3, 4, 0, 4, 5, 0, 5, 2, 1, 3, 2, 1, 4, 3, 1, 5, 4, 1, 2, 5]);
+leaf.computeVertexNormals();
+const crown = new T.SphereGeometry(1, 5, 3);
+const meadow = new T.RingGeometry(0, 2.93, 44, 12).rotateX(-Math.PI / 2);
 const tau = Math.PI * 2;
 const { sin, cos } = Math;
+
+function cliffLight({ x, y, z }: T.Vector3) {
+  // Vertical seams in the stone, with a deeper shadow under the grassy lip.
+  const seam = sin(x * 13 + z * 9 + y * 2) * 0.14 + cos(z * 18 - x * 8) * 0.1;
+  return 0.52 + Math.min(0.44, (y + 3.6) * 0.19) + seam - Math.max(0, y + 0.94) * 0.78;
+}
 
 function mill(b: Batch) {
   b.ring(cream, 0, 1.12, 0, 0.57, 0.83, 2.24, 28);
@@ -32,6 +49,44 @@ function mill(b: Batch) {
       0.15,
       24,
     );
+  // Overlapping terracotta tiles and exposed rafters below the eaves.
+  for (let row = 0; row < 4; row++) {
+    const count = 24 - row * 5;
+    for (let i = 0; i < count; i++) {
+      const a = ((i + row * 0.5) * tau) / count;
+      const radius = 0.735 - row * 0.14;
+      b.add(
+        leaf,
+        i % 3 ? 0xff663a : 0xe54324,
+        radius * sin(a),
+        2.36 + row * 0.13,
+        radius * cos(a),
+        0.116,
+        0.047,
+        0.15,
+        new T.Quaternion().setFromEuler(new T.Euler(0.72, a, 0, 'YXZ')),
+      );
+      if (!row && i % 2 === 0)
+        b.box(wood, 0.63 * sin(a), 2.115, 0.63 * cos(a), 0.075, 0.115, 0.18, 0, 0, a);
+    }
+  }
+  for (let i = -8; i <= 8; i++) {
+    const a = i * 0.21;
+    const y = 0.37 + ((i * i) % 5) * 0.11;
+    const radius = 0.83 - y * 0.116;
+    b.box(
+      i % 2 ? 0xeac399 : 0xffdaab,
+      radius * sin(a),
+      y,
+      radius * cos(a),
+      0.136,
+      0.062,
+      0.032,
+      0,
+      0,
+      a,
+    );
+  }
   b.ball(gold, 0, 2.98, 0, 0.11);
   for (let i = -2; i <= 2; i++) {
     const x = sin(i * 0.78) * 0.67,
@@ -42,6 +97,9 @@ function mill(b: Batch) {
   }
   b.box(wood, 0, 0.44, 0.81, 0.64, 0.88, 0.22);
   b.box(0xcc6b31, 0, 0.41, 0.93, 0.47, 0.82, 0.04);
+  for (let i = -2; i <= 2; i++)
+    b.box(i % 2 ? honey : 0xd87a38, i * 0.09, 0.41, 0.955, 0.082, 0.8, 0.024);
+  for (const y of [0.13, 0.67]) b.box(wood, -0.145, y, 0.97, 0.19, 0.05, 0.02);
   b.ball(gold, 0.15, 0.34, 0.98, 0.05);
   for (const side of [-1, 1]) b.box(red, side * 0.2, 0.97, 0.9, 0.57, 0.11, 0.56, -side * 0.49);
   const blades = new Batch();
@@ -99,6 +157,12 @@ function cottage(b: Batch) {
         0.084,
       );
   }
+  for (const side of [-1, 1]) {
+    b.box(wood, side * 0.54, 0.44, 0.55, 0.079, 0.9, 0.091);
+    b.box(honey, side * 0.4, 0.78, 0.55, 0.34, 0.06, 0.07, -side * 0.72);
+    b.box(wood, side * 0.3, 1.15, 0.583, 0.78, 0.075, 0.106, -side * 0.64);
+  }
+  b.box(wood, 0.29, 0.35, 0.6, 0.43, 0.05, 0.16);
   b.rod(red, [0, 1.5, -0.8], [0, 1.5, 0.8], 0.105);
 }
 
@@ -138,7 +202,9 @@ function wharf(b: Batch) {
 }
 
 function cascade(b: Batch, x: number, z: number) {
-  const blue = 0x50ceff;
+  const blue = 0x439fda;
+  const flow = (f: number) => 0.54 * Math.sqrt(f);
+  const heights = [0, 0.04, 0.25, 0.58, 1];
   b.ball(blue, x, 0.008, z - 1.09, 0.62, 0.065, 1.35);
   const foam = new Batch();
   for (let i = -4; i <= 4; i++) {
@@ -147,9 +213,21 @@ function cascade(b: Batch, x: number, z: number) {
     const c = i % 3 === 0 ? 0xa8f5ff : i % 2 ? blue : 0x7eeaff;
     b.rod(c, [px, 0.018, z - 0.61], [px, 0.018, pz], 0.098);
     b.ball(c, px, 0, pz, 0.1, 0.11, 0.14);
-    b.rod(c, [px, 0, pz + 0.045], [px, -2.48, pz + 0.35], 0.094);
-    b.ball(0xe1ffff, px, -2.47 + sin(i) * 0.06, pz + 0.35, 0.24, 0.17, 0.25);
-    if (i % 2 === 0) b.ball(0xf1ffff, px, -2.58 + cos(i) * 0.07, pz + 0.55, 0.18, 0.13, 0.16);
+    const stream = (f: number): Point => [px + i * f * 0.022, -2.48 * f, pz + flow(f)];
+    for (let j = 1; j < heights.length; j++) {
+      const from = stream(heights[j - 1]!);
+      const to = stream(heights[j]!);
+      b.rod(c, from, to, 0.096 + j * 0.006);
+      if (i % 2) {
+        from[2] += 0.104;
+        to[2] += 0.104;
+        b.rod(0xe1ffff, from, to, 0.021);
+      }
+    }
+    const [sx, sy, sz] = stream(1);
+    b.ball(0xe1ffff, sx, sy + sin(i) * 0.06, sz, 0.24, 0.17, 0.25);
+    if (i % 2 === 0) b.ball(0xf1ffff, sx, sy - 0.12 + cos(i) * 0.07, sz + 0.2, 0.18, 0.13, 0.16);
+    b.ball(0xbcedff, sx, sy - 0.21, sz + 0.04, 0.14, 0.17 + 0.13 * sin(i), 0.13);
     for (let j = 0; j < 2; j++) {
       foam.ball(
         0xffffff,
@@ -173,11 +251,15 @@ function cascade(b: Batch, x: number, z: number) {
     mesh,
     animate(t: number) {
       for (let i = 0; i < phases.length; i++) {
-        const f = (phases[i]! + t * 0.61) % 1;
+        const age = (phases[i]! + t * 0.61) % 1;
+        const f = age * age;
+        const dx = (Math.floor(i / 2) - 4) * f * 0.022;
+        const dz = flow(f);
         const scale = Math.min(1, f * 10, (1 - f) * 10);
         for (let j = i * stride; j < (i + 1) * stride; j++) {
+          pos.setX(j, original[j * 3]! + dx);
           pos.setY(j, original[j * 3 + 1]! * scale - f * 2.48);
-          pos.setZ(j, original[j * 3 + 2]! + f * 0.305);
+          pos.setZ(j, original[j * 3 + 2]! + dz);
         }
       }
       pos.needsUpdate = true;
@@ -209,10 +291,25 @@ export function makeIsland(theme: number, variant: number) {
   const b = new Batch(),
     shade = new Batch(true);
   const root = new T.Group();
-  b.add(rock, s.rock, 0.18, -2.36, 0.09, 0.92, 1.2, 0.85, -0.27);
+  b.add(rock, s.rock, 0.18, -2.36, 0.09, 0.92, 1.2, 0.85, -0.27, 0, 0, cliffLight);
   b.ring(s.rock, 0, -1.44, 0, 2.87, 0.5, 2.33, 12);
   b.ring(s.edge, 0, -0.34, 0, 3, 2.84, 0.33, 32);
-  b.ring(s.grass, 0, -0.14, 0, 2.91, 3.04, 0.28, 44);
+  b.ring(s.grass, 0, -0.15, 0, 2.91, 3.04, 0.28, 44);
+  b.add(
+    meadow,
+    s.grass,
+    0,
+    0,
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    ({ x, z }) =>
+      0.87 + 0.1 * sin(x * 4 + z * 3) + 0.09 * cos(z * 7) - Math.max(0, x * x + z * z - 6) * 0.12,
+  );
   for (let i = 0; i < 22; i++) {
     const a = (tau * i) / 22;
 
@@ -229,6 +326,22 @@ export function makeIsland(theme: number, variant: number) {
       -sin(a) * 0.59,
       cos(a) * 0.59,
       a,
+      cliffLight,
+    );
+    const rift = a + 0.14;
+    b.add(
+      rock,
+      i % 2 ? 0xbca596 : s.rock,
+      sin(rift) * 2.49,
+      -0.98,
+      cos(rift) * 2.49,
+      0.21 + 0.096 * cos(i),
+      0.62 + 0.26 * sin(i * 5),
+      0.32,
+      -sin(rift) * 0.42,
+      cos(rift) * 0.42,
+      rift,
+      cliffLight,
     );
     b.ball(s.grass, 2.68 * sin(a), -0.24, 2.68 * cos(a), 0.49, 0.23, 0.49);
     if (i % 3 === 0)
@@ -256,6 +369,9 @@ export function makeIsland(theme: number, variant: number) {
       0.68 + random() * 0.74,
       0.7,
       0.26 * i,
+      0,
+      0,
+      cliffLight,
     );
   function tree(x: number, z: number, k: number, pine = false) {
     shade.shade(x, z, k * 0.91, k * 0.58);
@@ -272,9 +388,32 @@ export function makeIsland(theme: number, variant: number) {
         const dx = j * k * 0.34,
           y = (1.21 - Math.abs(j) * 0.26) * k;
         b.rod(wood, [x, 0.45 * k, z], [x + dx, y, z], 0.065 * k);
-        b.ball(j === 0 ? s.tip : s.leaf, x + dx, y, z + j * 0.13, 0.46 * k, 0.48 * k, 0.43 * k);
+        const cz = z + j * 0.13;
+        b.ball(s.leaf, x + dx, y, cz, 0.46 * k, 0.42 * k, 0.43 * k);
+        for (let n = 0; n < (main ? 7 : 4); n++) {
+          const a = n * 2.4 + x;
+          const rise = (0.35 - n * 0.075) * k;
+          const r = k * (0.2 + 0.052 * sin(n * 5 + x));
+          const cx = x + dx + sin(a) * k * 0.35;
+          const cy = y + rise;
+          const depth = cz + cos(a) * k * 0.34;
+          b.add(crown, n < 3 ? s.tip : n < 6 ? s.leaf : s.edge, cx, cy, depth, r, r * 0.87, r);
+          if (main)
+            for (let m = -1; m <= 1; m++)
+              b.add(
+                leaf,
+                m ? s.leaf : s.tip,
+                cx + m * r * 0.57,
+                cy + r * 0.62,
+                depth + r * 0.52,
+                r * 0.32,
+                r * 0.63,
+                r * 0.25,
+                -m * 0.86 + sin(a) * 0.5,
+              );
+        }
       }
-      b.ball(s.tip, x - 0.1 * k, k, z + 0.27 * k, 0.35 * k, 0.34 * k, 0.34 * k);
+      b.ball(s.leaf, x - 0.1 * k, k, z + 0.27 * k, 0.35 * k, 0.34 * k, 0.34 * k);
     }
   }
   for (let i = 0; i < 8; i++) {
@@ -314,25 +453,49 @@ export function makeIsland(theme: number, variant: number) {
         0.03,
         0.24,
       );
-    for (let j = 0; j < 3; j++)
-      for (let i = 0; i < 10; i++) {
-        const x = 0.83 + i * 0.147,
-          z = 0.78 + j * 0.41 - i * 0.017;
-        b.ball(s.edge, x, 0.07, z, 0.2, 0.11, 0.24);
+    for (let j = 0; j < 3; j++) {
+      for (let i = 0; i < 14; i++) {
+        const x = 0.79 + i * 0.105;
+        const z = 0.74 + j * 0.39 - i * 0.012 + 0.09 * sin(i * 0.23);
+        b.ball(0x89942a, x, 0.045, z, 0.134, 0.086, 0.218);
+        if (i % 2 === 0) b.box(0xd1ae83, x + 0.05, 0.048, z + 0.21, 0.206, 0.105, 0.085, 0, 0, 0.1);
         for (let n = 0; n < 3; n++) {
-          const y = 0.16 + random() * 0.18;
-          b.ball(
-            theme === 1 ? s.leaf : theme === 3 ? s.grass : n % 2 ? gold : 0xffdb37,
-            x + random() * 0.09,
-            y,
-            z + n * 0.085,
-            0.082,
-            0.155,
-            0.076,
-            -0.28,
-          );
+          const y = 0.29 + random() * 0.17 + (2 - j) * 0.056;
+          const px = x + random() * 0.064;
+          const pz = z + n * 0.105 - 0.096;
+          const grain = theme === 1 ? s.leaf : theme === 3 ? s.grass : n % 2 ? gold : 0xffda37;
+          const lean = 0.05 + random() * 0.085;
+          b.add(leaf, 0xd7ba24, px, y / 2, pz, 0.023, y * 0.57, 0.019, -0.06);
+          for (const side of [-1, 1])
+            b.add(
+              leaf,
+              side > 0 ? 0xb6bd2c : 0xe2ce39,
+              px + side * 0.048,
+              y * 0.49,
+              pz + 0.034,
+              0.033,
+              y * 0.39,
+              0.025,
+              -side * 0.47,
+            );
+          // The ear bends downwind, with alternating kernels on either side.
+          for (let m = 0; m < 5; m++) {
+            const f = m / 4;
+            b.add(
+              leaf,
+              m % 2 ? grain : theme === 1 || theme === 3 ? s.tip : 0xffeb82,
+              px + lean * f,
+              y + 0.035 - f * f * 0.092,
+              pz + (m % 2) * 0.026,
+              0.032,
+              0.057 - f * 0.022,
+              0.03,
+              -1.11 - f * 1.37,
+            );
+          }
         }
       }
+    }
   } else if (variant === 1) {
     bridge(b);
     tree(-1.25, -0.43, 1.29);
@@ -360,6 +523,21 @@ export function makeIsland(theme: number, variant: number) {
     if (z > 1.5 && (Math.abs(x - waterX) < 0.6 || (main && Math.abs(x) < 0.72))) continue;
     const r = 0.15 + random() * 0.21;
     b.ball(i % 3 ? s.edge : s.leaf, x, 0.04, z, r, r * 0.7, r);
+    for (let n = -3; n <= 3; n++) {
+      const a = n * 0.41;
+      b.add(
+        leaf,
+        n % 2 ? s.leaf : s.tip,
+        x + sin(a) * r * 0.74,
+        r * 0.59,
+        z + cos(a) * r * 0.78,
+        r * 0.19,
+        r * (0.32 + 0.14 * sin(i + n)),
+        r * 0.12,
+        -a,
+        0.47,
+      );
+    }
     const c = i % 3 ? cream : gold;
     shade.shade(x, z, r * 1.46, r * 1.28);
     if (main && i % 4 === 0) {
@@ -415,20 +593,6 @@ export function makeBalloon() {
   b.ring(gold, 0, -0.78, 0, 0.29, 0.24, 0.14);
   b.ring(wood, 0, -1.22, 0, 0.25, 0.19, 0.28, 8);
   b.ring(honey, 0, -1.1, 0, 0.27, 0.27, 0.075, 8);
-  root.add(b.mesh());
-  return root;
-}
-
-export function makeCloud(seed: number) {
-  const root = new T.Group(),
-    b = new Batch(),
-    random = randomSource(seed);
-  b.ball(0xf2f4ff, 0, -0.3, 0, 2.86, 0.64, 1.04);
-  for (let i = -3; i <= 3; i++) {
-    const r = 1.29 - Math.abs(i) * 0.25;
-    b.ball(0xfffaff, i * 0.8, r * 0.56 - 0.52, 0, r, r * (0.79 + random() * 0.51), r);
-    b.ball(0xfafaff, i * 0.73, -0.29, 0.6, r * 0.76, r * 0.62, r * 0.63);
-  }
   root.add(b.mesh());
   return root;
 }

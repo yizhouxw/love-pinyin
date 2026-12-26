@@ -1,3 +1,4 @@
+import { Fleece } from './fleece';
 import * as T from 'three';
 import { group, Parts, type Point } from './model-kit';
 
@@ -96,10 +97,20 @@ function goggles(p: Parts) {
 function wing(root: T.Group, s: number, mat: T.Material) {
   const pivot = group(root, 0.81 * s, 0.024, -0.077);
   const p = new Parts();
+  const plumage = new Fleece(193);
   p.oval(0xffe1a2, 0.3 * s, 0, 0, 0.401, 0.258, 0.139, s * 0.25);
   for (let i = 0; i < 3; i++) {
     const x = 0.378 + i * 0.077,
       y = -0.164 + i * 0.198;
+    plumage.oval(
+      0xffefdc,
+      425,
+      0.067,
+      [x * s, y, 0],
+      [0.309 + i * 0.071, 0.132, 0.138],
+      [s * 0.88, 0.34, 0.1],
+      (i * 0.31 - 0.092) * s,
+    );
     p.oval(
       0xffefd5,
       x * s,
@@ -125,6 +136,7 @@ function wing(root: T.Group, s: number, mat: T.Material) {
     );
   }
   p.shade((x) => 0.6 + 0.4 * Math.min(1, Math.abs(x) * 3));
+  plumage.attach(pivot);
   p.finish(pivot, mat);
   return pivot;
 }
@@ -132,8 +144,11 @@ function wing(root: T.Group, s: number, mat: T.Material) {
 // Local +Z faces the camera. Project the label at (0, -0.2, 0.98) on the unpainted belly.
 export function makeFriend() {
   const root = new T.Group();
-  const plush = new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x645756 });
+  const plush = new T.MeshLambertMaterial({ vertexColors: true, emissive: 0x382d28 });
   const gloss = new T.MeshPhongMaterial({ vertexColors: true, shininess: 36, specular: 0x615042 });
+  new Fleece(1570)
+    .oval(0xfff4db, 14500, 0.091, [0, 0, 0], [1, 1, 1], [0.13, -0.63, -0.1])
+    .attach(root);
   const cloud = new Parts();
   cloud.oval(milk, 0, 0, 0, 1, 1, 1, 0, 0, 0, 32);
   for (let i = 0; i < 24; i++) {
@@ -158,7 +173,7 @@ export function makeFriend() {
       0xff9792,
       s * 0.499,
       0.414,
-      0.779,
+      0.825,
       0.144,
       0.078,
       0.033,
@@ -167,14 +182,14 @@ export function makeFriend() {
       -0.416,
       16,
     );
-    cloud.oval(0xffc0ad, s * 0.509, 0.434, 0.801, 0.073, 0.019, 0.012, 0, s * 0.57, -0.416);
+    cloud.oval(0xffc0ad, s * 0.509, 0.434, 0.842, 0.073, 0.019, 0.012, 0, s * 0.57, -0.416);
     cloud.oval(0xffb842, s * 0.374, -0.894, 0.026, 0.126, 0.212, 0.142, s * 0.31);
     cloud.oval(butter, s * 0.406, -1, 0.101, 0.103, 0.095, 0.079);
   }
   cloud.shade(
     (x, y, z) =>
       1.01 +
-      0.55 * Math.max(0, -y) -
+      0.28 * Math.max(0, -y) -
       0.39 * Math.exp(-(((y - 0.759) / 0.094) ** 2)) -
       0.19 * Math.exp(-(((Math.abs(x) - 0.89) / 0.19) ** 2 + (z / 0.35) ** 2)),
   );
@@ -182,16 +197,16 @@ export function makeFriend() {
   const cap = new Parts();
   goggles(cap);
   cap.finish(root, gloss);
-  const face = group(root, 0, 0.56, 0.767);
+  const face = group(root, 0, 0.56, 0.835);
   const smile = new Parts();
   smile.oval(0x6d211b, 0, -0.081, 0.114, 0.119, 0.111, 0.033, 0, 0, -0.51, 20);
   smile.oval(0xff7e77, 0, -0.113, 0.153, 0.081, 0.064, 0.021, 0, 0, -0.51, 16);
   const expression = new T.MeshLambertMaterial({ vertexColors: true });
-  const mouth = group(root, 0, 0.56, 0.767);
+  const mouth = group(root, 0, 0.56, 0.835);
   smile.finish(mouth, expression);
   const eyes = new Parts();
   for (const s of sides) {
-    eyes.path(ink, 0.027, [
+    eyes.path(ink, 0.037, [
       [s * 0.186, -0.03, 0.041],
       [s * 0.226, 0.036, -0.016],
       [s * 0.285, 0.054, -0.048],
@@ -209,7 +224,7 @@ export function makeFriend() {
     });
     const blink = Math.max(0, cos(t * 2.1 - 1.13)) ** 112;
     face.scale.y = 1 - 0.58 * blink + 0.093 * joy;
-    face.position.z = 0.767 + 0.018 * blink;
+    face.position.z = 0.835 + 0.018 * blink;
     mouth.scale.y = 1 + 0.134 * joy;
   }
   animate(0, 0);

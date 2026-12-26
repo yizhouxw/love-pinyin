@@ -13,20 +13,40 @@ html,
   --top: env(safe-area-inset-top, 0px);
   --bottom: env(safe-area-inset-bottom, 0px);
   --side: max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
-  --sky: #48b4fa;
+  --sky: #2982dc;
   --pale: #bbebff;
   color: var(--ink);
   position: relative;
   isolation: isolate;
   background:
-    radial-gradient(ellipse 52% 40% at 15% -5%, #fffde378, transparent),
-    linear-gradient(var(--sky), var(--pale) 60%, #ebfcff 90%);
+    radial-gradient(circle at 10% 5%, #fffbdd 0%, #fff3cc98 4%, #f8f2c035 12%, transparent 26%),
+    radial-gradient(ellipse 74% 65% at 36% 0%, #ffffff35, transparent),
+    linear-gradient(var(--sky), #78bffa 46%, var(--pale) 81%, #fff6d5);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   font-size: clamp(17px, 2.7vmin, 26px);
   font-weight: 700;
+}
+/* Thin shafts of sunlight fade before the controls and play area. */
+.sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-conic-gradient(
+    from 10deg at 10% 5%,
+    #fff6c900 0deg,
+    #fff6c915 6deg,
+    #fff6c945 8deg,
+    #fff6c900 11deg,
+    #ffe9b005 15deg,
+    #fffbe943 20deg,
+    #ffeb8100 21deg,
+    #ffeb8100 32deg
+  );
+  mask-image: radial-gradient(circle at 10% 5%, #000 2%, transparent 35%);
 }
 .theme-1 {
   --sky: #71bffc;
