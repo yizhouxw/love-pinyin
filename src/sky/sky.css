@@ -527,3 +527,186 @@ html,
     height: clamp(5px, 1vh, 10px);
   }
 }
+
+.sky .replay-intro,
+.sky .skip-scene,
+.sky .guidance {
+  pointer-events: auto;
+  gap: 0.38em;
+  padding: 0 0.95em;
+  border-radius: 3em;
+  font-size: clamp(16px, 2.8vmin, 25px);
+  color: white;
+  border: 2px solid #ffffffbc;
+  background: #0b365fc4;
+  box-shadow: 0 3px 8px #17355922;
+}
+.flight-controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(6px, 1.3vmin, 13px);
+}
+.sky .guidance {
+  font-size: clamp(14px, 2.6vmin, 24px);
+  padding-inline: 0.6em;
+  border-color: #eafaff;
+}
+.sky .guidance[aria-pressed='true'] {
+  background: #fff9df;
+  color: var(--ink);
+  box-shadow:
+    inset 0 -3px #f9dc9c,
+    0 3px #bd844a;
+}
+.sky .guidance[aria-pressed='true'] svg {
+  color: #097777;
+}
+.sky .progress {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+}
+.sky .progress span {
+  max-width: calc(100vw - 2 * var(--side) - max(400px, 56vmin));
+}
+@media (max-width: 550px) {
+  .sky .progress {
+    position: static;
+    translate: none;
+  }
+  .sky .progress span {
+    max-width: calc(100vw - 2 * var(--side) - 265px);
+  }
+  .sky .progress svg {
+    display: none;
+  }
+  .sky .progress {
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 365px) {
+  .sky .guidance {
+    flex-direction: column;
+    gap: 0;
+    font-size: 12px;
+  }
+}
+.movie-frame {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #00295840, transparent 30%, transparent 67%, #05244b77);
+}
+.sky .skip-scene {
+  position: absolute;
+  top: calc(var(--top) + max(12px, 2.5vmin));
+  right: calc(var(--side) + max(12px, 2.5vmin));
+  padding-inline: 1em 0.67em;
+}
+.dialogue {
+  position: absolute;
+  bottom: calc(var(--bottom) + 6vh);
+  left: 50%;
+  translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  width: max-content;
+  max-width: min(88vw, calc(100vw - 2 * var(--side) - 32px));
+  font-size: clamp(18px, min(5.45vw, 4.5vh), 36px);
+  text-wrap: balance;
+  line-height: 1.42;
+  color: #fff;
+  background: linear-gradient(100deg, #0e3962ef, #092948df);
+  border: 2px solid #fffad4;
+  border-radius: 1.05em;
+  padding: 0.78em 1.45em 0.57em;
+  box-shadow: 0 0.3em 0.8em #0b395c40;
+}
+.dialogue strong {
+  position: absolute;
+  top: 0;
+  translate: 0 -55%;
+  background: linear-gradient(#fff4ad, #ffcd51);
+  border-radius: 2em;
+  color: #753007;
+  padding: 0 1.25em;
+  font-size: 0.77em;
+  border: 2px solid #ffffeb;
+}
+.arrival {
+  position: absolute;
+  top: calc(var(--top) + 7vh);
+  left: 50%;
+  translate: -50% 0;
+  color: white;
+  text-align: center;
+  text-shadow: 0 2px 4px #113660a3;
+}
+.arrival h2 {
+  margin: 0;
+  font-size: clamp(32px, min(10vw, 8.5vh), 68px);
+  letter-spacing: 0.07em;
+  line-height: 1.38;
+}
+.arrival span {
+  font-size: 0.9em;
+}
+.arrival i {
+  animation-duration: inherit;
+  display: block;
+  height: 4px;
+  background: #fff9;
+  border-radius: 2em;
+  overflow: hidden;
+  margin-top: 0.36em;
+}
+.arrival i::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: #ffd253;
+  transform-origin: left;
+  animation: cross-route linear both;
+  animation-duration: inherit;
+}
+@media (aspect-ratio<=1/1) {
+  .arrival {
+    top: calc(var(--top) + max(74px, 9vh));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialogue span {
+    animation: subtitle 0.32s ease-out both;
+  }
+  .arrival {
+    animation-name: island-name;
+    animation-fill-mode: both;
+  }
+}
+@keyframes island-name {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  12%,
+  75% {
+    opacity: 1;
+  }
+}
+@keyframes subtitle {
+  from {
+    opacity: 0;
+    transform: translateY(0.42em);
+  }
+}
+@keyframes cross-route {
+  from {
+    transform: scaleX(0);
+  }
+  85%,
+  to {
+    transform: scaleX(1);
+  }
+}

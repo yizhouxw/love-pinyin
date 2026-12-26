@@ -4,14 +4,19 @@ import { createRoot } from 'react-dom/client';
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
 import { isles, stages, lastLevel, toneIndex, type Task, currentLevel } from './course';
 import { Flight } from './flight';
-import { iosPort, Speaker } from './ports';
+import { opening, journeyMs } from './voyage';
+import { iosPort, Speaker, skyPreferences } from './ports';
 import { SkyWorld, altitude } from './world';
 import { nativeOperation } from '../platform/ios-app';
 import '../app/styles/base.css';
 import './sky.css';
 
-const game = new Flight(iosPort(), new Speaker());
+const game = new Flight(iosPort(), new Speaker(), skyPreferences);
 const icons = {
+  talk: 'M6 18H5Q2 18 2 15V6Q2 3 5 3H19Q22 3 22 6V15Q22 18 19 18H12L6 22ZM7 10V12M12 7V14M17 9V12',
+  quiet: 'M6 18H5Q2 18 2 15V6M7 3H19Q22 3 22 6V14M15 18H12L6 22V18M2 2L22 22',
+  movie:
+    'M4 3H20Q22 3 22 5V19Q22 21 20 21H4Q2 21 2 19V5Q2 3 4 3ZM2 8H22M8 3L6 8M15 3L13 8M10 12L15 14.5L10 17Z',
   pause: 'M6 4h4v16H6zm8 0h4v16h-4z',
   speaker: 'M3 9h4l5-4v14l-5-4H3z M15 8q4 4 0 8 M18 5q7 7 0 14',
   hint: 'M9 18h6m-5 3h4M9 15c0-3-4-3-4-7 0-8 14-8 14 0 0 4-4 5-4 7z',
@@ -156,7 +161,9 @@ function Game() {
       if (document.hidden) pause();
     };
     const key = (e: KeyboardEvent) => {
-      if (!game.active || e.repeat) return;
+      if (e.repeat) return;
+      if (game.get().page === 'cinema' && e.key === 'Escape') game.skipScene();
+      if (!game.active) return;
       if (e.key === 'Escape') {
         game.pause(true);
         return;
@@ -190,7 +197,7 @@ function Game() {
     pointer.current = null;
     world.current?.release();
   };
-  const { page, book, level, busy, joy } = s;
+  const { page, book, level, busy, joy, shot, guidance } = s;
   const island = isles[Math.floor(level / 3)]!;
   const home = () => game.menu('home', currentLevel(book));
   const task = game.task;
@@ -228,10 +235,39 @@ function Game() {
         </div>
       ) : page === 'boot' ? (
         <div className="loading-sky">正在准备飞机…</div>
+      ) : page === 'cinema' && shot ? (
+        <div className={'movie-frame ' + shot.kind}>
+          {shot.kind === 'intro' ? (
+            <div className="dialogue" role="status">
+              <strong>栗栗</strong>
+              <span key={shot.beat}>{opening[shot.beat]!.text}</span>
+            </div>
+          ) : (
+            <div className="arrival" role="status" style={{ animationDuration: journeyMs + 'ms' }}>
+              <span>从{isles[shot.from]!.name}飞往</span>
+              <h2>{island.name}</h2>
+              <i />
+            </div>
+          )}
+          <button className="skip-scene" onClick={() => game.skipScene()}>
+            跳过
+            <Icon name="skip" />
+          </button>
+        </div>
       ) : page === 'home' || page === 'finish' ? (
         <>
           <div className="corners">
             <Orb name="map" label="飞行地图" click={() => game.menu('map')} />
+            {page === 'home' && (
+              <button
+                className="replay-intro"
+                disabled={busy}
+                onClick={() => void game.introduce()}
+              >
+                <Icon name="movie" />
+                重看开场
+              </button>
+            )}
             <Orb name="parent" label="家长设置" click={() => game.menu('gate')} />
           </div>
           <div className="title">
@@ -282,7 +318,18 @@ function Game() {
       ) : playing ? (
         <>
           <header className="corners">
-            <Orb name="pause" label="暂停飞行" click={() => game.pause(true)} />
+            <div className="flight-controls">
+              <Orb name="pause" label="暂停飞行" click={() => game.pause(true)} />
+              <button
+                className="guidance"
+                aria-label={guidance ? '关闭提示音' : '开启提示音'}
+                aria-pressed={guidance}
+                onClick={() => game.toggleGuidance()}
+              >
+                <Icon name={guidance ? 'talk' : 'quiet'} />
+                <span>提示{guidance ? '开' : '关'}</span>
+              </button>
+            </div>
             <div
               className="progress"
               role="img"
@@ -300,7 +347,12 @@ function Game() {
                 ))}
               </span>
             </div>
-            <Orb name="speaker" label="再听一次" disabled={busy} click={() => void game.prompt()} />
+            <Orb
+              name="speaker"
+              label="再听一次"
+              disabled={busy}
+              click={() => void game.prompt(true)}
+            />
           </header>
           {phrase && <PhraseTrack task={task} joy={joy} complete={showWord} />}
           <div

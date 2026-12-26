@@ -20,8 +20,11 @@ function pilotFace(head: T.Group, mat: T.Material, enamel: T.Material) {
     glass = new Parts();
   p.oval(fur, 0, 0, 0, 0.473, 0.429, 0.411, 0, 0, 0, 32);
   p.oval(white, 0, -0.135, -0.324, 0.251, 0.17, 0.144, 0, 0, 0, 24);
-  p.oval(coffee, 0, -0.159, -0.456, 0.077, 0.044, 0.015);
-  p.oval(0xff7766, 0, -0.182, -0.464, 0.055, 0.023, 0.01);
+  const mouth = group(head, 0, -0.155, -0.456);
+  const smile = new Parts();
+  smile.oval(coffee, 0, -0.004, 0, 0.077, 0.044, 0.015);
+  smile.oval(0xff7766, 0, -0.027, -0.008, 0.055, 0.023, 0.01);
+  smile.finish(mouth, mat);
   p.path(coffee, 0.011, [
     [-0.115, -0.13, -0.449],
     [-0.071, -0.15, -0.458],
@@ -195,7 +198,7 @@ function pilotFace(head: T.Group, mat: T.Material, enamel: T.Material) {
     e.oval(butter, s * 0.185 - 0.018, -0.036, -0.429 + s * 0.002, 0.009, 0.009, 0.005);
   }
   e.finish(eyes, enamel);
-  return eyes;
+  return { eyes, mouth };
 }
 
 function arm(parent: T.Group, s: number, mat: T.Material) {
@@ -296,10 +299,11 @@ export function makePilot() {
   new Fleece(321)
     .oval(aqua, 3400, 0.022, [0, 0.578, 0.147], [0.366, 0.081, 0.36], [0.73, 0.13, 0.16])
     .attach(body);
-  const eyes = pilotFace(head, mat, enamel);
+  const { eyes, mouth } = pilotFace(head, mat, enamel);
   const arms = sides.map((s) => arm(body, s, mat));
   const flutter = scarf(body);
-  function animate(t: number, bank: number, burst: number, greeting: boolean) {
+  function animate(t: number, bank: number, burst: number, greeting: boolean, speech?: number) {
+    mouth.scale.y = speech === undefined ? 1 : 0.36 + speech * 1.44;
     // The celebration timer counts down from one. Ease into the pose before settling back.
     const joy = greeting
       ? 0

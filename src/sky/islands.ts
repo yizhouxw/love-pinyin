@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { village, aurora } from './village';
 import { Batch, randomSource, type Point } from './scenery-kit';
 
 const cream = 0xffefcf,
@@ -134,38 +135,6 @@ function tower(b: Batch) {
   }
 }
 
-function cottage(b: Batch) {
-  b.box(cream, 0, 0.47, 0, 1.17, 0.94, 1.07);
-  b.box(wood, -0.21, 0.35, 0.54, 0.4, 0.7, 0.07);
-  b.box(honey, -0.21, 0.32, 0.59, 0.31, 0.64, 0.06);
-  b.ball(gold, -0.12, 0.29, 0.63, 0.04);
-  b.box(navy, 0.29, 0.53, 0.56, 0.34, 0.33, 0.045);
-  b.box(0xffc433, 0.29, 0.53, 0.59, 0.25, 0.24, 0.025);
-  b.box(wood, 0.29, 0.53, 0.61, 0.04, 0.26, 0.04);
-  b.box(wood, 0.29, 0.53, 0.61, 0.26, 0.035, 0.04);
-  b.box(wood, 0, 0.92, 0, 1.32, 0.11, 1.2);
-  b.box(cream, 0, 0.86, 0, 0.81, 0.81, 1.06, Math.PI / 4);
-  b.box(wood, 0.39, 1.34, -0.28, 0.2, 0.66, 0.24);
-  b.box(honey, 0.39, 1.65, -0.28, 0.26, 0.12, 0.3);
-  for (const side of [-1, 1]) {
-    b.box(0xb13123, side * 0.35, 1.16, 0, 0.94, 0.12, 1.43, -side * 0.64);
-    for (let i = 0; i < 10; i++)
-      b.rod(
-        i % 2 ? red : 0xff6039,
-        [0, 1.5, i * 0.15 - 0.68],
-        [side * 0.73, 0.95, i * 0.15 - 0.68],
-        0.084,
-      );
-  }
-  for (const side of [-1, 1]) {
-    b.box(wood, side * 0.54, 0.44, 0.55, 0.079, 0.9, 0.091);
-    b.box(honey, side * 0.4, 0.78, 0.55, 0.34, 0.06, 0.07, -side * 0.72);
-    b.box(wood, side * 0.3, 1.15, 0.583, 0.78, 0.075, 0.106, -side * 0.64);
-  }
-  b.box(wood, 0.29, 0.35, 0.6, 0.43, 0.05, 0.16);
-  b.rod(red, [0, 1.5, -0.8], [0, 1.5, 0.8], 0.105);
-}
-
 function bunting(b: Batch, x: number, z: number) {
   for (const side of [-1, 1]) {
     b.rod(wood, [x + side, 0, z], [x + side, 1.24, z], 0.036);
@@ -284,10 +253,10 @@ function bridge(b: Batch) {
   }
 }
 
-export function makeIsland(theme: number, variant: number) {
+export function makeIsland(theme: number, variant: number, islandIndex = 0) {
   const s = seasons[theme] ?? seasons[0],
     main = variant === 0;
-  const random = randomSource(650 + theme * 22 + variant);
+  const random = randomSource(650 + theme * 22 + variant + (main ? islandIndex * 321 : 0));
   const b = new Batch(),
     shade = new Batch(true);
   const root = new T.Group();
@@ -380,7 +349,17 @@ export function makeIsland(theme: number, variant: number) {
       for (let j = 0; j < 3; j++) {
         const r = (0.59 - j * 0.09) * k,
           y = (0.81 + j * 0.4) * k;
-        b.ring(j === 0 ? s.edge : s.leaf, x, y, z, 0.06, r, 0.93 * k, 11);
+        const spruce = main && (islandIndex === 1 || islandIndex === 8);
+        b.ring(
+          spruce ? [0x194e3b, 0x24705a, 0x43985f][j]! : j === 0 ? s.edge : s.leaf,
+          x,
+          y,
+          z,
+          0.06,
+          r,
+          0.93 * k,
+          11,
+        );
         if (theme === 3) b.ring(s.grass, x, y + 0.13 * k, z, 0.035, r * 0.84, 0.8 * k, 11);
       }
     } else {
@@ -416,86 +395,82 @@ export function makeIsland(theme: number, variant: number) {
       b.ball(s.leaf, x - 0.1 * k, k, z + 0.27 * k, 0.35 * k, 0.34 * k, 0.34 * k);
     }
   }
-  for (let i = 0; i < 8; i++) {
-    const a = -1.38 + i * 0.359;
+  for (let i = 0; i < (main ? 6 : 8); i++) {
+    const a = main ? -1.056 + i * 0.416 : -1.38 + i * 0.359;
     tree(
       2.3 * sin(a),
       2.25 * -cos(a),
-      0.68 + random() * 0.67,
+      (main ? 0.55 : 0.68) + random() * 0.67,
       (i % 3 === 1 && theme !== 1) || theme === 3,
     );
   }
   let rotor: T.Mesh | undefined;
+  const stream = main && (islandIndex === 1 || islandIndex === 7);
   if (main) {
-    shade.shade(1.48, 1.29, 1.24, 0.82);
-    const beacon = theme === 1 || theme === 3;
-    b.frame(0.47, 0, -0.38, 0, () => {
-      if (beacon) tower(b);
-      else rotor = mill(b);
-    });
+    rotor = village(b, shade, islandIndex, tree, mill, tower);
     if (rotor) {
-      rotor.position.set(0.47, 2.39, 1.03);
       rotor.rotation.z = 0.78;
       root.add(rotor);
     }
-    shade.shade(0.5, -0.38, 1.71, 1.48);
-    b.frame(-1.02, 0, 0.12, 0, () => cottage(b));
-    shade.shade(-1, 0.13, 1.32, 1.28);
-    bunting(b, 1.82, 0.37);
-    wharf(b);
-    for (let i = 0; i < 9; i++)
-      b.ball(
-        i % 2 ? 0xf5c784 : 0xf3ce95,
-        0.27 * cos(i * 0.62),
-        0,
-        0.66 + i * 0.191,
-        0.41,
-        0.03,
-        0.24,
-      );
-    for (let j = 0; j < 3; j++) {
-      for (let i = 0; i < 14; i++) {
-        const x = 0.79 + i * 0.105;
-        const z = 0.74 + j * 0.39 - i * 0.012 + 0.09 * sin(i * 0.23);
-        b.ball(0x89942a, x, 0.045, z, 0.134, 0.086, 0.218);
-        if (i % 2 === 0) b.box(0xd1ae83, x + 0.05, 0.048, z + 0.21, 0.206, 0.105, 0.085, 0, 0, 0.1);
-        for (let n = 0; n < 3; n++) {
-          const y = 0.29 + random() * 0.17 + (2 - j) * 0.056;
-          const px = x + random() * 0.064;
-          const pz = z + n * 0.105 - 0.096;
-          const grain = theme === 1 ? s.leaf : theme === 3 ? s.grass : n % 2 ? gold : 0xffda37;
-          const lean = 0.05 + random() * 0.085;
-          b.add(leaf, 0xd7ba24, px, y / 2, pz, 0.023, y * 0.57, 0.019, -0.06);
-          for (const side of [-1, 1])
-            b.add(
-              leaf,
-              side > 0 ? 0xb6bd2c : 0xe2ce39,
-              px + side * 0.048,
-              y * 0.49,
-              pz + 0.034,
-              0.033,
-              y * 0.39,
-              0.025,
-              -side * 0.47,
-            );
-          // The ear bends downwind, with alternating kernels on either side.
-          for (let m = 0; m < 5; m++) {
-            const f = m / 4;
-            b.add(
-              leaf,
-              m % 2 ? grain : theme === 1 || theme === 3 ? s.tip : 0xffeb82,
-              px + lean * f,
-              y + 0.035 - f * f * 0.092,
-              pz + (m % 2) * 0.026,
-              0.032,
-              0.057 - f * 0.022,
-              0.03,
-              -1.11 - f * 1.37,
-            );
+    if (islandIndex === 13) root.add(aurora());
+    if (stream) bridge(b);
+    else wharf(b);
+    if (!stream)
+      for (let i = 0; i < 9; i++)
+        b.ball(
+          i % 2 ? 0xf5c784 : 0xf3ce95,
+          0.27 * cos(i * 0.62),
+          0,
+          0.66 + i * 0.191,
+          0.41,
+          0.03,
+          0.24,
+        );
+    if (islandIndex === 0 || islandIndex === 2 || islandIndex === 9)
+      for (let j = 0; j < 2; j++) {
+        for (let i = 0; i < 12; i++) {
+          const x = 0.79 + i * 0.105;
+          const z = 1.18 + j * 0.39 - i * 0.012 + 0.09 * sin(i * 0.23);
+          b.ball(0x89942a, x, 0.045, z, 0.134, 0.086, 0.218);
+          if (i % 2 === 0)
+            b.box(0xd1ae83, x + 0.05, 0.048, z + 0.21, 0.206, 0.105, 0.085, 0, 0, 0.1);
+          for (let n = 0; n < 3; n++) {
+            const y = 0.29 + random() * 0.17 + (2 - j) * 0.056;
+            const px = x + random() * 0.064;
+            const pz = z + n * 0.105 - 0.096;
+            const grain = n % 2 ? gold : 0xffda37;
+            const lean = 0.05 + random() * 0.085;
+            b.add(leaf, 0xd7ba24, px, y / 2, pz, 0.023, y * 0.57, 0.019, -0.06);
+            for (const side of [-1, 1])
+              b.add(
+                leaf,
+                side > 0 ? 0xb6bd2c : 0xe2ce39,
+                px + side * 0.048,
+                y * 0.49,
+                pz + 0.034,
+                0.033,
+                y * 0.39,
+                0.025,
+                -side * 0.47,
+              );
+            // The ear bends downwind, with alternating kernels on either side.
+            for (let m = 0; m < 5; m++) {
+              const f = m / 4;
+              b.add(
+                leaf,
+                m % 2 ? grain : 0xffeb82,
+                px + lean * f,
+                y + 0.035 - f * f * 0.092,
+                pz + (m % 2) * 0.026,
+                0.032,
+                0.057 - f * 0.022,
+                0.03,
+                -1.11 - f * 1.37,
+              );
+            }
           }
         }
       }
-    }
   } else if (variant === 1) {
     bridge(b);
     tree(-1.25, -0.43, 1.29);
@@ -506,7 +481,7 @@ export function makeIsland(theme: number, variant: number) {
     tree(-1.53, 0.55, 0.84);
     bunting(b, 1.13, 0.78);
   }
-  const waterX = variant === 1 ? 0 : -1.34;
+  const waterX = variant === 1 || stream ? 0 : -1.34;
   const shore = Math.sqrt(9 - waterX * waterX);
   const foam = cascade(b, waterX, shore);
   for (const side of [-1, 1])

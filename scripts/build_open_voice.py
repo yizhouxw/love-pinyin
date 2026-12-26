@@ -135,8 +135,8 @@ def generate(
                 {"config": selected_config, "text": text}, sort_keys=True, ensure_ascii=False
             )
         )
-        # Selected masters include context crops and complete takes. Rebuilding from bare text would
-        # lose those readings. Their filenames are the SHA256 of the finished audio.
+        # Selected masters retain contextual readings, complete takes and paced game cues.
+        # Their filenames are the SHA256 of the finished audio.
         take = bundled.get(asset_id, {})
         selected = (
             asset_id.startswith(
@@ -149,6 +149,7 @@ def generate(
                     "daily-sentence-",
                     "ui-shop-sentence-",
                     "ui-sky-word-",
+                    "ui-sky_",
                 )
             )
             and take.get("textSha256") == learning_audio.text_digest(text)

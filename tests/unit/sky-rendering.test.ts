@@ -88,3 +88,24 @@ it('keeps taps made between control mount and the first frame, and resets them o
   world.syncNavigation(scene);
   expect(world.following).toBe(true);
 });
+
+it('keeps the pilot in view and returns to level flight at the end of the camera turn', async () => {
+  const { passage, journeyMs, greeting, opening } = await import('../../src/sky/voyage');
+  for (const wide of [true, false]) {
+    const frames = Array.from({ length: 201 }, (_, i) => passage((journeyMs * i) / 200, wide));
+    expect(frames[0]!.yaw).toBeGreaterThan(2);
+    expect(frames.at(-1)!.arrival).toBe(1);
+    expect(frames.at(-1)!.bank).toBeCloseTo(0);
+    for (const [i, f] of frames.entries()) {
+      expect(Math.abs(f.x - 0.5)).toBeLessThan(0.3);
+      expect(Math.abs(f.y - 0.5)).toBeLessThan(0.33);
+      if (i) expect(Math.abs(f.yaw - frames[i - 1]!.yaw)).toBeLessThan(0.05);
+    }
+    for (const [beat, line] of opening.entries()) {
+      const shot = { kind: 'intro' as const, at: 0, beat, spokenAt: 500 };
+      expect(greeting(shot, 0, wide, true)).toEqual(greeting(shot, line.ms, wide, true));
+      expect(line.mouth).toHaveLength(Math.ceil(line.ms / 40));
+      expect(greeting(shot, line.ms + 600, wide, false).speech).toBe(0);
+    }
+  }
+});

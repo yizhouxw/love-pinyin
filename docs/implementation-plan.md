@@ -115,3 +115,5 @@ SPEC-013的DOCKER-05/06补充Windows x86-64宿主的linux/amd64部署及CPU Whis
 2026-12-26 [SPEC-030](specs/SPEC-030-sky-isles.md) 扩展 SKY-07～10。用天天练词语和短句编排递进航线，验收语音引导、知识点、轮换复习、旧档续飞及设备交付。见 [ADR-0050](adr/0050-sky-isles.md)。
 
 2026-12-26 [SPEC-030](specs/SPEC-030-sky-isles.md) 增加 SKY-11～14，验收角色动作、十四种地标、家长进度与成绩浏览和整体验证。
+
+2026-12-26 [SPEC-030](specs/SPEC-030-sky-isles.md) 增加 SKY-15～19，验收栗栗开场、村庄之间的短途飞行、同源三维航图、提示配音和本机快捷开关。

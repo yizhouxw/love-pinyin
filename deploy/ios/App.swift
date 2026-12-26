@@ -729,33 +729,70 @@ private final class SkyAudio: NSObject, AVAudioPlayerDelegate {
         finish(player, success: false)
     }
 
-    // Short mono 16-bit WAV sweeps, generated locally like the Web Audio feedback.
+    // Mono 16-bit WAV effects, generated locally like the Web Audio feedback.
     static func tone(_ event: String) -> Data? {
+        enum Wave {
+            static let rate = 22050
+
+            static func header(_ count: Int) -> Data {
+                var wav = Data("RIFF".utf8)
+                func append<T: FixedWidthInteger>(_ value: T) {
+                    withUnsafeBytes(of: value.littleEndian) { wav.append(contentsOf: $0) }
+                }
+                append(UInt32(36 + count * 2))
+                wav.append(contentsOf: "WAVEfmt ".utf8)
+                append(UInt32(16))
+                append(UInt16(1))
+                append(UInt16(1))
+                append(UInt32(rate))
+                append(UInt32(rate * 2))
+                append(UInt16(2))
+                append(UInt16(16))
+                wav.append(contentsOf: "data".utf8)
+                append(UInt32(count * 2))
+                return wav
+            }
+
+            // One cached pass through the clouds. Open the low-pass filters at
+            // closest approach, then let the high frequencies recede first.
+            static let cruise: Data = {
+                let count = Int(Double(rate) * 3.15)
+                var samples = [Int16](repeating: 0, count: count)
+                var seed: UInt32 = 5175
+                var fast = 0.0, body = 0.0, low = 0.0
+                for i in 0..<count {
+                    let u = Double(i) / Double(count - 1)
+                    let distance = (u - 0.46) * 9
+                    let near = 1 / (1 + distance * distance)
+                    let fade = 4 * u * (1 - u)
+                    seed = seed &* 1664525 &+ 1013904223
+                    let noise = Double(seed) / 2147483648 - 1
+                    fast += (0.12 + 0.19 * near) * (noise - fast)
+                    body += (0.23 + 0.25 * near) * (fast - body)
+                    low += 0.034 * (body - low)
+                    let gain = 0.12 * fade * fade * (0.36 + 0.64 * near)
+                    samples[i] = Int16((body - low) * gain * 32767).littleEndian
+                }
+                var wav = header(count)
+                samples.withUnsafeBytes { wav.append(contentsOf: $0) }
+                return wav
+            }()
+        }
         let low: Double, high: Double, duration: Double
         switch event {
+        case "cruise": return Wave.cruise
         case "pickup": (low, high, duration) = (870, 1430, 0.093)
         case "start": (low, high, duration) = (90, 320, 0.54)
         case "win": (low, high, duration) = (450, 1100, 0.32)
         case "wind": (low, high, duration) = (145, 45, 0.24)
         default: return nil
         }
-        let rate = 22050
+        let rate = Wave.rate
         let count = Int(Double(rate) * duration)
-        var wav = Data("RIFF".utf8)
-        func append<T: FixedWidthInteger>(_ value: T) {
-            withUnsafeBytes(of: value.littleEndian) { wav.append(contentsOf: $0) }
+        var wav = Wave.header(count)
+        func append(_ sample: Int16) {
+            withUnsafeBytes(of: sample.littleEndian) { wav.append(contentsOf: $0) }
         }
-        append(UInt32(36 + count * 2))
-        wav.append(contentsOf: "WAVEfmt ".utf8)
-        append(UInt32(16))
-        append(UInt16(1))
-        append(UInt16(1))
-        append(UInt32(rate))
-        append(UInt32(rate * 2))
-        append(UInt16(2))
-        append(UInt16(16))
-        wav.append(contentsOf: "data".utf8)
-        append(UInt32(count * 2))
         var phase = 0.0
         for i in 0..<count {
             let t = Double(i) / Double(rate)

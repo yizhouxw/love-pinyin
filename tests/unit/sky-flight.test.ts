@@ -11,8 +11,9 @@ import {
   voice,
   type Logbook,
 } from '../../src/sky/course';
+import { journeyMs, opening } from '../../src/sky/voyage';
 import { Flight } from '../../src/sky/flight';
-import type { Clock, FlightPort, FlightSound } from '../../src/sky/ports';
+import type { Clock, FlightPort, FlightSound, SkyPreferences } from '../../src/sky/ports';
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -49,7 +50,7 @@ function glideLesson() {
   for (const t of tasks.slice(book.run!.step)) book = advance(record(book, t, t.target));
   return book;
 }
-async function setup(initial = recall()) {
+async function setup(initial = recall(), preferences?: SkyPreferences) {
   let stored = JSON.stringify(initial);
   const port = {
     load: vi.fn(async () => decodeSave(stored)),
@@ -70,7 +71,7 @@ async function setup(initial = recall()) {
     stop: vi.fn(),
     effect: vi.fn(),
   } satisfies FlightSound;
-  const game = new Flight(port, audio);
+  const game = new Flight(port, audio, preferences);
   await game.load();
   return { game, port, audio, read: () => decodeSave(stored) };
 }
@@ -89,9 +90,10 @@ it('blocks scoring until the failed prompt has actually finished replaying', asy
   expect(game.get().busy).toBe(true);
   await answer(game);
   expect(port.save).not.toHaveBeenCalled();
-  expect(audio.play).toHaveBeenLastCalledWith([voice('sky_chase'), sound(game.task.word)]);
+  expect(audio.play).toHaveBeenLastCalledWith([voice('sky_chase')]);
   replay.resolve();
   await prompt;
+  expect(audio.play).toHaveBeenLastCalledWith([sound(game.task.word)]);
   expect(game.get()).toMatchObject({ busy: false, audioError: false });
   const pending = answer(game);
   await tick(600);
@@ -138,7 +140,7 @@ it('cancels an in-flight skip on pause and recovers the saved hint on cold launc
   audio.play.mockReturnValueOnce(hint.promise);
   const pending = game.assist(true);
   await tick();
-  expect(audio.play).toHaveBeenLastCalledWith([voice('sky_skip'), sound(task.word)]);
+  expect(audio.play).toHaveBeenLastCalledWith([voice('sky_skip')]);
   game.pause(true);
   expect(port.clock).toHaveBeenLastCalledWith(false);
   expect(audio.play).toHaveBeenLastCalledWith([voice('sky_pause')]);
@@ -378,15 +380,14 @@ it('teaches neutral tone in context, speaks the whole word on retry and never sc
   await game.start();
   const t = game.task;
   expect(t).toMatchObject({ word: 'bà ba', target: 'ba', phrase: { mode: 'gap' } });
-  expect(audio.play).toHaveBeenLastCalledWith([
-    voice('sky_neutral'),
-    voice('sky_gap_2'),
-    sound(t.word),
+  expect(audio.play.mock.calls).toEqual([
+    [[voice('sky_neutral'), voice('sky_gap_2')]],
+    [[sound(t.word)]],
   ]);
   const incorrect = game.choose(t.choices.indexOf('bà'));
   await tick(400);
   await incorrect;
-  expect(audio.play).toHaveBeenLastCalledWith([voice('sky_word_retry'), sound(t.word)]);
+  expect(audio.play.mock.calls.slice(-2)).toEqual([[[voice('sky_word_retry')]], [[sound(t.word)]]]);
   const fixed = answer(game);
   await tick(700);
   await fixed;
@@ -410,4 +411,184 @@ it('updates departure in parent settings without starting the clock, and keeps i
   expect(game.get().message).toContain('未保存');
   await game.setStart(42);
   expect(port.setStart).toHaveBeenCalledTimes(2);
+});
+
+function device(introduced = true, reduced = false): SkyPreferences {
+  const values = { introduced, guidance: true };
+  return {
+    read: (key) => values[key],
+    write: (key, flag) => {
+      values[key] = flag;
+    },
+    reducedMotion: () => reduced,
+  };
+}
+
+it('introduces the pilot once, times captions to native completion and lets a replay be skipped', async () => {
+  const settings = device(false);
+  const { game, audio, port } = await setup(blank(), settings);
+  const greeting = deferred<void>();
+  audio.play.mockReturnValueOnce(greeting.promise);
+  await tick(1100);
+  expect(game.world().shot).toMatchObject({ kind: 'intro', beat: 0 });
+  expect(audio.play.mock.calls).toEqual([[[voice('sky_hello')]]]);
+  greeting.resolve();
+  await tick();
+  expect(audio.play.mock.calls.flat(2)).toEqual(opening.map((line) => line.clip));
+  expect(game.get().page).toBe('home');
+  expect(settings.read('introduced')).toBe(true);
+  await game.load();
+  expect(game.get().page).toBe('home');
+  const interrupted = deferred<void>();
+  audio.play.mockReturnValueOnce(interrupted.promise);
+  const replay = game.introduce();
+  await tick(500);
+  game.skipScene();
+  await replay;
+  interrupted.resolve();
+  await tick(12000);
+  expect(audio.play).toHaveBeenCalledTimes(4);
+  expect(game.get()).toMatchObject({ page: 'home', busy: false });
+  expect(port.clock).not.toHaveBeenCalledWith(true);
+  expect(port.save).not.toHaveBeenCalled();
+});
+
+it('leaves the intro on interruption and still reaches home when audio fails or stalls', async () => {
+  const { game, audio } = await setup(blank(), device(false));
+  game.pause();
+  await tick(500);
+  expect(audio.play).not.toHaveBeenCalled();
+  audio.play
+    .mockRejectedValueOnce(new Error('route'))
+    .mockReturnValueOnce(deferred<void>().promise);
+  const intro = game.introduce();
+  await tick(13000);
+  await intro;
+  expect(game.get()).toMatchObject({ page: 'home', busy: false, audioError: false });
+});
+
+it('uses the real departure island even when browsing other map stops; starts a single question after arrival', async () => {
+  const { game, port, audio, read } = await setup({ ...blank(), unlocked: 12, nextLevel: 2 });
+  game.menu('map', 6);
+  game.menu('map', 3);
+  const trip = game.start(3);
+  await tick(journeyMs - 1);
+  expect(game.world().shot).toMatchObject({ kind: 'travel', from: 0 });
+  expect(game.get()).toMatchObject({ level: 3, page: 'cinema', busy: true });
+  expect(game.active).toBe(false);
+  await Promise.all([game.choose(0), game.prompt(), game.start(4)]);
+  expect(audio.play).not.toHaveBeenCalled();
+  expect(read().history).toEqual({});
+  await tick(1);
+  await trip;
+  expect(game.active).toBe(true);
+  expect(audio.play.mock.calls.flat(2)).toEqual([voice('sky_learn'), sound(game.task.word)]);
+  expect(port.save).toHaveBeenCalledTimes(1);
+  game.pause();
+  await game.start(4);
+  expect(game.world().shot).toBeUndefined();
+  expect(game.get().level).toBe(4);
+});
+
+it('skips travel without duplicate prompts; backgrounding preserves the exact destination', async () => {
+  const { game, audio, read } = await setup({ ...blank(), unlocked: 41 });
+  const trip = game.start(0);
+  await tick(700);
+  game.skipScene();
+  game.skipScene();
+  await trip;
+  await tick(4000);
+  expect(audio.play.mock.calls.flat(2)).toEqual([voice('sky_firstflight'), sound(game.task.word)]);
+  game.pause();
+  const back = game.start(41);
+  await tick(900);
+  expect(game.world().shot).toMatchObject({ kind: 'travel', from: 0 });
+  game.pause();
+  await back;
+  await tick(4000);
+  expect(audio.play).toHaveBeenCalledTimes(2);
+  expect(game.get().page).toBe('pause');
+  const destination = read();
+  expect(destination.run).toMatchObject({ level: 41, step: 0 });
+  await game.start();
+  expect(game.get()).toMatchObject({ page: 'hunt', book: destination });
+  expect(game.world().shot).toBeUndefined();
+});
+
+it('honours reduced motion and stops travel when the play lease expires', async () => {
+  const initial = { ...blank(), unlocked: 11 };
+  const quick = await setup(initial, device(true, true));
+  await quick.game.start(1);
+  expect(quick.game.active).toBe(true);
+  quick.game.pause();
+  const { game, port, audio } = await setup(initial);
+  port.clock
+    .mockResolvedValueOnce({ ...lease, leaseSeconds: 1 })
+    .mockReturnValueOnce(deferred<Clock>().promise);
+  const trip = game.start(0);
+  await tick(4000);
+  await trip;
+  expect(game.get().page).toBe('pause');
+  expect(audio.play).not.toHaveBeenCalled();
+  expect(port.clock).toHaveBeenLastCalledWith(false);
+});
+
+it('cuts off a running instruction but waits for the actual question through repeated toggles', async () => {
+  const settings = device();
+  const { game, audio, port } = await setup(recall(), settings);
+  const instruction = deferred<void>(),
+    target = deferred<void>();
+  audio.play.mockReturnValueOnce(instruction.promise).mockReturnValueOnce(target.promise);
+  const start = game.start();
+  await tick();
+  expect(audio.play).toHaveBeenLastCalledWith([voice('sky_chase')]);
+  audio.stop.mockClear();
+  game.toggleGuidance();
+  await tick();
+  expect(audio.play).toHaveBeenLastCalledWith([sound(game.task.word)]);
+  game.toggleGuidance();
+  game.toggleGuidance();
+  instruction.resolve();
+  await answer(game);
+  expect(audio.stop).toHaveBeenCalledTimes(1);
+  expect(port.save).not.toHaveBeenCalled();
+  expect(game.get().busy).toBe(true);
+  target.resolve();
+  await start;
+  expect(game.get()).toMatchObject({ guidance: false, busy: false, audioError: false });
+  game.pause(true);
+  const next = new Flight(port, audio, settings);
+  await next.load();
+  audio.play.mockClear();
+  await next.start();
+  await next.prompt();
+  expect(audio.play.mock.calls.flat(2)).toEqual([sound(next.task.word), sound(next.task.word)]);
+  next.toggleGuidance();
+  await next.prompt();
+  expect(audio.play.mock.calls.flat(2).slice(-2)).toEqual([
+    voice('sky_chase'),
+    sound(next.task.word),
+  ]);
+});
+
+it('keeps the complete word, hint and retry audible with instructions disabled', async () => {
+  let book = startFlight({ ...blank(), unlocked: 7 }, 7);
+  for (const t of itinerary(book.run!)) {
+    if (t.phrase) break;
+    book = advance(record(book, t, t.target));
+  }
+  const { game, audio, read } = await setup(book);
+  game.toggleGuidance();
+  audio.play.mockRejectedValueOnce(new Error('decode'));
+  await game.start();
+  expect(game.get().audioError).toBe(true);
+  await answer(game);
+  expect(read()).toEqual(book);
+  await game.prompt();
+  await game.assist();
+  const wrong = game.choose(game.task.choices.findIndex((c) => c !== game.task.target));
+  await tick(400);
+  await wrong;
+  expect(audio.play.mock.calls.flat(2)).toEqual(Array(4).fill(sound('bà ba')));
+  expect(read().history[game.task.key]).toMatchObject({ tries: 1, solo: 0 });
 });

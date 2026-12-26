@@ -181,8 +181,10 @@ def test_fixed_voice_screens_sustained_high_register_within_a_sentence():
     assert voice.high_register(np.concatenate([normal, high, normal]), rate)
 
 
-@pytest.mark.parametrize("prefix", ["word-say-", "word-text-", "daily-example-", "daily-sentence-"])
-def test_preserves_selected_word_take_in_clean_voice_build(tmp_path, monkeypatch, prefix):
+@pytest.mark.parametrize(
+    "prefix", ["word-say-", "word-text-", "daily-example-", "daily-sentence-", "ui-sky_gap_"]
+)
+def test_preserves_selected_take_in_clean_voice_build(tmp_path, monkeypatch, prefix):
     scripts = voice.learning_audio.narration_scripts()
     key = next(
         k

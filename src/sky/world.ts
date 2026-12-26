@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { isles } from './course';
+import { greeting, passage, type Shot } from './voyage';
 import { makePilot } from './models';
 import { cumulus, cloudBank } from './atmosphere';
 import { makeIsland, makeBalloon } from './islands';
@@ -8,6 +10,7 @@ const { sin, cos, PI, min, max, exp } = Math;
 const clamp = (n: number) => max(0, min(n, 1));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export type WorldState = {
+  shot?: Shot;
   ring: number;
   level: number;
   ready: boolean;
@@ -160,7 +163,8 @@ export class SkyWorld {
   private frame = 0;
   private last = 0;
   private time = 0;
-  private theme = -1;
+  private site = -1;
+  private origin?: ReturnType<typeof makeIsland>;
   private lastView = '';
   private lastStep = -1;
   private x = 0.5;
@@ -337,11 +341,22 @@ export class SkyWorld {
     if (s.ready && (this.direction || this.following) && dist < short * 0.108) this.crossed();
   }
   private backdrop(s: WorldState, t: number) {
-    if (this.theme !== s.theme) {
+    const index = Math.floor(s.level / 3);
+    const from = s.shot?.kind === 'travel' ? s.shot.from : undefined;
+    if (this.origin && from === undefined) {
+      clear(this.origin.root);
+      this.origin = undefined;
+    }
+    if (index !== this.site) {
+      if (from === this.site) this.origin = this.land.shift();
       this.land.forEach((i) => clear(i.root));
-      this.land = [0, 1, 2].map((k) => makeIsland(s.theme, k));
+      this.land = [0, 1, 2].map((k) => makeIsland(s.theme, k, index));
       this.scene.add(...this.land.map((i) => i.root));
-      this.theme = s.theme;
+      this.site = index;
+    }
+    if (from !== undefined && !this.origin) {
+      this.origin = makeIsland(isles[from]!.theme, 0, from);
+      this.scene.add(this.origin.root);
     }
     const wide = this.w > this.h,
       short = min(this.w, this.h);
@@ -426,6 +441,7 @@ export class SkyWorld {
       );
       island.animate(t);
     });
+    this.land[2]!.root.visible = !s.shot;
     this.place(
       this.balloon,
       (dock ? 0.86 : wide ? 0.634 : 0.273) + drift * 2,
@@ -434,6 +450,82 @@ export class SkyWorld {
       short * (wide ? 0.034 : 0.046),
     );
     this.balloon.rotation.z = sin(t * 0.6) * 0.08;
+  }
+  private crossing(shot: ReturnType<typeof passage>, t: number, short: number, wide: boolean) {
+    const { u, departure, arrival } = shot;
+    // Blend the last half second into the normal flying view. All objects
+    // already have their in-game transforms from backdrop(), including drift.
+    const settle = T.MathUtils.smoothstep(u, 0.81, 1);
+    const position = new T.Vector3();
+    const scale = new T.Vector3();
+    const place = (o: T.Object3D, x: number, y: number, z: number, size: number) => {
+      position.copy(o.position);
+      scale.copy(o.scale);
+      this.place(o, x, y, z, size);
+      o.position.lerp(position, settle);
+      o.scale.lerp(scale, settle);
+    };
+    const origin = this.origin!;
+    this.place(
+      origin.root,
+      0.3 - 1.13 * departure,
+      0.56 + 0.41 * departure,
+      -15 + 17 * departure,
+      short * (0.122 + 0.101 * departure),
+    );
+    origin.root.rotation.set(0.38 + 0.24 * departure, 0.24 - departure * 0.64, 0);
+    origin.animate(t);
+    const target = this.land[0]!.root;
+    place(
+      target,
+      0.95 - (wide ? 0.36 : 0.46) * arrival,
+      0.41 + (wide ? 0.158 : 0.068) * arrival,
+      -43 + 34 * arrival,
+      short * (0.019 + (wide ? 0.078 : 0.101) * arrival),
+    );
+    target.rotation.set(
+      lerp(0.16 + 0.26 * arrival, target.rotation.x, settle),
+      lerp(-0.88 + 0.73 * arrival, target.rotation.y, settle),
+      0,
+    );
+    place(this.land[1]!.root, 1.23 - 0.32 * u, 0.76, -23, short * 0.039);
+    const far = this.land[2]!.root;
+    far.visible = settle > 0;
+    far.scale.multiplyScalar(settle);
+    place(
+      this.balloon,
+      0.91 - 0.78 * u,
+      0.36 - 0.02 * Math.sin(u * Math.PI),
+      -14,
+      short * (0.03 + 0.018 * u),
+    );
+    // Foreground banks pass on alternating sides at different depths. Keep a
+    // clear corridor through the middle for the plane and the approaching homes.
+    for (let i = 0; i < 8; i++) {
+      const p = (u * 1.18 + 0.131 * i) % 1;
+      const side = i % 2 ? 1 : -1;
+      const edge = 0.2 + p * p * 0.59;
+      place(
+        this.clouds[i + 12]!,
+        0.5 + side * edge - 0.08 * shot.bank,
+        0.64 + 0.16 * p + 0.135 * sin(i * 12.9),
+        -29 + 33 * p,
+        short * (0.028 + 0.18 * p * p),
+      );
+    }
+    // Pass close to a bank of mist as the camera swings behind the plane.
+    const rush = T.MathUtils.smoothstep(u, 0.2, 0.65);
+    const mist = sin(PI * rush);
+    for (const side of [-1, 1]) {
+      const cloud = this.clouds[side + 10]!;
+      place(
+        cloud,
+        0.5 + side * (0.14 + 0.67 * rush),
+        0.67 - 0.07 * mist + side * 0.08,
+        -13 + rush * 20,
+        short * (0.001 + 0.19 * mist),
+      );
+    }
   }
   private draw = (now: number) => {
     this.frame = requestAnimationFrame(this.draw);
@@ -464,7 +556,25 @@ export class SkyWorld {
       smooth,
     );
     if (!s.frozen && !reduce) this.travel += dt * this.velocity;
-    this.backdrop(s, t);
+    const pass = s.shot?.kind === 'travel' && !reduce ? passage(now - s.shot.at, wide) : undefined;
+    const hello = s.shot?.kind === 'intro' ? greeting(s.shot, now, wide, reduce) : undefined;
+    this.camera.position.z = 9 - (hello?.close ?? 0) * 0.28 + (pass ? sin(pass.u * PI) * 0.65 : 0);
+    this.camera.rotation.z = pass ? pass.bank * 0.048 : 0;
+    this.backdrop(pass ? { ...s, view: 'hunt' } : s, t);
+    if (this.origin) this.origin.root.visible = !!pass;
+    if (pass) this.crossing(pass, t, short, wide);
+    if (hello) {
+      const r = hello.reveal;
+      const root = this.land[0]!.root;
+      this.place(
+        root,
+        (wide ? 0.22 : 0.09) + r * (wide ? 0.09 : 0.235),
+        0.67 - (wide ? 0.16 : 0.27) * r,
+        -12 + 4 * r,
+        short * (0.098 + (wide ? 0.018 : 0.034) * r),
+      );
+      root.rotation.y = 0.28 - 0.58 * r;
+    }
     this.race(s, dt, short, reduce);
     this.anchors = [];
     this.halo.visible = false;
@@ -507,6 +617,20 @@ export class SkyWorld {
           max(18, min(r * 1.09, (r * 2.75) / (button.textContent?.length || 1))) + 'px';
       }
     });
+    if (hello?.friend) {
+      const friend = this.friends[0]!;
+      const a = hello.friend;
+      friend.root.visible = true;
+      this.place(
+        friend.root,
+        (wide ? 0.358 : 0.192) - 0.42 * (1 - a),
+        0.38 + 0.034 * sin(t * 2),
+        -0.8,
+        short * (wide ? 0.124 : 0.114) * a,
+      );
+      friend.root.rotation.set(0.085, 0.2, 0.14 * sin(t * 3));
+      friend.animate(t, a);
+    }
     this.winds.forEach((w) => (w.line.visible = glide));
     const old = this.u;
     if (glide && !s.frozen && s.ready) {
@@ -577,7 +701,7 @@ export class SkyWorld {
     const yaw = dock ? 2.46 : glide ? -PI / 2 : -0.16 - this.bank * 0.45;
     this.yaw = lerp(this.yaw, yaw, smooth);
     this.roll = lerp(this.roll, dock ? -0.126 : glide ? 0 : -0.065 - this.bank * 0.52, smooth);
-    const pitch = glide
+    let pitch = glide
       ? Math.atan(
           ((altitude(s.tone, this.u - 0.016) - altitude(s.tone, this.u + 0.016)) * this.h) /
             (this.w * 0.025),
@@ -585,20 +709,31 @@ export class SkyWorld {
       : dock
         ? -0.13
         : 0.265 + (this.y - 0.5) * 0.18;
-    plane.rotation.set(pitch, this.yaw, this.roll + 0.033 * sin(t * 1.6), 'YXZ');
     this.planeSize = lerp(this.planeSize || size, size, smooth);
+    const shot = pass ?? hello;
+    if (shot) {
+      this.x = shot.x;
+      this.y = shot.y;
+      this.yaw = shot.yaw;
+      this.bank = pass?.bank ?? 0;
+      this.roll = pass?.roll ?? -0.126;
+      pitch = pass?.pitch ?? -0.13;
+      this.planeSize = short * shot.size;
+    }
+    plane.rotation.set(pitch, this.yaw, this.roll + 0.033 * sin(t * 1.6), 'YXZ');
     this.place(plane, this.x, this.y + sin(t * 2) * 0.01, 1.5, this.planeSize);
     const joy = reduce ? 0 : this.burst;
-    this.pilot.animate(t, this.bank, joy, dock);
+    this.pilot.animate(t, this.bank, joy, dock && !pass, hello?.speech);
     this.trails.forEach(({ line, write }, i) => {
-      line.visible = !reduce && !dock && !glide;
+      line.visible = !reduce && (!dock || !!(pass && pass.u > 0.31)) && !glide;
       if (!line.visible) return;
+      line.material.opacity = pass ? 0.62 * T.MathUtils.smoothstep(pass.u, 0.31, 0.46) : 0.62;
       const end = plane.localToWorld(new T.Vector3(i === 0 ? -1.86 : 1.86, 0.22, -0.29));
       for (let j = 0; j <= 20; j++) {
         const u = j / 20;
         write(
           j,
-          end.x + u * u * (i === 0 ? -1 : 1) * size * 0.002 - u * this.bank,
+          end.x + u * u * (i === 0 ? -1 : 1) * this.planeSize * 0.002 - u * this.bank,
           end.y - u * (1.3 + 0.08 * sin(t * 5 + u)),
           end.z + u * 3,
           0.028 * (1 - u),

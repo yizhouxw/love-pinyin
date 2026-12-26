@@ -14,11 +14,13 @@ import {
   type Logbook,
   type Task,
 } from './course';
-import type { Clock, FlightPort, FlightSound } from './ports';
+import type { Clock, FlightPort, FlightSound, SkyPreferences } from './ports';
+import { Cutscene, opening, journeyMs, type Shot } from './voyage';
 import type { WorldState } from './world';
 
 type Page =
   | 'rings'
+  | 'cinema'
   | 'boot'
   | 'home'
   | 'map'
@@ -31,6 +33,8 @@ type Page =
   | 'error';
 type State = {
   page: Page;
+  shot?: Shot;
+  guidance: boolean;
   book: Logbook;
   level: number;
   tasks: Task[];
@@ -49,6 +53,7 @@ const delay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 export class Flight {
   private state: State = {
     page: 'boot',
+    guidance: true,
     ring: 0,
     book: blank(),
     level: 0,
@@ -67,10 +72,16 @@ export class Flight {
   private timer?: ReturnType<typeof setTimeout>;
   private expiry?: ReturnType<typeof setTimeout>;
   private pending: Promise<void> = Promise.resolve();
+  private docked = 0;
+  private scene?: Cutscene;
+  private skipInstruction?: () => void;
   constructor(
     private port: FlightPort,
     private audio: FlightSound,
-  ) {}
+    private preferences?: SkyPreferences,
+  ) {
+    this.state.guidance = preferences?.read('guidance') ?? true;
+  }
   subscribe = (notify: () => void) => {
     this.listeners.add(notify);
     return () => {
@@ -91,9 +102,11 @@ export class Flight {
   world = (): WorldState => {
     const s = this.state,
       task = this.task;
+    const level = s.page === 'map' ? this.docked * 3 : s.level;
     return {
+      shot: s.page === 'cinema' ? s.shot : undefined,
       ring: s.ring,
-      level: s.level,
+      level,
       ready: !s.busy && !s.audioError,
       view:
         s.page === 'rings'
@@ -106,7 +119,7 @@ export class Flight {
               ? 'finish'
               : 'dock',
       count: task?.choices.length ?? 0,
-      theme: isles[Math.floor(s.level / 3)]!.theme,
+      theme: isles[Math.floor(level / 3)]!.theme,
       step: s.book.run?.step ?? -1,
       tone: task ? toneIndex(task.word) : 0,
       highlight: task && (task.kind === 'learn' || s.hint) ? task.choices.indexOf(task.target) : -1,
@@ -117,6 +130,10 @@ export class Flight {
   };
   private stop() {
     this.token++;
+    this.scene?.end();
+    this.scene = undefined;
+    this.skipInstruction?.();
+    this.skipInstruction = undefined;
     this.audio.stop();
     clearTimeout(this.timer);
     clearTimeout(this.expiry);
@@ -130,31 +147,71 @@ export class Flight {
     void this.port.clock(false).catch(() => {});
   }
   async load() {
+    const welcome =
+      this.state.page === 'boot' && this.preferences && !this.preferences.read('introduced');
     this.stop();
     const token = this.token;
     try {
       await this.pending.catch(() => {});
       const book = await this.port.load(),
         clock = await this.port.clock(false);
-      if (token === this.token)
-        this.set({
-          page: 'home',
-          book,
-          level: currentLevel(book),
-          clock,
-          busy: false,
-          joy: false,
-          message: '',
-          tasks: [],
-        });
+      if (token !== this.token) return;
+      this.docked = Math.floor(currentLevel(book) / 3);
+      this.set({
+        page: 'home',
+        book,
+        level: currentLevel(book),
+        clock,
+        busy: false,
+        joy: false,
+        message: '',
+        tasks: [],
+      });
+      if (welcome) void this.introduce();
     } catch {
       if (this.token === token) this.fail('没有读到飞行记录。请检查设备存储，再试一次。');
+    }
+  }
+  async introduce() {
+    if (this.state.page !== 'home' || this.state.busy) return;
+    this.stop();
+    const token = this.token;
+    const scene = new Cutscene();
+    this.scene = scene;
+    const at = performance.now();
+    this.set({
+      page: 'cinema',
+      busy: true,
+      shot: { kind: 'intro', at, beat: 0, spokenAt: at + 350 },
+    });
+    await scene.wait(350);
+    for (const [beat, line] of opening.entries()) {
+      if (scene.ended) break;
+      this.set({ shot: { kind: 'intro', at, beat, spokenAt: performance.now() } });
+      await scene.wait(line.ms + 550, this.audio.play([line.clip]));
+    }
+    if (token !== this.token) return;
+    this.preferences?.write('introduced', true);
+    this.menu('home');
+  }
+  skipScene() {
+    if (this.state.page !== 'cinema') return;
+    this.scene?.end();
+    this.audio.stop();
+  }
+  toggleGuidance() {
+    const guidance = !this.state.guidance;
+    this.set({ guidance });
+    this.preferences?.write('guidance', guidance);
+    if (!guidance && this.skipInstruction) {
+      this.skipInstruction();
+      this.audio.stop();
     }
   }
   menu(page: 'map' | 'gate' | 'home' | 'parent', level = this.state.level) {
     if (this.starting) return;
     this.stop();
-    this.set({ page, level, busy: false, joy: false, approach: -1, message: '' });
+    this.set({ page, level, shot: undefined, busy: false, joy: false, approach: -1, message: '' });
     if (page === 'parent') {
       const token = this.token;
       void this.port
@@ -272,9 +329,28 @@ export class Flight {
       const level = requested ?? currentLevel(saved);
       const book = startFlight(saved, level);
       if (book !== saved && !(await this.persist(book, token))) return;
+      const from = this.docked;
+      this.docked = Math.floor(level / 3);
+      if (from !== this.docked && !this.preferences?.reducedMotion()) {
+        const scene = new Cutscene();
+        this.scene = scene;
+        this.set({
+          page: 'cinema',
+          book,
+          level,
+          tasks: [],
+          approach: -1,
+          shot: { kind: 'travel', from, at: performance.now() },
+        });
+        this.audio.effect('cruise');
+        await scene.wait(journeyMs);
+        if (token !== this.token) return;
+        this.scene = undefined;
+      }
       this.set({
         book,
         level,
+        shot: undefined,
         page: book.run!.ring === undefined ? 'hunt' : 'rings',
         ring: book.run!.ring ?? 0,
         tasks: itinerary(book.run!),
@@ -282,25 +358,43 @@ export class Flight {
         hint: book.run!.assisted,
       });
       this.starting = false;
-      this.audio.effect('start');
+      this.audio.effect(from === this.docked ? 'start' : 'wind');
       await this.prompt(true);
     } catch {
       if (token === this.token) this.fail('飞行未能启动，请重新读取进度。');
     }
   }
   pause = (speak = false) => {
+    if (this.state.page === 'cinema' && this.state.shot?.kind === 'intro') {
+      this.menu('home');
+      return;
+    }
     if (!this.active && !this.timer && !this.starting) {
       this.audio.stop();
       return;
     }
     this.stop();
-    this.set({ page: 'pause', message: '', busy: false, approach: -1, joy: false });
+    this.set({
+      page: 'pause',
+      shot: undefined,
+      message: '',
+      busy: false,
+      approach: -1,
+      joy: false,
+    });
     void this.port.clock(false).catch(() => {});
-    if (speak) void this.audio.play([voice('sky_pause')]).catch(() => {});
+    if (speak && this.state.guidance) void this.audio.play([voice('sky_pause')]).catch(() => {});
   };
-  private async say(clips: string[], token: number) {
+  private async say(clips: string[], token: number, instruction = false) {
+    if (token !== this.token) return false;
+    if (!clips.length || (instruction && !this.state.guidance)) return true;
     try {
-      await this.audio.play(clips);
+      if (instruction) {
+        const skip = new Promise<void>((resolve) => {
+          this.skipInstruction = resolve;
+        });
+        await Promise.race([skip, this.audio.play(clips)]);
+      } else await this.audio.play(clips);
       return token === this.token;
     } catch {
       if (token === this.token)
@@ -312,9 +406,15 @@ export class Flight {
           spoken: '没听清？点喇叭再试一次',
         });
       return false;
+    } finally {
+      if (instruction && token === this.token) this.skipInstruction = undefined;
     }
   }
+  private async question(prefix: string[], word: string, token: number) {
+    return (await this.say(prefix, token, true)) && this.say([sound(word)], token);
+  }
   async prompt(intro = false) {
+    if (!this.active) return;
     const task = this.task,
       run = this.state.book.run!,
       token = this.token;
@@ -360,7 +460,7 @@ export class Flight {
             ? 'sky_first'
             : task.parts.length === 3 && task.index === 1
               ? 'sky_next'
-              : 'game_ending',
+              : 'sky_ending',
         ),
       );
     const spoken = task.phrase
@@ -375,7 +475,7 @@ export class Flight {
               ? task.parts.map((c, i) => (i < task.index ? c : '＿')).join(' + ')
               : '听一听，找伙伴';
     this.set({ busy: true, audioError: false, approach: -1, joy: false, spoken });
-    if (await this.say([...prefix, sound(task.word)], token)) this.set({ busy: false });
+    if (await this.question(prefix, task.word, token)) this.set({ busy: false });
   }
   async assist(skip = false) {
     if (this.state.busy || this.state.audioError || this.state.page !== 'hunt') return;
@@ -384,7 +484,7 @@ export class Flight {
     this.set({ busy: true, hint: true });
     const next = record(this.state.book, task, null);
     if (next !== this.state.book && !(await this.persist(next, token))) return;
-    if (!(await this.say([voice(skip ? 'sky_skip' : 'sky_hint'), sound(task.word)], token))) return;
+    if (!(await this.question([voice(skip ? 'sky_skip' : 'sky_hint')], task.word, token))) return;
     this.set({ busy: false });
     if (skip) await this.choose(task.choices.indexOf(task.target));
   }
@@ -404,17 +504,17 @@ export class Flight {
     if (choice !== task.target) {
       this.set({ hint: true, spoken: choice + '  →  ' + task.target, approach: -1 });
       if (
-        await this.say(
-          task.phrase
-            ? [voice('sky_word_retry'), sound(task.word)]
-            : [
-                voice('game_chosen'),
-                task.kind === 'tone' ? voice('game_tone_' + (i + 1)) : sound(choice),
-                voice('game_target'),
+        task.phrase
+          ? await this.question([voice('sky_word_retry')], task.word, token)
+          : await this.say(
+              [
+                voice('sky_chosen'),
+                task.kind === 'tone' ? voice('sky_tone_' + (i + 1)) : sound(choice),
+                voice('sky_target'),
                 sound(task.word),
               ],
-          token,
-        )
+              token,
+            )
       )
         this.set({ busy: false });
       return;
@@ -433,12 +533,6 @@ export class Flight {
       return;
     }
     const last = task.kind === 'join' && task.index + 1 === task.parts.length;
-    const feedback =
-      task.kind === 'tone'
-        ? [voice('game_tone_' + (i + 1)), sound(task.word)]
-        : last
-          ? [sound(task.target), ...(task.dots ? [voice('sky_jv')] : []), sound(task.word)]
-          : [sound(task.target)];
     this.set({
       joy: true,
       spoken: last
@@ -449,10 +543,16 @@ export class Flight {
     });
     this.audio.effect('win');
     await delay(210);
-    if (token !== this.token || !(await this.say(feedback, token))) return;
+    if (task.kind === 'tone') {
+      if (!(await this.question([voice('sky_tone_' + (i + 1))], task.word, token))) return;
+    } else {
+      if (!(await this.say([sound(task.target)], token))) return;
+      if (last && !(await this.question(task.dots ? [voice('sky_jv')] : [], task.word, token)))
+        return;
+    }
     if (task.kind === 'tone' || last) {
       this.set({ page: 'glide', joy: false, spoken: task.word, approach: -1 });
-      if (book.run!.step === 0 && !(await this.say([voice('sky_trail')], token))) return;
+      if (book.run!.step === 0 && !(await this.say([voice('sky_trail')], token, true))) return;
       this.set({ busy: false });
       return;
     }
@@ -488,10 +588,7 @@ export class Flight {
       spoken: '穿过光环  ' + (this.state.ring + 1) + ' / ' + this.cargo.length,
     });
     if (
-      await this.say(
-        [...(this.state.ring === 0 ? [voice('sky_rings')] : []), sound(this.ringWord)],
-        token,
-      )
+      await this.question(this.state.ring === 0 ? [voice('sky_rings')] : [], this.ringWord, token)
     )
       this.set({ busy: false });
   }
@@ -521,13 +618,14 @@ export class Flight {
       this.stop();
       this.set({ book: next, page: 'finish', busy: false, joy: true, approach: -1 });
       void this.port.clock(false).catch(() => {});
-      void this.audio
-        .play([
-          voice(
-            next.medals.filter(Boolean).length === lastLevel + 1 ? 'sky_complete' : 'sky_finish',
-          ),
-        ])
-        .catch(() => {});
+      if (this.state.guidance)
+        void this.audio
+          .play([
+            voice(
+              next.medals.filter(Boolean).length === lastLevel + 1 ? 'sky_complete' : 'sky_finish',
+            ),
+          ])
+          .catch(() => {});
     } else {
       this.set({ page: 'hunt', hint: false, joy: false, approach: -1 });
       await this.prompt();

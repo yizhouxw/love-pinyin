@@ -63,7 +63,7 @@ export interface FlightSound {
   unlock(): void;
   play(clips: string[]): Promise<void>;
   stop(): void;
-  effect(event: 'pickup' | 'start' | 'win' | 'wind'): void;
+  effect(event: 'pickup' | 'start' | 'win' | 'wind' | 'cruise'): void;
 }
 export class Speaker implements FlightSound {
   private readonly ios =
@@ -135,13 +135,48 @@ export class Speaker implements FlightSound {
       if (this.generation !== token) return;
     }
   }
-  effect(event: 'pickup' | 'start' | 'win' | 'wind') {
+  effect(event: 'pickup' | 'start' | 'win' | 'wind' | 'cruise') {
     if (this.ios) {
       void nativeOperation('skyEffect', { event }).catch(() => {});
       return;
     }
     const ctx = this.context;
     if (!ctx || ctx.state !== 'running') return;
+    if (event === 'cruise') {
+      // Match SkyAudio.tone: the air gets brighter and closer at the cloud bank.
+      let air = this.cache.get('effect/cruise');
+      if (!air) {
+        const rate = 22050;
+        air = ctx.createBuffer(1, Math.floor(rate * 3.15), rate);
+        const samples = air.getChannelData(0);
+        let seed = 5175,
+          fast = 0,
+          body = 0,
+          low = 0;
+        for (let i = 0; i < samples.length; i++) {
+          const u = i / (samples.length - 1);
+          const distance = (u - 0.46) * 9;
+          const near = 1 / (1 + distance * distance);
+          const fade = 4 * u * (1 - u);
+          seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+          const noise = seed / 0x80000000 - 1;
+          fast += (0.12 + 0.19 * near) * (noise - fast);
+          body += (0.23 + 0.25 * near) * (fast - body);
+          low += 0.034 * (body - low);
+          samples[i] = (body - low) * 0.12 * fade * fade * (0.36 + 0.64 * near);
+        }
+        this.cache.set('effect/cruise', air);
+      }
+      const source = ctx.createBufferSource();
+      source.buffer = air;
+      source.connect(ctx.destination);
+      this.current.add(source);
+      source.onended = () => {
+        this.current.delete(source);
+      };
+      source.start();
+      return;
+    }
     const osc = ctx.createOscillator(),
       gain = ctx.createGain(),
       t = ctx.currentTime;
@@ -167,3 +202,28 @@ export class Speaker implements FlightSound {
     osc.stop(t + seconds);
   }
 }
+
+export interface SkyPreferences {
+  read(key: 'introduced' | 'guidance'): boolean;
+  write(key: 'introduced' | 'guidance', enabled: boolean): void;
+  reducedMotion(): boolean;
+}
+
+export const skyPreferences: SkyPreferences = {
+  read(key) {
+    try {
+      const value = localStorage.getItem('love-pinyin.sky.' + key);
+      return key === 'guidance' ? value !== 'off' : value === 'on';
+    } catch {
+      return key === 'guidance';
+    }
+  },
+  write(key, enabled) {
+    try {
+      localStorage.setItem('love-pinyin.sky.' + key, enabled ? 'on' : 'off');
+    } catch {
+      // Preferences remain usable for the session even if storage is unavailable.
+    }
+  },
+  reducedMotion: () => matchMedia('(prefers-reduced-motion: reduce)').matches,
+};

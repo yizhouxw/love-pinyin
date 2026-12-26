@@ -1,24 +1,31 @@
 import { isles, stages, currentLevel, unlockedLevel, islandComplete } from './course';
 import type { Flight } from './flight';
-import { IslandStamp } from './stamps';
+import pilot from './atlas/pilot.webp';
 import './chart.css';
 
-// The SVG route and HTML touch targets share this 400 × 380 coordinate space.
+// Vite only includes these renders in the independent sky game.
+const islands = import.meta.glob<string>('./atlas/island-*.webp', {
+  eager: true,
+  import: 'default',
+});
+const portrait = (index: number) => islands[`./atlas/island-${index}.webp`];
+
+// Positions are shared by the flight path and HTML touch targets.
 const stops = [
-  [66, 51],
-  [186, 44],
-  [302, 54],
-  [350, 147],
-  [245, 132],
-  [146, 152],
-  [49, 145],
-  [52, 237],
-  [150, 239],
-  [253, 228],
-  [350, 244],
-  [305, 329],
-  [187, 327],
-  [68, 332],
+  [70, 51],
+  [188, 60],
+  [307, 48],
+  [348, 153],
+  [246, 165],
+  [147, 151],
+  [52, 160],
+  [52, 265],
+  [151, 253],
+  [252, 268],
+  [349, 256],
+  [309, 362],
+  [190, 353],
+  [73, 365],
 ] as const;
 
 function Mark({ name }: { name: 'star' | 'lock' | 'play' }) {
@@ -47,67 +54,23 @@ function Mark({ name }: { name: 'star' | 'lock' | 'play' }) {
 
 function Route({ fixed }: { fixed: boolean[] }) {
   return (
-    <svg className="atlas-route" aria-hidden="true" viewBox="0 0 400 380">
-      <defs>
-        <g id="atlas-cloud" fill="#fff">
-          <ellipse rx="43" ry="9" />
-          <circle cx="-14" cy="-6" r="13" />
-          <circle cx="6" cy="-11" r="19" />
-          <circle cx="24" cy="-6" r="12" />
-        </g>
-      </defs>
-      <g opacity=".65">
-        <use href="#atlas-cloud" x="10" y="33" />
-        <use href="#atlas-cloud" x="389" y="64" />
-        <use href="#atlas-cloud" x="117" y="201" />
-        <use href="#atlas-cloud" x="264" y="286" />
-        <use href="#atlas-cloud" x="367" y="370" />
-      </g>
-      <path
-        d="M0 361Q18 328 41 349Q71 333 95 370Q112 356 131 380H0ZM400 24Q365 30 354 8Q343 18 320 0H400Z"
-        fill="white"
-        opacity=".75"
-      />
+    <svg className="atlas-route" aria-hidden="true" viewBox="0 0 400 420">
       {stops.slice(1).map(([x, y], i) => {
         const [prevX, prevY] = stops[i]!;
         const bend = i === 2 || i === 10 ? 42 : i === 6 ? -44 : 0;
         const d = `M${prevX} ${prevY}Q${(prevX + x) / 2 + bend} ${(prevY + y) / 2 + (bend ? 0 : i % 2 ? 36 : -36)} ${x} ${y}`;
         return (
           <g key={i} fill="none" strokeLinecap="round">
-            <path d={d} stroke="white" strokeWidth="8" opacity=".83" />
+            <path d={d} stroke="#14466a" strokeWidth="5" opacity=".36" />
             <path
               d={d}
-              stroke={fixed[i] ? '#f58824' : '#2589b5'}
-              strokeWidth="4"
-              strokeDasharray={fixed[i] ? undefined : '5 9'}
+              stroke={fixed[i] ? '#ffdb6e' : '#fffef1'}
+              strokeWidth="3"
+              strokeDasharray={fixed[i] ? undefined : '3 6'}
             />
           </g>
         );
       })}
-    </svg>
-  );
-}
-
-function Plane() {
-  return (
-    <svg className="atlas-plane" viewBox="0 0 52 44" aria-hidden="true">
-      <g transform="rotate(-24 26 22)" strokeLinejoin="round">
-        <path
-          d="M32 21L19 2L13 4L20 25M33 25L17 41L12 39L21 24"
-          stroke="white"
-          strokeWidth="3"
-          fill="#e43929"
-        />
-        <path
-          d="M5 26L2 13Q8 10 13 19Q39 11 44 21Q45 34 5 26Z"
-          fill="#ff502d"
-          stroke="white"
-          strokeWidth="2"
-        />
-        <path d="M31 17L30 28M37 17L36 28" stroke="#ffc72c" strokeWidth="4" />
-        <path d="M45 14V30" stroke="#73452a" strokeWidth="3" strokeLinecap="round" />
-        <circle cx="24" cy="17" r="4" fill="#38688c" stroke="white" strokeWidth="2" />
-      </g>
     </svg>
   );
 }
@@ -160,41 +123,47 @@ export function Chart({ game }: { game: Flight }) {
                 key={item.name}
                 className="atlas-stop"
                 data-left={x < 65}
-                style={{ left: x / 4 + '%', top: y / 3.8 + '%' }}
+                style={{ left: x / 4 + '%', top: y / 4.2 + '%' }}
                 aria-label={'第 ' + (i + 1) + ' 岛 ' + item.name}
+                aria-description={locked ? '未解锁' : fixed[i] ? '已修复' : '已解锁'}
                 aria-pressed={index === i}
                 aria-current={i === planeAt ? 'step' : undefined}
                 data-status={locked ? 'locked' : fixed[i] ? 'repaired' : 'open'}
                 disabled={busy}
                 onClick={() => game.menu('map', i * 3)}
               >
-                <IslandStamp theme={item.theme} id={i} />
+                <img className="atlas-stamp" src={portrait(i)} alt="" draggable={false} />
                 <span>
                   {i + 1}
                   {locked ? <Mark name="lock" /> : fixed[i] ? <Mark name="star" /> : null}
                 </span>
-                {i === planeAt && <Plane />}
+                {i === planeAt && (
+                  <img className="atlas-plane" src={pilot} alt="" draggable={false} />
+                )}
               </button>
             );
           })}
         </div>
       </div>
       <div className="atlas-log">
-        <div aria-live="polite">
-          <h2>
-            {index + 1} · {selected.name}
-          </h2>
-          <p className="atlas-letters">{selected.title}</p>
-          <p className="atlas-focus">{selected.focus}</p>
-          <p className="atlas-task">
-            {route
-              ? labels[route.level % 3] + ' · 第 ' + (route.step + 1) + ' 步'
-              : fixed[index]
-                ? '已修复 · 可以再飞一次'
-                : index * 3 > unlocked
-                  ? '飞完上一岛后解锁'
-                  : '下一段 · ' + labels[next]}
-          </p>
+        <div className="atlas-detail" aria-live="polite">
+          <img className="atlas-portrait" src={portrait(index)} alt="" draggable={false} />
+          <div>
+            <h2>
+              {index + 1} · {selected.name}
+            </h2>
+            <p className="atlas-letters">{selected.title}</p>
+            <p className="atlas-focus">{selected.focus}</p>
+            <p className="atlas-task">
+              {route
+                ? labels[route.level % 3] + ' · 第 ' + (route.step + 1) + ' 步'
+                : fixed[index]
+                  ? '已修复 · 可以再飞一次'
+                  : index * 3 > unlocked
+                    ? '飞完上一岛后解锁'
+                    : '下一段 · ' + labels[next]}
+            </p>
+          </div>
         </div>
         <div className="atlas-stages">
           {labels.map((label, i) => {

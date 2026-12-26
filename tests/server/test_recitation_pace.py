@@ -95,3 +95,31 @@ def test_every_paragraph_keeps_its_first_and_last_sounds_at_a_stable_pace():
                 assert count * RATE / (last - first) <= 3.5, key
                 if paragraph["text"] == "四是四，十是十。":
                     assert (last - first) / RATE >= 2.5
+
+
+def test_sky_guidance_keeps_one_voice_and_a_steady_pace():
+    voices = learning_audio.read_manifest()
+    profile = json.loads((CONTENT / "voice-build.json").read_text())
+    positions = []
+    for key, text in learning_audio.narration_scripts().items():
+        # ui-sky-word-* contains the words to be taught, with their own pronunciation and pace.
+        if not key.startswith("ui-sky_"):
+            continue
+        item = voices[key]
+        assert (
+            item["speaker"] == profile["speaker"] and item["modelRevision"] == profile["revision"]
+        )
+        assert item["file"] == f"narration/{item['sha256']}.wav"
+        x = samples(AUDIO / item["file"])
+        first, last, rms = levels(x)
+        assert (
+            0.05 * RATE <= first <= 0.15 * RATE and 0.09 * RATE <= len(x) - last <= 0.20 * RATE
+        ), key
+        assert 0.045 <= rms <= 0.075 and np.max(abs(x)) <= 0.93, key
+        # Include internal pauses. Several old prompts had seconds of silence between clauses.
+        syllables = len(re.findall("[一-鿿]", text))
+        assert 3.8 <= syllables * RATE / (last - first) <= 4.9, key
+        if key.startswith("ui-sky_gap_"):
+            positions.append(len(x) / RATE)
+    assert len(positions) >= 5
+    assert max(positions) - min(positions) <= 0.2

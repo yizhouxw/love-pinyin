@@ -34,13 +34,23 @@ export class Batch {
   private size = new T.Vector3();
   private angles = new T.Euler();
   constructor(private shadow = false) {}
-  frame(x: number, y: number, z: number, angle: number, paint: () => void) {
+  frame<Result>(x: number, y: number, z: number, angle: number, paint: () => Result) {
+    return this.local(new T.Matrix4().makeRotationZ(angle).setPosition(x, y, z), paint);
+  }
+  site(x: number, z: number, yaw: number, size: number, paint: () => void) {
+    this.local(
+      new T.Matrix4().makeRotationY(yaw).scale(this.size.setScalar(size)).setPosition(x, 0, z),
+      paint,
+    );
+  }
+  private local<Result>(matrix: T.Matrix4, paint: () => Result) {
     const original = this.basis;
-    this.basis = original
-      .clone()
-      .multiply(new T.Matrix4().makeRotationZ(angle).setPosition(x, y, z));
-    paint();
-    this.basis = original;
+    this.basis = original.clone().multiply(matrix);
+    try {
+      return paint();
+    } finally {
+      this.basis = original;
+    }
   }
   add(
     g: T.BufferGeometry,
